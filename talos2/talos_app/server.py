@@ -86,9 +86,44 @@ def api_route(r: RouteReq):
     return out
 
 
+# Politiques de marche entrainees utiles (results/rl/<id>/policy.npz), avec leur mesure sur les memes 32 missions
+# (graines 164-195, Go2 simule, foret + relief, LiDAR 3D) lue dans results/lab/<id>/benchmark.json : aucun chiffre ecrit a la main.
+POLICIES = [
+    ("lab2_pace", "Allure régulière", "Meilleure mesurée : pas d’à-coups en marche lente"),
+    ("lab2_pace_airth", "Allure régulière + pas longs", "Variante de la meilleure, pas d’environ 0,25 s"),
+    ("lab2_alive", "Prudente (bonus de survie)", "Le moins de chutes, mais se bloque plus souvent"),
+    ("go1_v5hs_c", "Référence v5hs_c", "Politique par défaut jusqu’ici (entraînée sur Go1)"),
+    ("go2_hs_c", "Go2 de base", "Entraînée sur le modèle Go2 aligné Unitree"),
+    ("go2_bio_a", "Démarche biologique", "Allure selon la vitesse : 4 pieds à l’arrêt, trot vite"),
+]
+
+
+def _policy_stats(run):
+    b = _load(os.path.join("lab", run, "benchmark.json"))
+    if not b:
+        return None
+    rows = [r for r in b.get("runs", []) if 164 <= (r.get("seed") or 0) < 196 and r.get("matching", True)]
+    if not rows:
+        return None
+    st = [r.get("status", "") for r in rows]
+    return {"n": len(rows), "arrived": sum(s.startswith("arrived") for s in st), "falls": st.count("fall"), "stuck": st.count("stuck")}
+
+
+@app.get("/api/policies")
+def policies():
+    out = []
+    for run, name, note in POLICIES:
+        if os.path.exists(os.path.join(RESULTS, "rl", run, "policy.npz")):
+            out.append({"id": run, "name": name, "note": note, "bench": _policy_stats(run)})
+    return {"policies": out, "default": out[0]["id"] if out else None,
+            "bench_desc": "32 missions Go2 simulé (forêt, relief, LiDAR 3D), graines 164–195"}
+
+
 class MissionReq(BaseModel):
     xy: list
     mode: str = "point"
+    policy: str = ""
+    scene: str = "real"
     level: str = "sat"
     delivery: bool = True
     payload_kg: float = 3.0
@@ -105,8 +140,13 @@ def mission_start(r: MissionReq):
         m.join(timeout=5)
     if r.payload_kg > 3.0:
         raise HTTPException(400, "charge > 3 kg (bras du G1)")
+    pol = None
+    if r.policy:
+        if r.policy not in {p[0] for p in POLICIES}:
+            raise HTTPException(400, "politique inconnue")
+        pol = os.path.join(RESULTS, "rl", r.policy, "policy.npz")
     m = Mission(r.xy, mode=r.mode, level=r.level, delivery=r.delivery, payload_kg=r.payload_kg, speed=r.speed,
-                seed=r.seed, target_label=r.target)
+                seed=r.seed, target_label=r.target, policy_path=pol, scene="real" if r.scene == "real" else "simple")
     STATE["mission"] = m
     m.start()
     return {"ok": True}
@@ -130,6 +170,9 @@ def mission_control(c: Ctl):
         m.speed = float(c.value)
     elif c.action == "camera":
         m.camera = str(c.value)
+    elif c.action == "orbit":                       # "azimut,elevation,distance" (vue 3D libre)
+        az, el, dist = (float(v) for v in str(c.value).split(","))
+        m.orbit = [az % 360, max(-89.0, min(-2.0, el)), max(1.5, min(120.0, dist))]
     return {"ok": True, "paused": m.cmd_pause}
 
 

@@ -1,7 +1,7 @@
 /* TALOS — interface de mission simplifiee (meme API que l'interface expert : /api/region, /api/route,
    /api/mission/*, /ws). Mode simple par defaut ; « Detaille » ajoute calques, indicateurs, vue robot, journal. */
 const $ = id => document.getElementById(id);
-const S = { region: null, A: null, B: null, labA: '', labB: '', route: null, profile: 'equilibre', mode: 'go2', level: 'sat',
+const S = { policy: null, region: null, A: null, B: null, labA: '', labB: '', route: null, profile: 'equilibre', mode: 'go2', level: 'sat',
             picking: null, mission: false, trackE: [], trackT: [], err: [], events: [], total: null };
 let MX, MY, LON0, LAT0;
 const toLL = (x, y) => [LON0 + x / MX, LAT0 + y / MY];
@@ -24,12 +24,14 @@ function applyDetail() {
   localStorage.setItem('talos-detail', detail.checked ? '1' : '0');
   LAYERS.forEach(L => { if (L.detailOnly) setLayer(L, detail.checked && L.on); });
   const phys = ['go2', 'go1', 'g1'].includes(S.runMode);
-  $('cam').classList.toggle('hidden', !(S.mission && phys));
+  $('cam').classList.toggle('hidden', !(S.mission && phys) && !detail.checked);
+  $('camEmpty').classList.toggle('hidden', !!(S.mission && phys));
+  document.body.classList.toggle('cam', !!(S.mission && phys));
   if (S.mission && phys && !$('mjimg').src.includes('mjpg')) $('mjimg').src = '/api/mujoco.mjpg?' + Date.now();
   if (!(S.mission && phys)) $('mjimg').removeAttribute('src');
   $('journal').classList.toggle('hidden', !S.mission);
-  $('layers').classList.toggle('closed', !!S.mission && phys);
-  if (!detail.checked && ['g1', 'go1'].includes(S.mode)) selectSeg('mode', 'go2');
+  if (!detail.checked) $('layers').classList.toggle('closed', !!S.mission && phys);
+  $('walkBox').classList.toggle('hidden', S.mode !== 'go2');
 }
 detail.onchange = applyDetail;
 $('layersHead').onclick = () => $('layers').classList.toggle('closed');
@@ -38,9 +40,29 @@ $('layersHead').onclick = () => $('layers').classList.toggle('closed');
 function seg(id, cb) { $(id).querySelectorAll('button').forEach(b => b.onclick = () => { selectSeg(id, b.dataset.v); cb(b.dataset.v); }); }
 function selectSeg(id, v) { $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); if (id === 'mode') S.mode = v; }
 seg('profile', v => { S.profile = v; if (S.A && S.B) computeRoute(); });
-seg('mode', v => { S.mode = v; if (S.route) routeBox(S.route); });
+seg('mode', v => { S.mode = v; if (S.route) routeBox(S.route); applyDetail(); });
 seg('level', v => S.level = v);
-seg('camsel', v => ctl('camera', v));
+seg('camsel', v => { ctl('camera', v); $('cam').classList.toggle('libre', v === 'libre'); $('orbitHint').classList.toggle('hidden', v !== 'libre'); if (v === 'libre') sendOrbit(); });
+/* onglets du mode detaille */
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('side').dataset.tab = b.dataset.t; });
+$('side').dataset.tab = 'cam';
+/* vue 3D agrandie */
+$('bBig').onclick = () => { $('cam').classList.toggle('big'); $('bBig').textContent = $('cam').classList.contains('big') ? '✕' : '⤢'; };
+/* vue 3D libre : glisser = tourner, molette = zoom (le serveur rend l'image MuJoCo avec cette camera) */
+const ORB = { az: 135, el: -20, d: 6 }; let orbT = 0, orbPending = false;
+function sendOrbit() {
+  const now = performance.now(); if (now - orbT < 90) { if (!orbPending) { orbPending = true; setTimeout(() => { orbPending = false; sendOrbit(); }, 100); } return; }
+  orbT = now; ctl('orbit', `${ORB.az.toFixed(1)},${ORB.el.toFixed(1)},${ORB.d.toFixed(2)}`);
+}
+let drag = null;
+$('mjimg').addEventListener('mousedown', e => { if (!$('cam').classList.contains('libre')) return; drag = [e.clientX, e.clientY]; e.preventDefault(); });
+window.addEventListener('mouseup', () => drag = null);
+window.addEventListener('mousemove', e => { if (!drag) return;
+  ORB.az = (ORB.az - (e.clientX - drag[0]) * 0.4 + 360) % 360; ORB.el = Math.max(-89, Math.min(-2, ORB.el - (e.clientY - drag[1]) * 0.3));
+  drag = [e.clientX, e.clientY]; sendOrbit(); });
+$('mjimg').addEventListener('wheel', e => { if (!$('cam').classList.contains('libre')) return; e.preventDefault();
+  ORB.d = Math.max(1.5, Math.min(120, ORB.d * (e.deltaY > 0 ? 1.15 : 1 / 1.15))); sendOrbit(); }, { passive: false });
 $('payload').oninput = e => $('payV').textContent = (+e.target.value).toFixed(1);
 
 /* ---------------------------------------------------------------- carte */
@@ -151,6 +173,22 @@ async function loadRegion() {
 }
 map.on('load', loadRegion);
 
+/* ---------------------------------------------------------------- politiques de marche entrainees */
+async function loadPolicies() {
+  const P = await (await fetch('/api/policies')).json();
+  $('benchNote').textContent = P.bench_desc ? '· arrivées sur ' + P.bench_desc : '';
+  const box = $('policies'); box.innerHTML = '';
+  P.policies.forEach(p => {
+    const b = document.createElement('button'); b.className = 'pol'; b.dataset.v = p.id;
+    const sc = p.bench ? `${p.bench.arrived}/${p.bench.n} · ${p.bench.falls} chutes` : 'non mesurée';
+    b.innerHTML = `<b>${p.name}</b><span class="sc">${sc}</span><small>${p.note}</small>`;
+    b.onclick = () => { S.policy = p.id; box.querySelectorAll('.pol').forEach(x => x.classList.toggle('on', x === b)); };
+    box.appendChild(b);
+  });
+  const def = box.querySelector(`[data-v="${P.default}"]`); if (def) def.click();
+}
+loadPolicies();
+
 /* ---------------------------------------------------------------- choix A / B */
 async function pointInfo(lon, lat) { return (await fetch(`/api/point?lon=${lon}&lat=${lat}`)).json(); }
 async function setPoint(k, ll, label) {
@@ -211,7 +249,8 @@ async function computeRoute() {
 async function ctl(action, value) { if (!S.mission) return; return (await fetch('/api/mission/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, value }) })).json(); }
 $('bStart').onclick = async () => {
   if (!S.route) return;
-  const body = { xy: S.route.xy, mode: S.mode, level: S.level, delivery: $('delivery').checked, payload_kg: +$('payload').value,
+  const body = { xy: S.route.xy, mode: S.mode, level: S.level, policy: S.mode === 'go2' ? (S.policy || '') : '',
+                 scene: $('scene3d').checked ? 'real' : 'simple', delivery: $('delivery').checked, payload_kg: +$('payload').value,
                  speed: +$('speed').value, seed: Math.floor(Math.random() * 1000), target: S.labB };
   const r = await fetch('/api/mission/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) { toast((await r.json()).detail || 'Refusé'); return; }

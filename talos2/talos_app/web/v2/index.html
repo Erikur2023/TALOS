@@ -15,11 +15,8 @@
   <div class="brand"><span class="logo">◆</span> TALOS <small>Unitree Go2 · navigation sans GNSS</small></div>
   <div id="state" class="pill">PRÊT</div>
   <div class="chips">
-    <span class="chip red" title="Positionnement sans GPS : centrale inertielle + LiDAR recalé sur la carte embarquée">GNSS brouillé</span>
-    <span id="link" class="chip">Liaison…</span>
-    <span class="chip sim">Simulation</span>
-    <label class="switch" title="Afficher les calques, indicateurs, la vue robot et le journal"><input type="checkbox" id="detail"><i></i>Détaillé</label>
-    <a class="chip ghost" href="/expert" title="Ancienne interface complète (analyse, 3D, benchmarks, entraînement)">Mode expert ↗</a>
+    <span id="link" class="chip" title="Liaison avec le serveur de simulation">Liaison…</span>
+    <label class="switch" title="Afficher les calques, les indicateurs complets et le journal"><input type="checkbox" id="detail"><i></i>Détaillé</label>
   </div>
 </header>
 
@@ -51,7 +48,12 @@
     </div>
     <div class="opt">
       <div class="lbl">Simulation</div>
-      <div class="seg" id="mode"><button data-v="go2" class="on">Go2 physique</button><button data-v="point">Rapide</button><button data-v="g1" class="d">G1</button><button data-v="go1" class="d">Go1</button></div>
+      <div class="seg" id="mode"><button data-v="go2" class="on">Go2 physique</button><button data-v="point">Rapide</button></div>
+    </div>
+    <div class="opt" id="walkBox">
+      <div class="lbl">Marche du robot <span class="lblnote" id="benchNote"></span></div>
+      <div id="policies" class="pols"></div>
+      <label class="check"><input type="checkbox" id="scene3d" checked> Terrain 3D réaliste (relief, arbres, boue, rochers)</label>
     </div>
     <div class="opt d">
       <div class="lbl">Carte embarquée (recalage LiDAR)</div>
@@ -88,27 +90,28 @@
   </div>
 </section>
 
-<!-- colonne droite (mode détaillé) : calques, journal, vue robot -->
-<aside id="side" class="d">
-  <section id="layers" class="glass">
+<!-- colonne droite : vue robot (missions physiques) ; calques et journal en mode détaillé -->
+<aside id="side">
+  <nav id="tabs" class="glass d">
+    <button data-t="cam" class="on">Vue 3D</button><button data-t="journal">Journal</button><button data-t="layers">Calques carte 2D</button>
+  </nav>
+  <section id="layers" class="glass d">
     <div class="lbl collapse" id="layersHead">Calques <span>▾</span></div>
     <div id="layerList"></div>
   </section>
-  <section id="journal" class="glass hidden"><div class="lbl">Journal</div><div id="log"></div></section>
+  <section id="journal" class="glass d hidden"><div class="lbl">Journal</div><div id="log"></div></section>
   <section id="cam" class="glass hidden">
-    <div class="camhead"><span>Vue robot (simulation)</span>
-      <div class="seg mini" id="camsel"><button data-v="suivi" class="on">Suivi</button><button data-v="tete">Tête</button><button data-v="dessus">Dessus</button></div>
+    <div class="camhead"><span>Monde 3D (MuJoCo)</span>
+      <div class="row">
+        <div class="seg mini" id="camsel"><button data-v="suivi" class="on">Suivi</button><button data-v="tete">Tête</button><button data-v="libre">3D libre</button><button data-v="ciel">Ciel</button></div>
+        <button class="btn sm" id="bBig" title="Agrandir la vue 3D">⤢</button>
+      </div>
     </div>
-    <img id="mjimg" alt="">
+    <div class="camwrap"><img id="mjimg" alt="Vue 3D de la simulation MuJoCo"><p id="camEmpty">Le monde 3D s’affiche ici pendant une mission « Go2 physique » : terrain, arbres, boue, rochers, robot.</p><p id="orbitHint" class="hidden">Glisser pour tourner · molette pour zoomer</p></div>
   </section>
 </aside>
 
 <div id="toast" class="hidden"></div>
-<div id="legend" class="glass">
-  <span><i style="background:#ff4b4b"></i>ligne de contact</span>
-  <span><i style="background:#58b4ff"></i>positions amies (fictives)</span>
-  <span><i style="background:#2de0ff"></i>robot estimé</span>
-</div>
 
 <script src="/web/vendor/maplibre-gl.js"></script>
 <script src="/web/vendor/chart.umd.min.js"></script>

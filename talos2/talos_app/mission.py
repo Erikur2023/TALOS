@@ -9,7 +9,7 @@ Le meme Navigator (talos2) pilote soit le simulateur rapide (point), soit le G1 
 Au passage d'une tuile a l'autre, le nuage de particules est transfere (l'incertitude de position est conservee) ;
 sous MuJoCo le robot est re-pose dans la nouvelle scene (pause de chargement visible).
 """
-import io, threading, time, traceback
+import io, os, threading, time, traceback
 from dataclasses import replace
 import numpy as np
 
@@ -183,8 +183,9 @@ class Tile:
 
 class Mission(threading.Thread):
     def __init__(self, route, mode="point", level="sat", delivery=True, payload_kg=3.0, speed=10.0, seed=1,
-                 target_label="", compass=True):
+                 target_label="", compass=True, policy_path=None, scene="simple"):
         super().__init__(daemon=True)
+        self.policy_path, self.scene = policy_path, scene
         self.compass = compass
         self.route = np.asarray(route, float)
         self.mode, self.level, self.delivery, self.seed = mode, level, delivery, seed
@@ -194,6 +195,7 @@ class Mission(threading.Thread):
         self.lock = threading.Lock()
         self.cmd_stop = self.cmd_pause = False
         self.camera = "suivi"
+        self.orbit = [135.0, -20.0, 6.0]       # vue 3D libre : azimut (deg), elevation (deg), distance (m)
         self.state = {"status": "preparation", "phase": "PREPARATION"}
         self.events, self.vox_new, self.vox_all, self.track = [], [], [], []
         self.scan, self.particles, self.local_path = [], [], []
@@ -260,6 +262,10 @@ class Mission(threading.Thread):
         status = "en cours"
         self.log(0, "info", "depart : %d troncons, %.1f km, mode %s, carte %s" % (len(pts) - 1, total / 1000,
                                                                                     {"g1": "G1 MuJoCo", "go1": "quadrupede Go1 MuJoCo", "go2": "quadrupede Go2 MuJoCo"}.get(self.mode, "simulateur rapide"), self.level))
+        if self.mode in ("go1", "go2"):
+            self.log(0, "info", "marche : %s, terrain 3D %s" % (
+                os.path.basename(os.path.dirname(self.policy_path)) if self.policy_path else "par defaut",
+                "realiste (relief, arbres, boue, rochers)" if self.scene == "real" else "simple"))
         for k in range(1, len(pts)):
             final = k == len(pts) - 1
             gx, gy = pts[k]
@@ -288,16 +294,19 @@ class Mission(threading.Thread):
                 from talos2.mujoco_g1.quad import QuadMission
                 full, fk = w.obst, w.obst_kind                         # crateres = creux : hors de la scene physique
                 w.obst, w.obst_kind = full[fk == 0], fk[fk == 0]
+                os.environ["TALOS_SCENE"] = self.scene                # scene 3D realiste (scenery.py) ou simple
+                os.environ.pop("TALOS_FULLCOL", None)                  # collisions du corps entier : suit la scene
                 try:
                     M = (G1Mission(self.seed, p, relief_scale=0.4, world=w, prior=prior) if self.mode == "g1" else
                          QuadMission(self.seed, p, relief_scale=1.0, world=w, prior=prior, payload_kg=self.payload_kg,
-                                     model="go2" if self.mode == "go2" else "go1"))
+                                     model="go2" if self.mode == "go2" else "go1", policy_path=self.policy_path))
                 finally:
                     w.obst, w.obst_kind = full, fk
                 dyaw = _wrap(M.yaw0 - yaw)
                 yaw = M.yaw0
                 eyaw = eyaw + dyaw
                 renderer = self._make_renderer(M)
+                t_leg0 = t
                 contacts_before = contacts
             sx, sy = ex_g - x0, ey_g - y0
             nav = Navigator(prior, p, (sx, sy), eyaw, (gx - x0, gy - y0), self.seed + k, matching,
@@ -378,6 +387,9 @@ class Mission(threading.Thread):
                     nav.on_proprio(v_meas, gyro, DT)
                     v_real = v_true
                 else:
+                    if t - t_leg0 < 3.0:                          # mise en route douce (chaque troncon) : la plupart
+                        k_ = (t - t_leg0) / 3.0                       # des chutes = pivot fort a l'arret ; on accelere
+                        v_cmd, w_cmd = v_cmd * k_, float(np.clip(w_cmd, -0.3, 0.3))   # sur 3 s, rotation bornee
                     v_fwd, yawrate, fell = M.advance(v_cmd, w_cmd, t)
                     if fell:
                         falls += 1; status = "chute"; self.log(t, "error", "chute du robot", (lx + x0, ly + y0)); break
@@ -504,9 +516,9 @@ class Mission(threading.Thread):
     # ------------------------------------------------------------------ rendu MuJoCo
     def _make_renderer(self, M):
         import mujoco
-        M.m.vis.global_.offwidth, M.m.vis.global_.offheight = 960, 540
+        M.m.vis.global_.offwidth, M.m.vis.global_.offheight = 1280, 720
         M.m.vis.map.zfar = 300
-        r = mujoco.Renderer(M.m, 540, 960)
+        r = mujoco.Renderer(M.m, 720, 1280)
         self._cam = mujoco.MjvCamera()
         self._opt = mujoco.MjvOption(); self._opt.geomgroup[:] = 1
         self._last_render = 0.0
@@ -521,7 +533,13 @@ class Mission(threading.Thread):
         x, y, yaw = M.pose
         z = float(M.d.qpos[2])
         mode = self.camera
-        if mode == "tete":
+        if mode == "libre":                                   # orbite pilotee a la souris depuis l'IHM
+            cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING; cam.trackbodyid = 1
+            cam.azimuth, cam.elevation, cam.distance = self.orbit
+        elif mode == "ciel":                                  # vue du dessus, terrain 3D autour du robot
+            cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING; cam.trackbodyid = 1
+            cam.azimuth, cam.elevation, cam.distance = 90.0, -89.0, 70.0
+        elif mode == "tete":
             cam.type = mujoco.mjtCamera.mjCAMERA_FREE
             cam.lookat[:] = [x + 4 * np.cos(yaw), y + 4 * np.sin(yaw), z + 0.2]
             cam.distance, cam.azimuth, cam.elevation = 4.0, np.degrees(yaw) + 180, -3
