@@ -189,9 +189,82 @@ def _wall_texture(rng, base):
     return np.repeat(img, 1, axis=2)
 
 
-def build(seed=0, plan=None, cam_w=CAM_W, cam_h=CAM_H):
+def _photo_tex(name):
+    """Texture CC0 Poly Haven telechargee par fetch.fetch_textures (uint8 RGB), ou None."""
+    from .fetch import TEXTURES_DIR
+    p = os.path.join(TEXTURES_DIR, name + ".jpg")
+    if not os.path.exists(p):
+        return None
+    im = Image.open(p).convert("RGB")
+    im.thumbnail((512, 512))
+    a = np.asarray(im, np.float32)
+    if name.startswith("plaster"):                 # platre photo trop sombre pour un mur interieur : niveaux remontes
+        a = 150 + (a - a.mean()) * 0.6
+    return np.clip(a, 0, 255).astype(np.uint8)
+
+
+ELBOW_PIVOT = {"left": np.array([0.0157745, 0.146808, 0.105243]), "right": np.array([0.0157745, -0.146798, 0.105243])}
+
+
+def _arms_down(spec, angle_deg=80.0):
+    """Bras le long du corps. Dans g1_12dof.xml (Unitree) les bras n'ont pas d'articulation : avant-bras et mains sont
+    des maillages fixes du pelvis dans la pose zero constructeur (coude plie a 90 deg, avant-bras a l'horizontale).
+    On les tourne autour de l'axe du coude (tangage) pour les rabattre. La masse des bras est dans l'inertie explicite
+    du pelvis, donc la dynamique et la politique ne changent pas ; leurs geoms de collision passent en visuel seul
+    (sinon les mains toucheraient les cuisses)."""
+    th = np.deg2rad(angle_deg)
+    R = np.array([[np.cos(th), 0, np.sin(th)], [0, 1, 0], [-np.sin(th), 0, np.cos(th)]])
+    qr = np.array([np.cos(th / 2), 0.0, np.sin(th / 2), 0.0])
+    for g in spec.body("pelvis").geoms:
+        name = g.meshname or ""
+        side = "left" if name.startswith("left_") else ("right" if name.startswith("right_") else None)
+        if side is None or not ("elbow_link" in name or "rubber_hand" in name):
+            continue
+        piv = ELBOW_PIVOT[side]
+        g.pos = (piv + R @ (np.asarray(g.pos) - piv)).tolist()
+        q = np.zeros(4)
+        mujoco.mju_mulQuat(q, qr, np.asarray(g.quat, float))
+        g.quat = q.tolist()
+        g.contype, g.conaffinity = 0, 0
+
+
+def _presentation_dressing(spec, P, W, H):
+    """Rendu de demonstration : parquet dans les pieces, carrelage au couloir, ombres du soleil, lampes plus chaudes,
+    anticrenelage. Purement visuel (geoms sans collision, hors groupe LiDAR)."""
+    spec.visual.quality.shadowsize = 4096
+    spec.visual.quality.offsamples = 8
+    spec.visual.headlight.ambient = [0.42, 0.41, 0.39]
+    spec.visual.headlight.diffuse = [0.25, 0.25, 0.24]
+    floor = _photo_tex("laminate_floor_02")
+    if floor is not None:
+        add_tex(spec, "floor_photo", floor, repeat=(0.45, 0.45), uniform=True, specular=0.25, shininess=0.35,
+                reflectance=0.06)
+        spec.worldbody.add_geom(name="floor_photo", type=mujoco.mjtGeom.mjGEOM_BOX, size=[W / 2, H / 2, 0.001],
+                                pos=[W / 2, H / 2, 0.0012], material="floor_photo", group=0, contype=0, conaffinity=0)
+    tiles = _photo_tex("floor_tiles_06")
+    if tiles is not None and "couloir" in P.rooms:
+        x0, y0, x1, y1 = P.rooms["couloir"]
+        add_tex(spec, "corridor_photo", tiles, repeat=(1.6, 1.6), uniform=True, specular=0.3, shininess=0.5,
+                reflectance=0.08)
+        spec.worldbody.add_geom(name="corridor_photo", type=mujoco.mjtGeom.mjGEOM_BOX,
+                                size=[(x1 - x0) / 2, (y1 - y0) / 2, 0.001], pos=[(x0 + x1) / 2, (y0 + y1) / 2, 0.0024],
+                                material="corridor_photo", group=0, contype=0, conaffinity=0)
+    sun = spec.light("sun")
+    sun.castshadow = True
+    sun.diffuse = [0.45, 0.42, 0.37]
+    for name in P.rooms:
+        lamp = spec.light("lamp_" + name.replace(" ", "_"))
+        lamp.diffuse = [0.50, 0.45, 0.36]
+
+
+def build(seed=0, plan=None, cam_w=CAM_W, cam_h=CAM_H, look="sim", arms_down=None):
     """Batiment + G1 12 ddl + camera tete. plan=None : plan fixe (16 x 12 m) dont la graine fait varier les objets ;
-    sinon un Plan (ex. housegen.random_plan). Retourne Building (modele compile + verite terrain)."""
+    sinon un Plan (ex. housegen.random_plan). look="presentation" : textures photo CC0 (parquet, carrelage, platre),
+    ombres et anticrenelage pour les videos de demo ; le rendu par defaut "sim" (resultats publies) ne change pas.
+    Retourne Building (modele compile + verite terrain)."""
+    pres = look == "presentation"
+    if arms_down is None:
+        arms_down = pres                 # rendu de demo : bras le long du corps ; missions publiees : pose Unitree
     P = plan or FIXED
     W, H, ROOMS, WALLS, SUPPORTS, LAYOUT = P.W, P.H, P.rooms, P.walls, P.supports, P.layout
     room_of = P.room_of
@@ -205,6 +278,8 @@ def build(seed=0, plan=None, cam_w=CAM_W, cam_h=CAM_H):
     spec.visual.headlight.diffuse = [0.35, 0.35, 0.35]
 
     # camera tete : regard selon +x du pelvis, inclinee de CAM_PITCH vers le bas
+    if arms_down:
+        _arms_down(spec)
     pelvis = spec.body("pelvis")
     c, s = np.cos(CAM_PITCH), np.sin(CAM_PITCH)
     pelvis.add_camera(name="recon_cam", pos=list(CAM_POS), xyaxes=[0, -1, 0, s, 0, c], fovy=CAM_FOVY)
@@ -232,8 +307,14 @@ def build(seed=0, plan=None, cam_w=CAM_W, cam_h=CAM_H):
 
     # murs (couleur par piece cote couloir : simple, deterministe)
     wall_rgb = [(0.86, 0.84, 0.80), (0.80, 0.83, 0.86), (0.84, 0.80, 0.76)]
+    plaster = _photo_tex("plastered_wall_04") if pres else None
     for k, rgb in enumerate(wall_rgb):
-        add_tex(spec, f"wall{k}", _wall_texture(np.random.default_rng(k), rgb), repeat=(4, 2), specular=0.05)
+        if plaster is not None:
+            add_tex(spec, f"wall{k}", plaster, repeat=(0.6, 0.6), uniform=True, rgba=(1, 1, 1, 1), specular=0.05)
+        else:
+            add_tex(spec, f"wall{k}", _wall_texture(np.random.default_rng(k), rgb), repeat=(4, 2), specular=0.05)
+    if pres:
+        _presentation_dressing(spec, P, W, H)
     for i, (x0, y0, x1, y1, doors) in enumerate(WALLS):
         for j, (cxy, half, u) in enumerate(_wall_segments(x0, y0, x1, y1, doors)):
             yaw = float(np.arctan2(u[1], u[0]))

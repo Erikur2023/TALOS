@@ -44,6 +44,10 @@ MODELS = {
     "ammo_box": None,
 }
 
+# Textures CC0 Poly Haven (diffuse 1k) du rendu « presentation » (sols, murs) : n'affectent pas le rendu par defaut
+TEXTURES = {"laminate_floor_02": "sol des pieces", "floor_tiles_06": "sol du couloir", "plastered_wall_04": "murs"}
+TEXTURES_DIR = os.path.join(ASSETS, "textures")
+
 YOLOX_URL = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/{name}.onnx"
 YOLOX_SIZE = {"yolox_s": 35858002, "yolox_m": 101259744, "yolox_tiny": 20219662, "yolox_nano": 3659407}
 # Epingle au premier telechargement (2 dec. 2026) ; un fichier different est refuse.
@@ -121,11 +125,36 @@ def fetch_models(verbose=True):
                 print(f"[mod] {mid} OK ({len(parts)} pieces)", flush=True)
         except Exception as e:                                   # un modele manquant n'arrete pas la mission
             print(f"[mod] {mid} ERREUR : {e}", flush=True)
+    write_credits()
+
+
+def fetch_textures(verbose=True):
+    os.makedirs(TEXTURES_DIR, exist_ok=True)
+    for tid in TEXTURES:
+        dst = os.path.join(TEXTURES_DIR, f"{tid}.jpg")
+        if os.path.exists(dst):
+            continue
+        try:
+            d = _get_json(f"https://api.polyhaven.com/files/{tid}")
+            diff = d.get("Diffuse", {}).get("1k", {})
+            info = diff.get("jpg") or diff.get("png")
+            _download(info["url"], dst)
+            if verbose:
+                print(f"[tex] {tid} OK", flush=True)
+        except Exception as e:
+            print(f"[tex] {tid} ERREUR : {e}", flush=True)
+    write_credits()
+
+
+def write_credits():
     with open(os.path.join(ASSETS, "CREDITS.md"), "w", encoding="utf-8") as f:
         f.write("# Credits des objets de la scene batiment (recon_g1)\n\n")
         f.write("Modeles 3D **CC0 (domaine public)** de **Poly Haven** (https://polyhaven.com), convertis en OBJ/PNG.\n\n")
         for mid in MODELS:
             f.write(f"- `{mid}` : https://polyhaven.com/a/{mid}\n")
+        f.write("\nTextures CC0 Poly Haven (rendu presentation) :\n")
+        for tid, use in TEXTURES.items():
+            f.write(f"- `{tid}` ({use}) : https://polyhaven.com/a/{tid}\n")
         f.write("\nDetecteur : YOLOX (Megvii, Apache-2.0), https://github.com/Megvii-BaseDetection/YOLOX, "
                 "poids ONNX officiels de la release 0.1.1rc0, entraines sur COCO 2017 (annotations CC BY 4.0).\n")
 
@@ -136,6 +165,7 @@ if __name__ == "__main__":
     ap.add_argument("--weights", default="yolox_s,yolox_m")
     a = ap.parse_args()
     fetch_models()
+    fetch_textures()
     for n in a.weights.split(","):
         p = fetch_weights(n)
         print(f"[yolox] {n} OK sha256={sha256(p)}")
