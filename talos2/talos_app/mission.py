@@ -198,6 +198,7 @@ class Mission(threading.Thread):
         self.orbit = [135.0, -20.0, 6.0]       # vue 3D libre : azimut (deg), elevation (deg), distance (m)
         self.state = {"status": "preparation", "phase": "PREPARATION"}
         self.events, self.vox_new, self.vox_all, self.track = [], [], [], []
+        self.cloud_all, self.lmap = [], None     # carte LiDAR 3D dense (lidar_map.py), missions physiques
         self.scan, self.particles, self.local_path = [], [], []
         self.frame = None                      # JPEG MuJoCo courant
         self.tile_img = None
@@ -240,6 +241,9 @@ class Mission(threading.Thread):
             self.log(self.state.get("t", 0), "error", "erreur interne : %s" % e)
             with self.lock:
                 self.state["status"] = "erreur"
+        finally:
+            if self.lmap is not None:
+                self.lmap.stop = True
 
     def _run(self):
         p = self.params()
@@ -422,6 +426,13 @@ class Mission(threading.Thread):
                     nav.on_scan(ang, rr, t, along, across, avoid_rr=avoid)
                     ex, ey, eyaw_l = nav.est[:3]
                     seen_craters = perceive_craters(w, nav, (lx, ly, yaw), (ex, ey, eyaw_l), seen_craters)
+                    if M is not None:                              # carte LiDAR 3D dense (tache de fond, lidar_map.py)
+                        if self.lmap is None:
+                            from .lidar_map import LidarMap, LidarWorker
+                            self.lmap = LidarWorker(LidarMap(), self.cloud_all, self.lock)
+                        if self.lmap.M is not M:
+                            self.lmap.set_scene(M, (x0, y0))
+                        self.lmap.est = (ex, ey, eyaw_l)
                     vv = {}
                     _vox_add(vv, w, prior, (lx, ly), (ex, ey, eyaw_l), ang, rr, p.lidar_range, t)
                     hit = rr < p.lidar_range - 0.5

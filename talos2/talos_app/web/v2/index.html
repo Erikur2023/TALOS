@@ -94,11 +94,21 @@
 <!-- colonne droite : vue robot (missions physiques) ; calques et journal en mode détaillé -->
 <aside id="side">
   <nav id="tabs" class="glass d">
-    <button data-t="cam" class="on">Vue 3D</button><button data-t="journal">Journal</button><button data-t="layers">Calques carte 2D</button>
+    <button data-t="cam" class="on">Vue 3D</button><button data-t="lidar">LiDAR 3D</button><button data-t="journal">Journal</button><button data-t="layers">Calques carte 2D</button>
   </nav>
   <section id="layers" class="glass d">
     <div class="lbl collapse" id="layersHead">Calques <span>▾</span></div>
     <div id="layerList"></div>
+  </section>
+  <section id="lidar" class="glass d">
+    <div class="camhead"><span>Carte LiDAR 3D (points mesurés)</span>
+      <div class="row"><label class="mini-l"><input type="checkbox" id="lidarFollow" checked> suivre</label>
+        <input type="range" id="lidarSize" min="0.03" max="0.25" step="0.01" value="0.09" title="Taille des points">
+        <button class="btn sm" id="bBigL" title="Agrandir">⤢</button></div>
+    </div>
+    <div class="camwrap"><canvas id="lidarCanvas"></canvas></div>
+    <p class="hint" id="lidarInfo">En attente d’une mission « Go2 physique »…</p>
+    <p class="hint">Glisser : tourner · clic droit : déplacer · molette : zoom. Couleurs : sol (ombré), jaune = rochers et herbes basses, orange = troncs, vert = couronnes. Points placés à la position <i>estimée</i> du robot.</p>
   </section>
   <section id="journal" class="glass d hidden"><div class="lbl">Journal</div><div id="log"></div></section>
   <section id="cam" class="glass hidden">
@@ -141,5 +151,7 @@
 <script src="/web/vendor/maplibre-gl.js"></script>
 <script src="/web/vendor/chart.umd.min.js"></script>
 <script src="/web/v2/app.js"></script>
+<script type="importmap">{"imports": {"three": "/web/vendor/three.module.js"}}</script>
+<script type="module" src="/web/v2/lidar3d.js"></script>
 </body>
 </html>

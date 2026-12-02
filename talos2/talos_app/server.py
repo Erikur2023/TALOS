@@ -297,15 +297,17 @@ async def ws(sock: WebSocket):
             m = STATE["mission"]
             if m is not cur:
                 cur, tile_id = m, None
-                ev_i = vx_i = tr_i = er_i = 0
+                ev_i = vx_i = tr_i = er_i = cl_i = 0
                 await sock.send_text(json.dumps({"type": "reset"}))
             if m is not None:
                 with m.lock:
                     msg = {"type": "tick", "state": dict(m.state), "events": m.events[ev_i:], "vox": m.vox_all[vx_i:vx_i + 40000],
+                           "cloud": m.cloud_all[cl_i:cl_i + 60000],
                            "scan": m.scan, "particles": m.particles, "path": m.local_path,
                            "track": m.track[tr_i:], "err": m.err_hist[er_i:]}
                     ev_i, tr_i, er_i = len(m.events), len(m.track), len(m.err_hist)
                     vx_i += len(msg["vox"])
+                    cl_i += len(msg["cloud"])
                     if m.tile_info is not None and m.tile_info["id"] != tile_id:
                         if tile_id is None:                                  # 1er envoi : itineraire et parametres
                             lon, lat = RG.to_ll(m.route[:, 0], m.route[:, 1])

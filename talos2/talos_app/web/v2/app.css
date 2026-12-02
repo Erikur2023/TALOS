@@ -152,9 +152,11 @@ body.detail .maplibregl-ctrl-bottom-right,body.cam .maplibregl-ctrl-bottom-right
 #tabs{display:flex;gap:4px;padding:4px;flex:none}
 #tabs button{flex:1;background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:7px 6px;border-radius:10px;cursor:pointer}
 #tabs button.on{background:rgba(45,224,255,.16);color:var(--tx)}
-body.detail #side[data-tab="cam"] #layers,body.detail #side[data-tab="cam"] #journal{display:none!important}
-body.detail #side[data-tab="journal"] #layers,body.detail #side[data-tab="journal"] #cam{display:none!important}
-body.detail #side[data-tab="layers"] #journal,body.detail #side[data-tab="layers"] #cam{display:none!important}
+body.detail #side[data-tab="cam"] #layers,body.detail #side[data-tab="cam"] #journal,body.detail #side[data-tab="cam"] #lidar{display:none!important}
+body.detail #side[data-tab="journal"] #layers,body.detail #side[data-tab="journal"] #cam,body.detail #side[data-tab="journal"] #lidar{display:none!important}
+body.detail #side[data-tab="layers"] #journal,body.detail #side[data-tab="layers"] #cam,body.detail #side[data-tab="layers"] #lidar{display:none!important}
+body.detail #side[data-tab="lidar"] #journal,body.detail #side[data-tab="lidar"] #cam,body.detail #side[data-tab="lidar"] #layers{display:none!important}
+body.detail #side[data-tab="lidar"] #journal{display:none!important}
 body.detail #side[data-tab="layers"] #layers.closed #layerList{display:block}
 .camwrap{position:relative}
 #mjimg{aspect-ratio:16/9}
@@ -169,3 +171,11 @@ body.detail #side[data-tab="layers"] #layers.closed #layerList{display:block}
 #credits h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:16px 0 6px}
 #credits ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
 #credits b{color:var(--tx);font-weight:600}
+#lidar{padding:10px;flex:none}
+#lidarCanvas{width:100%;aspect-ratio:16/10;display:block;border-radius:10px;background:#06090d}
+#lidar .hint{font-size:11px;margin-top:6px}
+.mini-l{font-size:11px;color:var(--dim);display:flex;gap:4px;align-items:center}
+#lidarSize{width:70px}
+#lidar.big{position:fixed;top:72px;left:396px;right:20px;bottom:20px;z-index:8;display:flex;flex-direction:column}
+#lidar.big .camwrap{flex:1;min-height:0}
+#lidar.big #lidarCanvas{height:100%;aspect-ratio:auto}

@@ -750,6 +750,8 @@ def dress(spec, world, corridor_path, relief_scale=1.0, buffer_m=30.0, tree_heig
             type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.52, 0.52, 0.03], pos=[x, y, z + 0.04 - 0.03],
             euler=[float(np.arctan(gy)), float(-np.arctan(gx)), 0.0], material="mudpad", group=G_GROUND,
             friction=[0.45, 0.005, 0.0001], solref=[0.05, 1.0], solimp=[0.5, 0.95, 0.05, 0.5, 2],
+            contype=2, conaffinity=0,          # boue : seuls les pieds (conaffinity bit 2, quad.py) la touchent ;
+                                               # sinon les tibias accrochaient le bord des dalles et le Go2 tombait
         )
         nmud += 1
 

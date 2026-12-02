@@ -48,6 +48,7 @@ $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
   $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('side').dataset.tab = b.dataset.t; });
 $('side').dataset.tab = 'cam';
 /* vue 3D agrandie */
+$('bBigL').onclick = () => { $('lidar').classList.toggle('big'); $('bBigL').textContent = $('lidar').classList.contains('big') ? '✕' : '⤢'; };
 $('bBig').onclick = () => { $('cam').classList.toggle('big'); $('bBig').textContent = $('cam').classList.contains('big') ? '✕' : '⤢'; };
 /* vue 3D libre : glisser = tourner, molette = zoom (le serveur rend l'image MuJoCo avec cette camera) */
 const ORB = { az: 135, el: -20, d: 6 }; let orbT = 0, orbPending = false;
@@ -282,7 +283,9 @@ function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onopen = () => { $('link').textContent = '● Liaison'; $('link').className = 'chip ok'; };
   ws.onclose = () => { $('link').textContent = '○ Liaison perdue'; $('link').className = 'chip red'; setTimeout(connect, 1500); };
-  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'reset') { resetMission(); return; } if (m.type === 'tick') tick(m); };
+  ws.onmessage = e => { const m = JSON.parse(e.data);
+    if (m.type === 'reset') { resetMission(); window.LIDAR && LIDAR.reset(); return; }
+    if (m.type === 'tick') { tick(m); if (window.LIDAR) { if (m.cloud && m.cloud.length) LIDAR.add(m.cloud); if (m.state) LIDAR.setRobot(m.state); } } };
 }
 let lastFollow = 0;
 function tick(m) {

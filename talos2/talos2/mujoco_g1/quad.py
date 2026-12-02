@@ -229,6 +229,8 @@ class QuadMission(G1Mission):
             # le sol qu'aux pieds, si bien qu'un robot qui penche n'est retenu par rien et que le corps traverse le sol.
             body = [g for g in range(self.m.ngeom) if self.m.geom_group[g] == 5 and self.m.geom_conaffinity[g] == 0]
             self.m.geom_conaffinity[body] = 1
+        for n in ("FR", "FL", "RR", "RL"):                   # pieds : touchent aussi les dalles de boue (contype 2)
+            self.m.geom_conaffinity[self.m.geom(n).id] |= 2
         mujoco.mj_forward(self.m, d)
         self.lidar = Lidar2D(p.lidar_rays, p.lidar_range)
         self.obst_set = set(self.info["obst_geom"].tolist())
