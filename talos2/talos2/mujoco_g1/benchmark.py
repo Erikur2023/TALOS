@@ -16,6 +16,9 @@ def _job(a):
     if mode == "lidar3d":
         from .lidar3d import attach_lidar3d
         kw = attach_lidar3d()
+    if mode == "lidar3d_scan":              # scan 3D mais pente = mesure IMU habituelle (isole l'effet de la pente LiDAR sur le recalage)
+        from .lidar3d import attach_lidar3d
+        kw = {"scan_fn": attach_lidar3d()["scan_fn"]}
     if mode == "osm":
         kw = {"map_kind": "osm"}
     try:
@@ -47,15 +50,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", nargs=2, type=int, default=[100, 116])
     ap.add_argument("--relief", type=float, default=0.4)
-    ap.add_argument("--mode", default="lidar2d", choices=["lidar2d", "lidar3d", "osm"])
+    ap.add_argument("--mode", default="lidar2d", choices=["lidar2d", "lidar3d", "lidar3d_scan", "osm"])
     ap.add_argument("--no-dr", action="store_true", help="ne pas lancer la reference odometrie seule")
     ap.add_argument("--procs", type=int, default=12)
-    ap.add_argument("--robot", default="g1", choices=["g1", "go1", "unitree_mjlab", "gr00t_wbc", "isaac_go1_rough"])
+    ap.add_argument("--robot", default="g1", choices=["g1", "go1", "go2", "unitree_mjlab", "gr00t_wbc", "isaac_go1_rough", "isaac_go2_rough", "holo_g1"])
     ap.add_argument("--policy", default=None, help="politique Go1 (results/rl/<run>/policy.npz)")
     ap.add_argument("--out", default="results/mujoco")
+    ap.add_argument("--shard", default=None, help="k/N : ne lancer qu'une graine sur N (part k, de 0 a N-1), pour repartir "
+                    "un benchmark entre plusieurs PC ; fusion : python -m talos2.mujoco_g1.merge_shards <dossier>")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     seeds = list(range(*a.seeds))
+    out_name = "benchmark.json"
+    if a.shard:
+        k, n = (int(v) for v in a.shard.split("/"))
+        assert 0 <= k < n, "--shard k/N avec 0 <= k < N"
+        seeds = seeds[k::n]
+        out_name = "shard_%d_of_%d.json" % (k, n)
     if a.policy:
         os.environ["TALOS_GO1_POLICY"] = os.path.abspath(a.policy)
     jobs = [(s, m, a.relief, a.mode, a.robot) for s in seeds for m in ((True,) if a.no_dr else (True, False))]
@@ -66,7 +77,7 @@ def main():
            "with_map_matching": summarize([r for r in rows if r["matching"]]),
            "dead_reckoning_only": summarize([r for r in rows if not r["matching"]]),
            "runs": rows, "wall_s": round(time.time() - t0)}
-    json.dump(out, open(os.path.join(a.out, "benchmark.json"), "w"), indent=1, default=float)
+    json.dump(out, open(os.path.join(a.out, out_name), "w"), indent=1, default=float)
     print(json.dumps({k: out[k] for k in ("with_map_matching", "dead_reckoning_only", "wall_s")}, indent=1))
 
 

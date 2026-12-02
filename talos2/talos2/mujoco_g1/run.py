@@ -3,7 +3,7 @@
   python -m talos2.mujoco_g1.run --seed 100 --viewer      # demo avec la visionneuse MuJoCo
 Capteurs : gyro = vitesse de lacet du pelvis + biais/bruit (ImuOdometry), odometrie = vitesse avant du pelvis
 + erreur d'echelle/bruit, LiDAR = mj_multiRay depuis la tete (groupe obstacles), pente = relief local + bruit."""
-import argparse, json, time
+import argparse, json, os, time
 from dataclasses import replace
 import numpy as np
 import mujoco
@@ -70,6 +70,8 @@ class G1Mission:
         self.imu = ImuOdometry(p, seed)
         w = self.w
         corridor = Planner(self.prior, p).plan(w.start, w.goal)
+        if corridor is None:                              # aucun chemin sous la pente max : ligne droite (decor)
+            corridor = np.linspace(w.start, w.goal, 50)
         self.m, self.info = S.build(w, np.vstack([w.start, corridor, w.goal]))
         self.d = mujoco.MjData(self.m)
         self.walker = G1Walker()
@@ -139,14 +141,23 @@ class G1Mission:
 
 def run(seed, matching=True, p=None, relief_scale=1.0, viewer=False, realtime=False, record=False,
         max_time=None, verbose=False, nav_factory=None, scan_fn=None, slope_fn=None, map_kind="trees", delivery=False,
-        robot="g1"):
+        robot="g1", stuck_recovery=True):
     if p is None:
-        p = mujoco_params(**({"plan_slope_max": 0.35} if robot in ("go1", "isaac_go1_rough") else {}))
-    if robot in ("unitree_mjlab", "gr00t_wbc", "isaac_go1_rough"):
+        kw = {"plan_slope_max": 0.35} if robot in ("go1", "go2", "isaac_go1_rough", "isaac_go2_rough") else {}
+        if os.environ.get("TALOS_FAST", "0") == "1":    # vitesse adaptative jusqu'a TALOS_VMAX (defaut 1,2 m/s)
+            kw.update(v_cmd_max=float(os.environ.get("TALOS_VMAX", "1.2")), speed_adapt=True)
+        if robot == "go1" and os.environ.get("TALOS_GO1_CLEAR", "0") == "1":
+            # gabarit Go1 (~0,3 m de large) : couloir reactif dimensionne pour le G1 trop large -> faux blocages entre arbres
+            kw.update(corridor_half=0.4, stop_dist=0.6, close_dist=0.4)
+        p = mujoco_params(**kw)
+    if robot in ("unitree_mjlab", "gr00t_wbc", "isaac_go1_rough", "isaac_go2_rough", "holo_g1"):
         from .quad import ExtMission
         Mission = lambda *aa, **kk: ExtMission(*aa, key=robot, **kk)
     elif robot == "go1":
         from .quad import QuadMission as Mission
+    elif robot == "go2":                       # Unitree Go2 (robot du hackathon), modele rl/go2_model.py
+        from .quad import QuadMission
+        Mission = lambda *aa, **kk: QuadMission(*aa, model="go2", **kk)
     else:
         Mission = G1Mission
     prior = None
@@ -164,6 +175,8 @@ def run(seed, matching=True, p=None, relief_scale=1.0, viewer=False, realtime=Fa
     trench_order = trench_order_for(w.trench, seed) if delivery else None
     nav = (nav_factory or Navigator)(M.prior, p, (x0, y0), M.yaw0, w.goal, seed, matching,
                                      no_go=[trench_order] if delivery else None)
+    if nav.path is None:                  # aucun chemin planifie (pente max / obstacles) : ligne droite, replanification ensuite
+        nav.path, nav.path_idx = np.linspace([x0, y0], w.goal, 50), 0
     v = None
     if viewer:
         import mujoco.viewer
@@ -173,14 +186,67 @@ def run(seed, matching=True, p=None, relief_scale=1.0, viewer=False, realtime=Fa
     max_time = max_time or p.max_time
     t, step = 0.0, 0
     status, falls = "timeout", 0
+    cmd_hist, fall_info = [], None
+    recover_on = os.environ.get("TALOS_RECOVER", "0") == "1"
+    n_getup, getups = 0, []
     errs, frames, cmd_log = [], [], []
     prog_ref, prog_t = np.array(M.pose[:2]), 0.0
     scan_every = int(round(p.scan_dt / NAV_DT))
     wall0 = time.time()
     from ..delivery import Delivery
     dlv, arrival = None, None
+    # detecteur de blocage : < 1,5 m de progres vers le but sur 15 s -> reculer ~1 m (3 s), bloquer un disque, replanifier.
+    # Hysteresis : fenetre repartie de zero apres chaque recuperation ; plafond de 4 recuperations.
+    SW, S_MIN, S_BACK, S_MAX = 15.0, 1.5, 3.0, 4
+    guard = None
+    if os.environ.get("TALOS_GUARD", "0") == "1":     # opt-in : garde-fou IMU + rugosite LiDAR (safety.py)
+        from .safety import FallGuard
+        guard = FallGuard()
+    gscale, n_step_blk, last_step_t = 1.0, 0, -99.0
+    sref_t, sref_d, back_until, n_recov = 0.0, None, -1.0, 0
     while t < max_time:
+        if hasattr(M, "sense_state"):                    # sol ressenti par les pattes (terrain_sense.py) -> navigation
+            nav.terrain_v_factor = M.sense_state["v_factor"]
         vc, wc = nav.command(t, NAV_DT)
+        _wzmax = float(os.environ.get("TALOS_WZ_MAX", "0"))   # opt-in : plafonne la rotation (71/87 chutes en rotation, experiments/hazard_analysis.md)
+        if _wzmax > 0:
+            wc = float(np.clip(wc, -_wzmax, _wzmax))
+        if stuck_recovery and not nav.arrived and dlv is None:
+            ex_, ey_ = nav.est[:2]
+            dg = float(np.hypot(ex_ - w.goal[0], ey_ - w.goal[1]))
+            if t < back_until:
+                vc, wc = -0.35, 0.0
+                if t + NAV_DT >= back_until:                  # fin du recul : disque bloque + replanification
+                    nav.planner.add_obstacle(ex_, ey_, 2.0)
+                    nav.last_replan = t
+                    nav._new_path(t, "blocage : recul + replanification", ex_, ey_)
+                    sref_t, sref_d = t, None
+            elif sref_d is None:
+                sref_t, sref_d = t, dg
+            elif t - sref_t >= SW:
+                if sref_d - dg < S_MIN and n_recov < S_MAX:
+                    n_recov += 1
+                    back_until = t + S_BACK
+                    vc, wc = -0.35, 0.0
+                else:
+                    sref_t, sref_d = t, dg
+        if guard is not None and not nav.arrived and dlv is None:
+            from .safety import tilt_from_gravity, roughness_speed_factor
+            f = guard.update(t, tilt_from_gravity(gravity_orientation(M.d.qpos[3:7]))) if t > 2.0 else 1.0   # pas de declenchement pendant la mise en place
+            l3 = getattr(M, "lidar3d", None)
+            if l3 is not None:
+                f *= roughness_speed_factor(getattr(l3, "rough", None))
+                sa = getattr(l3, "step_ahead", None)
+                if sa is not None and os.environ.get("TALOS_STEPBLOCK", "0") == "1" and t - last_step_t > 4.0:       # marche devant : on la declare obstacle et on replanifie
+                    last_step_t, n_step_blk = t, n_step_blk + 1
+                    ex_, ey_, eyaw_ = nav.est[:3]
+                    nav.planner.add_obstacle(ex_ + (sa[0] + 0.3) * np.cos(eyaw_ + sa[1]), ey_ + (sa[0] + 0.3) * np.sin(eyaw_ + sa[1]), 0.8)
+                    nav.last_replan = t
+                    nav._new_path(t, "marche detectee au LiDAR 3D : replanification", ex_, ey_)
+            if vc > 0:
+                vc *= f
+            if f == 0.0:
+                wc = 0.0
         if nav.arrived and arrival is None:
             status = "arrived_est"
             arrival = M.pose[:2] + (t,)
@@ -193,8 +259,32 @@ def run(seed, matching=True, p=None, relief_scale=1.0, viewer=False, realtime=Fa
             if dlv.state == "DONE":
                 break
         v_fwd, yawrate, fell = M.advance(vc, wc, t)
+        cmd_hist.append((vc, wc, v_fwd, yawrate))
+        if fell and recover_on and hasattr(M, "recover") and n_getup < 3:
+            # relevage (opt-in TALOS_RECOVER=1) : le robot se releve sur place puis reprend la mission
+            ok_, dt_, (ddx, ddy, ddyaw) = M.recover()
+            n_getup += 1
+            getups.append({"t": round(t, 1), "ok": bool(ok_), "s": round(dt_, 1)})
+            if ok_:
+                ex_, ey_ = nav.est[:2]
+                yawm = M.pose[2] - ddyaw / 2
+                nav.on_proprio((ddx * np.cos(yawm) + ddy * np.sin(yawm)) / dt_, ddyaw / dt_ + float(M.imu.rng.normal(0, 0.01)), dt_,
+                               (-ddx * np.sin(yawm) + ddy * np.cos(yawm)) / dt_)
+                t += dt_
+                sref_t, sref_d = t, None
+                continue
         if fell:
-            falls += 1; status = "fall"; break
+            falls += 1; status = "fall"
+            x_, y_, yaw_ = M.pose
+            gx_, gy_ = w.grad_at(x_, y_)
+            d_obs = np.hypot(*(w.obst[:, :2] - [x_, y_]).T) - w.obst[:, 2] if len(w.obst) else np.array([99.0])
+            ch = np.array(cmd_hist[-20:])                         # 2 s avant la chute
+            fall_info = {"t": round(t, 1), "vc_mean": round(float(ch[:, 0].mean()), 2), "wc_absmax": round(float(np.abs(ch[:, 1]).max()), 2),
+                         "v_mean": round(float(ch[:, 2].mean()), 2), "yawrate_absmax": round(float(np.abs(ch[:, 3]).max()), 2),
+                         "slope_along": round(float(gx_ * np.cos(yaw_) + gy_ * np.sin(yaw_)), 3),
+                         "slope_across": round(float(-gx_ * np.sin(yaw_) + gy_ * np.cos(yaw_)), 3),
+                         "d_obst_m": round(float(d_obs.min()), 2), "in_recovery": bool(t < back_until + 1.0)}
+            break
         if dlv is not None:
             dlv.perceive(M.pose[:2], nav.est[:2]); dlv.on_true_state(M.pose[:2])
         v_meas, gyro, v_lat = M.proprio(v_fwd, yawrate)
@@ -224,7 +314,14 @@ def run(seed, matching=True, p=None, relief_scale=1.0, viewer=False, realtime=Fa
                     time.sleep(lag)
         if t - prog_t > 90:
             if np.hypot(x - prog_ref[0], y - prog_ref[1]) < 1.0:
-                status = "stuck"; break
+                status = "stuck"
+                gx_, gy_ = w.grad_at(x, y)
+                d_obs = np.hypot(*(w.obst[:, :2] - [x, y]).T) - w.obst[:, 2] if len(w.obst) else np.array([99.0])
+                fall_info = {"t": round(t, 1), "stuck": True, "slope": round(float(np.hypot(gx_, gy_)), 3),
+                             "d_obst_m": round(float(d_obs.min()), 2), "n_obst_3m": int((d_obs < 3.0).sum()),
+                             "n_recov": n_recov, "err_m": round(float(np.hypot(x - nav.est[0], y - nav.est[1])), 2),
+                             "replans": int(getattr(nav, "replans", 0))}
+                break
             prog_ref, prog_t = np.array([x, y]), t
         t += NAV_DT; step += 1
     if v is not None:
@@ -237,10 +334,10 @@ def run(seed, matching=True, p=None, relief_scale=1.0, viewer=False, realtime=Fa
     met = {
         "seed": seed, "matching": matching, "sim": "mujoco_g1", "relief_scale": relief_scale,
         "success": bool(d_goal <= p.success_tolerance_true and status != "fall"), "status": status,
-        "falls": falls, "time_s": round(t, 1), "dist_true_m": round(M.dist_true, 1),
+        "falls": falls, "fall_info": fall_info, "getups": getups, "time_s": round(t, 1), "dist_true_m": round(M.dist_true, 1),
         "final_goal_error_m": round(d_goal, 2), "err_mean_m": round(float(e.mean()), 2),
         "err_p95_m": round(float(np.percentile(e, 95)), 2), "err_max_m": round(float(e.max()), 2),
-        "contacts": M.contacts, "replans": nav.replans, "anomalies_detected": len(nav.anomalies),
+        "contacts": M.contacts, "replans": nav.replans, "stuck_recoveries": n_recov, "guard_triggers": (guard.triggers if guard else 0), "step_blocks": n_step_blk, "anomalies_detected": len(nav.anomalies),
         "mech_positive_work_wh": round(M.mech_j / 3600, 1),
         "v_track_ratio": round(float(np.median(cl[moving, 2] / cl[moving, 0])), 2) if moving.any() else None,
         "n_obst_in_scene": M.info["n_obst"], "wall_s": round(time.time() - wall0, 1), "map": map_kind, "robot": robot,

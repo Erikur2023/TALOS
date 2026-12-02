@@ -161,6 +161,22 @@ class Navigator:
             # descente : le G1 accelere seul (mesure MuJoCo, chute graine 101) -> on reduit la consigne.
             # (en montee, reduire la consigne le fait caler : on ne touche a rien)
             v_cmd *= float(np.clip(1.0 - (-self.slope_along - 0.08) / 0.2, 0.5, 1.0))
+        if p.speed_adapt and v_cmd > 0:
+            # vitesse adaptative : pleine vitesse seulement sur sol plat, ferme, degage et bien localise ; chaque facteur
+            # retire une part, en continu (aucun interrupteur)
+            sig = float(self.est[3]) if len(self.est) > 3 else 1.0
+            f_loc = float(np.clip(1.0 - (sig - 1.0) / 3.0, 0.5, 1.0))
+            sa = abs(self.slope_along or 0.0) + 0.5 * abs(getattr(self, "slope_across", 0.0) or 0.0)
+            f_slope = float(np.clip(1.0 - (sa - 0.08) / 0.25, 0.45, 1.0))
+            f_obst = 1.0
+            if self.last_scan is not None:
+                ang, rr = self.last_scan
+                near = float(rr[np.abs(ang) < 1.2].min())
+                f_obst = float(np.clip((near - 0.8) / 3.0, 0.45, 1.0))
+            f_ground = float(getattr(self, "terrain_v_factor", 1.0))
+            v_cmd *= f_loc * f_slope * f_obst * f_ground
+            if v_cmd > 0:
+                v_cmd = max(v_cmd, p.v_slow_min)
         # calage : on commande d'avancer mais l'odometrie ne bouge pas (pente + ralentissement, pied coince...)
         if p.stall_detect and self.ema_cmd > 0.05 and self.ema_odom < 0.25 * self.ema_cmd and self.escape_until <= t:
             blocked_now = True

@@ -21,7 +21,7 @@ N_AZ = 72
 
 
 class Lidar3D:
-    def __init__(self, max_range=25.0, sigma=0.02, dropout=0.03, ground_band=0.25, obst_top=2.0, max_ground_slope=0.3):
+    def __init__(self, max_range=25.0, sigma=0.02, dropout=0.03, ground_band=0.25, obst_top=2.0, max_ground_slope=0.5):
         az = np.linspace(-np.pi, np.pi, N_AZ, endpoint=False)
         self.az, self.el = np.meshgrid(az, np.radians(ELEV_DEG))          # (n_el, n_az)
         self.az, self.el = self.az.ravel(), self.el.ravel()
@@ -51,10 +51,35 @@ class Lidar3D:
         origin = np.array([x, y, float(M.d.qpos[2]) + 0.45])
         pts, gid, az = self.cloud(M.m, M.d, origin, yaw, rng)
         rel = pts - origin
+        seg = self.segment(rel, az)
+        hd, h, is_obst, plane = seg["hd"], seg["h"], seg["is_obst"], seg["plane"]
+        # --- statistiques de segmentation (verite = geom touche, connue seulement en simulation) ---
+        truth = np.isin(gid, M.info["obst_geom"])
+        band = (h < self.obst_top)                           # on ne juge que la tranche utile
+        self.dbg = (hd, h, is_obst, truth)
+        st = self.stats
+        st["scans"] += 1
+        st["tp"] += int((is_obst & truth & band).sum()); st["fp"] += int((is_obst & ~truth).sum())
+        st["fn"] += int((~is_obst & truth & band & (h > 0.05)).sum())
+        # --- pente ---
+        slope = (None, None)
+        if plane is not None:
+            gx, gy = plane[0], plane[1]
+            al, ac = gx * np.cos(yaw) + gy * np.sin(yaw), -gx * np.sin(yaw) + gy * np.cos(yaw)
+            slope = (float(al), float(ac))
+            tx, ty = M.w.grad_at(x, y)
+            st["slope_err"].append(float(np.hypot(al - (tx * np.cos(yaw) + ty * np.sin(yaw)),
+                                                  ac - (-tx * np.sin(yaw) + ty * np.cos(yaw)))))
+        return seg["scan"], slope
+
+    def segment(self, rel, az):
+        """Coeur sans simulateur : rel = points relatifs au capteur, axes horizontaux quelconques mais z vertical
+        (nuage stabilise en roulis/tangage), az = azimut de chaque point relatif au cap du robot. Retourne hd, h
+        (hauteur au-dessus du sol), is_obst, plane (z = a x + b y + c dans les axes de rel), scan (angles, portees
+        relatifs au cap), rough, step_ahead. Utilise tel quel sur le vrai Go2 (deploy/talos_go2_node.py, nuage L1)."""
         hd = np.hypot(rel[:, 0], rel[:, 1])
         # --- sol : plan robuste sur les points proches et bas (2 passes : moindres carres puis rejet) ---
-        near = hd < 6.0
-        cand = near & (rel[:, 2] < -0.6)
+        cand = (hd < 3.0) & (rel[:, 2] < -0.6)     # plan ajuste sur 3 m : erreur de pente mediane 0,009 contre 0,017 a 6 m (experiments/lidar3d_slope.py)
         plane = None
         if cand.sum() >= 6:
             A = np.c_[rel[cand, 0], rel[cand, 1], np.ones(cand.sum())]
@@ -85,7 +110,16 @@ class Lidar3D:
                     hh = rel[i, 2] - zg[i]
                     if hh < self.ground_band:
                         g_r, g_z = hd[i], zg[i] + hh
-                    h_ray[i] = hh
+                        h_ray[i] = hh
+                        continue
+                    # au-dessus du plan : sol qui monte (relief) ou vrai obstacle ? un obstacle est quasi vertical depuis le
+                    # dernier point sol de la colonne ; un relief monte en pente continue (diagnostic : experiments/lidar3d_fp.py,
+                    # 16 % de precision avec le plan seul, faux positifs a ~4 m, 0,4 m au-dessus du plan).
+                    if rel[i, 2] - g_z <= max(0.15, self.max_ground_slope * (hd[i] - g_r)):
+                        g_r, g_z = hd[i], rel[i, 2]
+                        h_ray[i] = 0.0
+                    else:
+                        h_ray[i] = hh
                     continue
                 rise = rel[i, 2] - g_z
                 if rise <= max(0.15, self.max_ground_slope * (hd[i] - g_r)):
@@ -96,30 +130,25 @@ class Lidar3D:
         zg = rel[:, 2] - h_ray
         h = rel[:, 2] - zg
         is_obst = (h > self.ground_band) & (h < self.obst_top)
-        # --- statistiques de segmentation (verite = geom touche, connue seulement en simulation) ---
-        truth = np.isin(gid, M.info["obst_geom"])
-        band = (h < self.obst_top)                           # on ne juge que la tranche utile
-        st = self.stats
-        st["scans"] += 1
-        st["tp"] += int((is_obst & truth & band).sum()); st["fp"] += int((is_obst & ~truth).sum())
-        st["fn"] += int((~is_obst & truth & band & (h > 0.05)).sum())
         # --- pseudo-scan 2D ---
         rr = np.full(N_AZ, self.max_range)
         col = np.round((az) / (2 * np.pi / N_AZ)).astype(int) % N_AZ
         np.minimum.at(rr, col[is_obst], hd[is_obst])
         ang = np.linspace(-np.pi, np.pi, N_AZ, endpoint=False)
         rr = np.r_[rr[N_AZ // 2:], rr[:N_AZ // 2]]           # colonnes indexees depuis -pi comme le 2D
-        # --- pente ---
-        slope = (None, None)
+        # --- rugosite du sol et marche devant (sol vu par le LiDAR, residus au plan local) ---
+        rough, step_ahead = None, None
         if plane is not None:
-            gx, gy = plane[0], plane[1]
-            al, ac = gx * np.cos(yaw) + gy * np.sin(yaw), -gx * np.sin(yaw) + gy * np.cos(yaw)
-            slope = (float(al), float(ac))
-            tx, ty = M.w.grad_at(x, y)
-            st["slope_err"].append(float(np.hypot(al - (tx * np.cos(yaw) + ty * np.sin(yaw)),
-                                                  ac - (-tx * np.sin(yaw) + ty * np.cos(yaw)))))
-        self.last = {"n_pts": int(len(pts)), "n_obst": int(is_obst.sum()), "plane": plane}
-        return (ang, rr), slope
+            res = rel[:, 2] - (rel[:, 0] * plane[0] + rel[:, 1] * plane[1] + plane[2])
+            gm = (hd > 0.5) & (hd < 5.0) & (np.abs(res) < 0.25) & ~is_obst
+            if gm.sum() >= 10:
+                rough = float(1.4826 * np.median(np.abs(res[gm] - np.median(res[gm]))))
+            fw = (np.abs(az) < 0.35) & (hd > 0.7) & (hd < 2.5) & (res > 0.05) & (res < 0.25)
+            if fw.sum() >= 3:
+                step_ahead = (float(np.median(hd[fw])), float(np.median(az[fw])), float(np.median(res[fw])))
+        self.rough, self.step_ahead = rough, step_ahead
+        self.last = {"n_pts": int(len(rel)), "n_obst": int(is_obst.sum()), "plane": plane, "rough": rough, "step_ahead": step_ahead}
+        return {"hd": hd, "h": h, "is_obst": is_obst, "plane": plane, "scan": (ang, rr), "rough": rough, "step_ahead": step_ahead}
 
     def summary(self):
         st = self.stats

@@ -2,6 +2,7 @@
 
 Groupes de geoms : 0/1 robot (fichier Unitree), 2 = sol (hfield), 3 = obstacles (arbres, anomalies), 4 = decor (tranchee, visuel).
 Le LiDAR 2D (etape 2) ne voit que le groupe 3 ; le LiDAR 3D (etape 5) voit 2 + 3 et doit segmenter le sol lui-meme."""
+import os
 import numpy as np
 import mujoco
 from .g1_policy import G1_XML
@@ -29,6 +30,17 @@ def build(world, corridor_path, buffer_m=30.0, relief_scale=1.0, tree_height=5.0
         spec.option.timestep = 0.002
     else:
         spec = robot_spec
+    if os.environ.get("TALOS_SCENE", "simple") == "real":       # scene realiste (scenery.py) : sol texture, boue, rochers...
+        from .scenery import dress
+        crater = "anomalies" if type(world).__name__ == "RealWorld" else None
+        ids, stats = dress(spec, world, corridor_path, relief_scale, buffer_m, tree_height, crater_mode=crater,
+                           decor=os.environ.get("TALOS_DECOR", "1") == "1")
+        m = spec.compile()
+        obst_geom = np.array([mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "obst_%d" % k) for k in ids], int)
+        surf = stats.pop("_surface")
+        info = {"obst_index": ids, "obst_geom": obst_geom, "relief_scale": relief_scale, "n_obst": len(ids), "spec": spec,
+                "scenery": stats, "surface": surf}
+        return m, info
     # --- ciel / lumiere / materiaux ---
     spec.add_texture(name="sky", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
                      rgb1=[0.55, 0.65, 0.75], rgb2=[0.15, 0.2, 0.25], width=256, height=256)

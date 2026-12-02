@@ -13,6 +13,7 @@ class Params:
     robot_radius: float = 0.35          # ASSUMPTION encombrement lateral bras compris
     v_cmd_max: float = 1.0              # ASSUMPTION vitesse de croisiere prudente (SPEC: max ~2 m/s)
     w_cmd_max: float = 0.8              # ASSUMPTION rad/s
+    speed_adapt: bool = False           # vitesse adaptative continue (pente, sol ressenti, obstacles, incertitude)
     v_back: float = -0.25               # ASSUMPTION m/s, marche arriere de degagement
     payload_kg: float = 3.0             # SPEC: charge max. des bras ~3 kg (Generation Robots)
     mass_kg: float = 35.0               # SPEC: ~35 kg avec batterie (Unitree)

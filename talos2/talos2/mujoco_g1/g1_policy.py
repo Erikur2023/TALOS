@@ -3,7 +3,6 @@ Boucle reprise de unitree_rl_gym/deploy/deploy_mujoco/deploy_mujoco.py et config
 reecrite en classe pour etre appelee par notre boucle de mission. Rien n'est modifie dans la politique."""
 import os
 import numpy as np
-import torch
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 RL_GYM = os.path.join(ROOT, "unitree_rl_gym")
@@ -29,6 +28,8 @@ def gravity_orientation(q):
 class G1Walker:
     """Applique la politique a 50 Hz et le PD a 500 Hz sur un MjData dont qpos[7:19] = 12 articulations des jambes."""
     def __init__(self):
+        import torch                      # import paresseux : le reste du paquet (Go2, DDS) n'a pas besoin de torch
+        self._torch = torch
         torch.set_num_threads(1)
         self.policy = torch.jit.load(POLICY)
         self.action = np.zeros(NA, np.float32)
@@ -58,6 +59,6 @@ class G1Walker:
             o[33:45] = self.action
             ph = (self.counter * SIM_DT) % 0.8 / 0.8
             o[45:47] = np.sin(2 * np.pi * ph), np.cos(2 * np.pi * ph)
-            with torch.no_grad():
-                self.action = self.policy(torch.from_numpy(o).unsqueeze(0)).numpy().squeeze()
+            with self._torch.no_grad():
+                self.action = self.policy(self._torch.from_numpy(o).unsqueeze(0)).numpy().squeeze()
             self.target = self.action * ACTION_SCALE + DEFAULT

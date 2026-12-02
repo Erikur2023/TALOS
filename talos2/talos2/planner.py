@@ -4,8 +4,17 @@ import numpy as np
 from scipy.ndimage import binary_dilation
 
 
+def risk_map(slope, slope_ref=0.25, lam0=1.0):
+    """Hasard de chute par metre (Poisson) : lam = lam0 * max(0, slope/slope_ref - 1)**2.
+    `slope` en m/m (meme unite que prior.slope et p.plan_slope_max). Nul sous slope_ref."""
+    return lam0 * np.clip(np.asarray(slope, float) / slope_ref - 1.0, 0.0, None) ** 2
+
+
 class Planner:
-    def __init__(self, prior, p, res=1.0):
+    def __init__(self, prior, p, res=1.0, risk_k=None, risk_slope_ref=None, risk_lam0=None):
+        """Cout optionnel de risque (defaut OFF, risk_k=0) : pas = longueur * (1 + risk_k * lam(pente)).
+        risk_slope_ref (m/m) : defaut p.plan_slope_max si > 0, sinon 0.25. risk_lam0 : defaut 1.0.
+        Les valeurs par defaut peuvent aussi venir de p.plan_risk_k / plan_risk_slope_ref / plan_risk_lam0."""
         self.prior, self.p, self.res = prior, p, res
         self.n = int(prior.size / res)
         occ = np.zeros((self.n, self.n), bool)
@@ -30,6 +39,15 @@ class Planner:
         smax = getattr(p, "plan_slope_max", 0.0)           # capacite du robot (G1 + politique plate : mesure MuJoCo)
         if smax:                                           # penalite forte (pas d'interdiction : la connectivite casse)
             self.cost = self.cost + p.plan_slope_penalty * np.clip(sl - smax, 0, None)
+        import os
+        k = risk_k if risk_k is not None else float(os.environ.get("TALOS_RISK_K", getattr(p, "plan_risk_k", 0.0)))
+        self.risk = None
+        if k:
+            ref = risk_slope_ref if risk_slope_ref is not None else float(os.environ.get("TALOS_RISK_REF", getattr(p, "plan_risk_slope_ref", 0.0)))
+            ref = ref or smax or 0.25
+            lam0 = risk_lam0 if risk_lam0 is not None else getattr(p, "plan_risk_lam0", 1.0)
+            self.risk = risk_map(sl, ref, lam0)
+            self.cost = self.cost + k * self.risk       # cout/m multiplie la longueur : length*(1 + ... + k*lam)
 
     def add_obstacle(self, x, y, radius=1.2):
         r = int(np.ceil(radius / self.res))
