@@ -1,0 +1,13 @@
+numpy
+scipy
+matplotlib
+pytest
+mujoco
+torch
+pillow
+opencv-python
+onnx
+onnxruntime
+imageio
+imageio-ffmpeg
+trimesh

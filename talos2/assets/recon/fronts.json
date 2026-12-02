@@ -1,0 +1,185 @@
+{
+ "ArmChair_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.494,
+   "-x": 0.748,
+   "+y": 0.399,
+   "-y": 0.747
+  }
+ },
+ "dining_chair_02": {
+  "face": "-x",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.573,
+   "+y": 0.093,
+   "-y": 0.309
+  }
+ },
+ "plastic_monobloc_chair_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.936,
+   "-x": 0.898,
+   "+y": 0.926,
+   "-y": 0.843
+  }
+ },
+ "Sofa_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.0,
+   "-y": 0.0
+  }
+ },
+ "sofa_03": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.0,
+   "-y": 0.167
+  }
+ },
+ "GothicBed_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.701,
+   "-x": 0.68,
+   "+y": 0.0,
+   "-y": 0.0
+  }
+ },
+ "dining_table": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.101,
+   "-x": 0.0,
+   "+y": 0.0,
+   "-y": 0.0
+  }
+ },
+ "WoodenTable_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.0,
+   "-y": 0.0
+  }
+ },
+ "Television_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.507,
+   "-y": 0.478
+  }
+ },
+ "television_02": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.0,
+   "-y": 0.507
+  }
+ },
+ "potted_plant_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.845,
+   "-x": 0.892,
+   "+y": 0.893,
+   "-y": 0.905
+  }
+ },
+ "potted_plant_02": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.843,
+   "-x": 0.222,
+   "+y": 0.864,
+   "-y": 0.913
+  }
+ },
+ "potted_plant_04": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.889,
+   "-x": 0.884,
+   "+y": 0.876,
+   "-y": 0.841
+  }
+ },
+ "ceramic_vase_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.91,
+   "-x": 0.912,
+   "+y": 0.885,
+   "-y": 0.881
+  }
+ },
+ "vintage_suitcase": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.052,
+   "-y": 0.096
+  }
+ },
+ "classic_laptop": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.936,
+   "-x": 0.938,
+   "+y": 0.157,
+   "-y": 0.937
+  }
+ },
+ "wine_bottles_01": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.168,
+   "-y": 0.514
+  }
+ },
+ "vintage_microwave": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.916,
+   "-y": 0.919
+  }
+ },
+ "painted_wooden_bench": {
+  "face": "-y",
+  "scores": {
+   "+x": 0.0,
+   "-x": 0.0,
+   "+y": 0.89,
+   "-y": 0.697
+  }
+ },
+ "wall_clock": {
+  "face": "-y",
+  "scores": null
+ },
+ "old_military_crate": {
+  "face": "-y",
+  "scores": null
+ },
+ "ammo_box": {
+  "face": "-y",
+  "scores": null
+ }
+}

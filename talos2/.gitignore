@@ -1,0 +1,25 @@
+# Donnees telechargees / reconstruites : python -m talos_app.datasets
+data/
+# Modeles Menagerie / Playground copies : python rl/export_models.py (dans WSL)
+rl/models/
+# Points de reprise et parametres JAX (gros) : on garde policy.npz, progress.json, config.json, eval.json
+results/rl/**/*.pkl
+results/rl/*.log
+results/robots/*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.tmp
+# Videos et rendus lourds : dossier partage de l'equipe (voir TEAM.md)
+results/videos/*.mp4
+results/**/*.mp4
+# Verrou d'evaluation du banc d'essai
+results/lab/.evallock/
+results/lab/**/*.seen
+# Modeles et textures Poly Haven telecharges (101 Mo) : python -m talos2.mujoco_g1.fetch_assets
+assets/presentation/**
+!assets/presentation/CREDITS.md
+# Mobilier Poly Haven et poids YOLOX telecharges : python -m talos2.recon_g1.fetch
+assets/recon/**
+!assets/recon/CREDITS.md
+!assets/recon/fronts.json
