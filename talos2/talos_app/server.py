@@ -20,13 +20,18 @@ STATE = {"mission": None, "overlays": {}}
 @app.middleware("http")
 async def no_cache_web(request, call_next):
     r = await call_next(request)
-    if request.url.path.startswith("/web/") and "vendor" not in request.url.path or request.url.path == "/":
+    if request.url.path.startswith("/web/") and "vendor" not in request.url.path or request.url.path in ("/", "/expert"):
         r.headers["Cache-Control"] = "no-cache"
     return r
 
 
 @app.get("/")
-def index():
+def index():                                    # interface de mission simplifiee (mode « Detaille » integre)
+    return FileResponse(os.path.join(WEB, "v2", "index.html"))
+
+
+@app.get("/expert")
+def expert():                                   # interface complete (analyse, 3D, benchmarks, entrainement)
     return FileResponse(os.path.join(WEB, "index.html"))
 
 
@@ -269,6 +274,35 @@ async def ws(sock: WebSocket):
             await asyncio.sleep(0.2)
     except (WebSocketDisconnect, RuntimeError):
         return
+
+
+# ---- optional endpoints: link-loss simulation + CoT export (pure compute, no network) ----
+class LinkSimReq(BaseModel):
+    jam: list[list[float]] = [[20, 60, 0.95]]
+    duration: float = 120.0
+    seed: int = 0
+
+
+@app.post("/api/linkloss/simulate")
+def api_linkloss(r: LinkSimReq):
+    from .linkloss import simulate
+    return simulate([tuple(j) for j in r.jam], duration=min(r.duration, 3600.0), seed=r.seed)
+
+
+class CotReq(BaseModel):
+    xy: list[list[float]]
+    uid: str = "TALOS-1"
+    lat: float = 48.0
+    lon: float = 2.0
+    dt: float = 1.0
+
+
+@app.post("/api/cot")
+def api_cot(r: CotReq):
+    from .cot import track_to_cot, Origin, to_xml
+    evs = track_to_cot([tuple(p) for p in r.xy], r.uid, Origin(r.lat, r.lon), dt=r.dt)
+    body = bytes([10]).join(to_xml(e) for e in evs)
+    return Response(body, media_type="application/xml")
 
 
 def serve(port=8770):

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TALOS — Mission</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/web/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/web/v2/app.css">
+</head>
+<body>
+<div id="map"></div>
+
+<!-- barre du haut -->
+<header id="top">
+  <div class="brand"><span class="logo">◆</span> TALOS <small>Unitree Go2 · navigation sans GNSS</small></div>
+  <div id="state" class="pill">PRÊT</div>
+  <div class="chips">
+    <span class="chip red" title="Positionnement sans GPS : centrale inertielle + LiDAR recalé sur la carte embarquée">GNSS brouillé</span>
+    <span id="link" class="chip">Liaison…</span>
+    <span class="chip sim">Simulation</span>
+    <label class="switch" title="Afficher les calques, indicateurs, la vue robot et le journal"><input type="checkbox" id="detail"><i></i>Détaillé</label>
+    <a class="chip ghost" href="/expert" title="Ancienne interface complète (analyse, 3D, benchmarks, entraînement)">Mode expert ↗</a>
+  </div>
+</header>
+
+<!-- carte mission (gauche) -->
+<section id="card" class="glass">
+  <!-- préparation -->
+  <div id="plan">
+    <h2>Nouvelle mission</h2>
+    <div class="step" id="stepA">
+      <div class="dot a">A</div>
+      <div class="body">
+        <div class="lbl">Départ</div>
+        <div class="val" id="valA">Cliquer « Placer » puis la carte</div>
+        <div class="row"><button class="btn sm" data-pick="A">Placer</button><select id="selA"><option value="">ou point logistique…</option></select></div>
+      </div>
+    </div>
+    <div class="step" id="stepB">
+      <div class="dot b">B</div>
+      <div class="body">
+        <div class="lbl">Destination</div>
+        <div class="val" id="valB">Cliquer « Placer » puis la carte</div>
+        <div class="row"><button class="btn sm" data-pick="B">Placer</button><select id="selB"><option value="">ou position à ravitailler…</option></select></div>
+      </div>
+    </div>
+    <div id="routeBox" class="route hidden"></div>
+    <div class="opt">
+      <div class="lbl">Itinéraire</div>
+      <div class="seg" id="profile"><button data-v="rapide">Rapide</button><button data-v="equilibre" class="on">Équilibré</button><button data-v="couvert">Sous couvert</button></div>
+    </div>
+    <div class="opt">
+      <div class="lbl">Simulation</div>
+      <div class="seg" id="mode"><button data-v="go2" class="on">Go2 physique</button><button data-v="point">Rapide</button><button data-v="g1" class="d">G1</button><button data-v="go1" class="d">Go1</button></div>
+    </div>
+    <div class="opt d">
+      <div class="lbl">Carte embarquée (recalage LiDAR)</div>
+      <div class="seg" id="level"><button data-v="sat" class="on">Satellite</button><button data-v="osm">OSM</button><button data-v="dem">Relief</button><button data-v="none">Aucune</button></div>
+    </div>
+    <div class="opt d two">
+      <label>Charge <b id="payV">3.0</b> kg<input type="range" id="payload" min="0" max="3" step="0.5" value="3"></label>
+      <label>Accélération<select id="speed"><option>1</option><option>5</option><option selected>10</option><option>30</option><option>100</option></select></label>
+    </div>
+    <label class="check d"><input type="checkbox" id="delivery" checked> Dépôt à la tranchée puis retrait</label>
+    <button id="bStart" class="btn go" disabled>Lancer la mission</button>
+    <p class="hint" id="hint">Choisir un départ et une destination en zone contrôlée.</p>
+  </div>
+
+  <!-- exécution -->
+  <div id="run" class="hidden">
+    <div class="runhead"><h2 id="phase">Navigation</h2><span id="simt" class="mono">T+00:00:00</span></div>
+    <div class="progress"><i id="prog"></i></div>
+    <div class="kpis main">
+      <div class="k"><b id="kRem">—</b><span>reste</span></div>
+      <div class="k"><b id="kEta">—</b><span>arrivée dans</span></div>
+      <div class="k"><b id="kSig">—</b><span>précision position</span></div>
+      <div class="k"><b id="kBat">—</b><span>batterie</span></div>
+    </div>
+    <div class="kpis more d" id="kMore"></div>
+    <div class="chartbox d"><canvas id="errChart"></canvas></div>
+    <div class="row ctl">
+      <button id="bPause" class="btn">Pause</button>
+      <button id="bStop" class="btn warn">Arrêter</button>
+      <button id="bNew" class="btn ghost hidden">Nouvelle mission</button>
+      <button id="bReport" class="btn ghost d">Rapport</button>
+    </div>
+    <div id="last" class="last"></div>
+  </div>
+</section>
+
+<!-- colonne droite (mode détaillé) : calques, journal, vue robot -->
+<aside id="side" class="d">
+  <section id="layers" class="glass">
+    <div class="lbl collapse" id="layersHead">Calques <span>▾</span></div>
+    <div id="layerList"></div>
+  </section>
+  <section id="journal" class="glass hidden"><div class="lbl">Journal</div><div id="log"></div></section>
+  <section id="cam" class="glass hidden">
+    <div class="camhead"><span>Vue robot (simulation)</span>
+      <div class="seg mini" id="camsel"><button data-v="suivi" class="on">Suivi</button><button data-v="tete">Tête</button><button data-v="dessus">Dessus</button></div>
+    </div>
+    <img id="mjimg" alt="">
+  </section>
+</aside>
+
+<div id="toast" class="hidden"></div>
+<div id="legend" class="glass">
+  <span><i style="background:#ff4b4b"></i>ligne de contact</span>
+  <span><i style="background:#58b4ff"></i>positions amies (fictives)</span>
+  <span><i style="background:#2de0ff"></i>robot estimé</span>
+</div>
+
+<script src="/web/vendor/maplibre-gl.js"></script>
+<script src="/web/vendor/chart.umd.min.js"></script>
+<script src="/web/v2/app.js"></script>
+</body>
+</html>

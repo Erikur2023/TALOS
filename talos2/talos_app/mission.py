@@ -166,6 +166,7 @@ class Tile:
         dem = R.dem_window(x0, y0, TILE_M, 1.0)
         self.w = RealWorld(self.site, start_l, goal_l, seed=seed, dem=dem, osm=tile_osm(x0, y0, TILE_M), img=img,
                            craters_per_ha=craters, lc_veg=lc_veg_mask(x0, y0, TILE_M))
+        self.w.lc = R.lc_window(x0, y0, TILE_M, 1.0)       # ESA WorldCover 10 m (classes) pour la scene 3D realiste
         if not (final and delivery):
             self.w.trench = np.zeros((0, 2))
         self.level = level
@@ -220,9 +221,9 @@ class Mission(threading.Thread):
         return np.c_[np.interp(d, s, r[:, 0]), np.interp(d, s, r[:, 1])], s[-1]
 
     def params(self):
-        if self.mode in ("g1", "go1"):
+        if self.mode in ("g1", "go1", "go2"):
             from talos2.mujoco_g1.run import mujoco_params
-            p = mujoco_params(**({"plan_slope_max": 0.35} if self.mode == "go1" else {}))
+            p = mujoco_params(**({"plan_slope_max": 0.35} if self.mode in ("go1", "go2") else {}))
         else:
             p = Params()
         p = replace(osm_params(p), pf_lam_calib=True, pf_inject_sd_max=3.0, pf_odom_gate=True, payload_kg=self.payload_kg, max_time=1e9)
@@ -258,7 +259,7 @@ class Mission(threading.Thread):
         t_wall_ref, t_ref = time.time(), 0.0
         status = "en cours"
         self.log(0, "info", "depart : %d troncons, %.1f km, mode %s, carte %s" % (len(pts) - 1, total / 1000,
-                                                                                    {"g1": "G1 MuJoCo", "go1": "quadrupede Go1 MuJoCo"}.get(self.mode, "simulateur rapide"), self.level))
+                                                                                    {"g1": "G1 MuJoCo", "go1": "quadrupede Go1 MuJoCo", "go2": "quadrupede Go2 MuJoCo"}.get(self.mode, "simulateur rapide"), self.level))
         for k in range(1, len(pts)):
             final = k == len(pts) - 1
             gx, gy = pts[k]
@@ -282,14 +283,15 @@ class Mission(threading.Thread):
                 k, len(pts) - 1, tile.imagery, len(w.trees), len(w.walls), len(w.anomalies), tile.front_m / 1000))
             trench_order = trench_order_for(w.trench, self.seed) if (final and self.delivery) else None
             M = None
-            if self.mode in ("g1", "go1"):
+            if self.mode in ("g1", "go1", "go2"):
                 from talos2.mujoco_g1.run import G1Mission, NAV_DT
                 from talos2.mujoco_g1.quad import QuadMission
                 full, fk = w.obst, w.obst_kind                         # crateres = creux : hors de la scene physique
                 w.obst, w.obst_kind = full[fk == 0], fk[fk == 0]
                 try:
                     M = (G1Mission(self.seed, p, relief_scale=0.4, world=w, prior=prior) if self.mode == "g1" else
-                         QuadMission(self.seed, p, relief_scale=1.0, world=w, prior=prior, payload_kg=self.payload_kg))
+                         QuadMission(self.seed, p, relief_scale=1.0, world=w, prior=prior, payload_kg=self.payload_kg,
+                                     model="go2" if self.mode == "go2" else "go1"))
                 finally:
                     w.obst, w.obst_kind = full, fk
                 dyaw = _wrap(M.yaw0 - yaw)
@@ -305,7 +307,7 @@ class Mission(threading.Thread):
                 off = np.array([ox0 - x0, oy0 - y0])
                 if nav.pf is not None and onav.pf is not None:
                     nav.pf.s = onav.pf.s.copy(); nav.pf.s[:, :2] += off
-                    if self.mode in ("g1", "go1"):
+                    if self.mode in ("g1", "go1", "go2"):
                         nav.pf.s[:, 2] += dyaw
                     nav.pf.w = onav.pf.w.copy()
                     nav.pf.travel_since_good = onav.pf.travel_since_good
@@ -313,7 +315,7 @@ class Mission(threading.Thread):
                         if hasattr(onav.pf, a):
                             setattr(nav.pf, a, getattr(onav.pf, a))
                 nav.dr.x, nav.dr.y = onav.dr.x + off[0], onav.dr.y + off[1]
-                nav.dr.yaw = onav.dr.yaw + (dyaw if self.mode in ("g1", "go1") else 0.0)
+                nav.dr.yaw = onav.dr.yaw + (dyaw if self.mode in ("g1", "go1", "go2") else 0.0)
             if nav.path is None:
                 self.log(t, "error", "pas de chemin local sur la tuile %d" % k)
                 status = "sans chemin"; break
@@ -337,7 +339,7 @@ class Mission(threading.Thread):
                         leg_done = True; break
                     if self.delivery:
                         dlv = Delivery(w.trench, p.payload_kg, p, self.seed, retreat_to=nav.retreat_point(), order=trench_order,
-                                       **(dict(v_approach=0.25, standoff=1.8, guard_dist=1.2, v_guard=0.3) if self.mode in ("g1", "go1") else {}))
+                                       **(dict(v_approach=0.25, standoff=1.8, guard_dist=1.2, v_guard=0.3) if self.mode in ("g1", "go1", "go2") else {}))
                         self.log(t, "delivery", "arrivee a la position : approche de la tranchee", (lx + x0, ly + y0))
                     else:
                         status = "arrivee"; break
@@ -527,7 +529,7 @@ class Mission(threading.Thread):
         else:
             cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING; cam.trackbodyid = 1
             d, el, az = {"suivi": (4.5, -16, 0), "dessus": (16, -65, 20), "loin": (35, -25, 30), "cote": (5, -8, 90)}.get(mode, (4.5, -16, 0))
-            if self.mode == "go1":
+            if self.mode in ("go1", "go2"):
                 d *= 0.55
             cam.distance, cam.elevation, cam.azimuth = d, el, np.degrees(yaw) + az
         r.update_scene(M.d, cam, self._opt)
