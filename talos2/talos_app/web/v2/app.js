@@ -370,3 +370,7 @@ function addLog(e) {
   if (e.lon) { d.style.cursor = 'pointer'; d.onclick = () => map.flyTo({ center: [e.lon, e.lat], zoom: 17 }); }
   $('log').prepend(d); while ($('log').childNodes.length > 300) $('log').lastChild.remove();
 }
+
+/* credits */
+$('bCred').onclick = () => $('credits').classList.toggle('hidden');
+$('bCredX').onclick = () => $('credits').classList.add('hidden');

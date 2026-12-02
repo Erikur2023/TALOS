@@ -165,3 +165,7 @@ body.detail #side[data-tab="layers"] #layers.closed #layerList{display:block}
 #cam.big .camwrap{flex:1;min-height:0}
 #cam.big #mjimg{height:100%;width:100%;object-fit:contain;aspect-ratio:auto}
 #camEmpty{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;padding:20px;font-size:12.5px;color:var(--dim)}
+#credits{position:absolute;top:76px;left:50%;transform:translateX(-50%);width:min(680px,calc(100% - 40px));max-height:calc(100% - 100px);overflow:auto;padding:20px 24px;z-index:10}
+#credits h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:16px 0 6px}
+#credits ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
+#credits b{color:var(--tx);font-weight:600}

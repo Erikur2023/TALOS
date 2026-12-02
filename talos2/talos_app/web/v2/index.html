@@ -16,6 +16,7 @@
   <div id="state" class="pill">PRÊT</div>
   <div class="chips">
     <span id="link" class="chip" title="Liaison avec le serveur de simulation">Liaison…</span>
+    <button class="chip ghost" id="bCred" title="Sources, crédits et licences">Crédits</button>
     <label class="switch" title="Afficher les calques, les indicateurs complets et le journal"><input type="checkbox" id="detail"><i></i>Détaillé</label>
   </div>
 </header>
@@ -112,6 +113,30 @@
 </aside>
 
 <div id="toast" class="hidden"></div>
+<section id="credits" class="glass hidden">
+  <div class="runhead"><h2>Sources, crédits et licences</h2><button class="btn sm" id="bCredX">Fermer</button></div>
+  <h3>Robot et simulation</h3>
+  <ul>
+    <li><b>Unitree Robotics</b> — unitree_mujoco, unitree_sdk2_python, unitree_rl_gym (BSD-3) ; modèle Go2</li>
+    <li><b>MuJoCo</b>, <b>MuJoCo Playground</b>, <b>MuJoCo Menagerie</b> — Google DeepMind (Apache-2.0)</li>
+    <li><b>CycloneDDS</b> — Eclipse Foundation (EPL-2.0 / EDL-1.0)</li>
+    <li>Politiques comparées : <b>NVIDIA Isaac Lab</b> (BSD-3), <b>GR00T-WholeBodyControl</b>, <b>Holosoma</b>, <b>unitree_rl_mjlab</b> (Apache-2.0), <b>walk-these-ways</b> (MIT)</li>
+  </ul>
+  <h3>Monde 3D et cartes</h3>
+  <ul>
+    <li><b>Poly Haven</b> — modèles 3D et textures photoscannées, CC0 (domaine public)</li>
+    <li><b>Copernicus DEM</b> (relief) — © DLR / Airbus, programme Copernicus de l’UE</li>
+    <li><b>ESA WorldCover</b> 10 m (occupation du sol) — CC-BY 4.0</li>
+    <li><b>OpenStreetMap</b> (routes, chemins) — © contributeurs OSM, ODbL</li>
+    <li>Imagerie satellite — © <b>Esri</b>, Maxar, Earthstar Geographics</li>
+    <li>Ligne de contact — <b>DeepStateMap</b> (polygones de territoire uniquement)</li>
+  </ul>
+  <h3>Logiciels de l’interface</h3>
+  <ul>
+    <li><b>MapLibre GL JS</b> (BSD-3), <b>Chart.js</b> (MIT), <b>FastAPI</b> (MIT), NumPy, SciPy, Pillow</li>
+  </ul>
+  <p class="hint">Positions amies et points logistiques : fictifs. Liste complète : README.md du dépôt.</p>
+</section>
 
 <script src="/web/vendor/maplibre-gl.js"></script>
 <script src="/web/vendor/chart.umd.min.js"></script>
