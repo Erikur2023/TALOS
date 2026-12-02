@@ -10,3 +10,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 *.tmp
+# Videos et rendus lourds : dossier partage de l'equipe (voir TEAM.md)
+results/videos/*.mp4
+results/**/*.mp4
+# Verrou d'evaluation du banc d'essai
+results/lab/.evallock/
+results/lab/**/*.seen

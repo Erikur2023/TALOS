@@ -1,0 +1,28 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "talos-c2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-c",
+        "from talos_app.server import serve; serve(port=8770)"
+      ],
+      "port": 8770
+    },
+    {
+      "name": "deck-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8790",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:\\Users\\fredb\\AppData\\Local\\Temp\\claude\\d04ee1f60c605f32\\0ddf4184-21ce-4090-a10b-ab9884b48ad7\\scratchpad\\deck"
+      ],
+      "port": 8790
+    }
+  ]
+}

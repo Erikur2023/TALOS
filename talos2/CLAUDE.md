@@ -6,6 +6,17 @@ Scénario : un robot (Unitree G1) traverse en autonomie forêt / boue / relief, 
 des soldats abrités dans une tranchée. Il se localise par IMU + odométrie de jambes + recalage LiDAR sur une carte embarquée
 imparfaite, replanifie autour des obstacles et affiche tout sur une IHM.
 
+## Mise à jour du 2 déc. 2026 (prime sur la suite de ce fichier)
+- Robot fourni sur place : **Unitree Go2 EDU** (G1 aussi présent). Tout est recentré sur le Go2 : `--robot go2`,
+  modèle aligné sur unitree_mujoco (`rl/go2_model.py`), chaîne DDS dans `deploy/` (procédure jour 1 : `deploy/README.md`).
+- Travail en équipe (4 PC + agents) : lire `TEAM.md`. Une tâche = une branche (worktree) = une PR relue par un humain ;
+  jamais de push sur `main`, jamais d'accès au vrai robot depuis un agent.
+- Résultats mesurés et décisions : `RECHERCHE.md` ; banc d'essai des récompenses : `rl/reward_lab.py`, `rl/lab_night.sh`,
+  `rl/lab_eval.sh`, résultats `results/lab/summary.tsv` (à ce jour la piste « pace » = allure régulière est la meilleure,
+  16/32 contre 6–8/32 pour le même entraînement sans elle ; non confirmée sur missions neuves).
+- Benchmarks répartis entre PC : `benchmark.py --shard k/N`, puis `python -m talos2.mujoco_g1.merge_shards <dossier>`.
+- Ne jamais charger de pickle / TorchScript non vérifié (`weights_only` et .npz OK). Ne jamais afficher de jeton.
+
 ## Règlement (à respecter)
 - Validation sous MuJoCo obligatoire avant tout accès au robot réel (unitree_mujoco, DDS, CycloneDDS 0.10.2, unitree_sdk2_python). Windows = MuJoCo uniquement.
 - Tout contenu tiers doit être crédité (sinon disqualification). Dépôts Unitree = BSD-3 : réutilisables avec crédit (voir README §Crédits).

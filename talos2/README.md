@@ -358,14 +358,26 @@ run_all.sh               reproduit tous les chiffres
 - **Politiques pré-entraînées comparées** (non redistribuées, clonées dans `../ext`) :
   - Unitree **unitree_rl_mjlab** (Apache-2.0, © Unitree Robotics) : politique G1 de suivi de vitesse et modèle G1 ;
   - NVIDIA **GR00T-WholeBodyControl** (code Apache-2.0 ; poids sous NVIDIA Open Model License, © NVIDIA) :
-    politiques Balance / Walk et modèle `g1_gear_wbc.xml`.
+    politiques Balance / Walk et modèle `g1_gear_wbc.xml` ;
+  - **Holosoma** (licence Apache-2.0, dépôt `holosoma` cloné dans `../ext`) : politique G1 29 ddl (ONNX) et modèle
+    `g1_29dof.xml`, utilisés pour la comparaison ;
+  - **NVIDIA Isaac Lab** (BSD-3, checkpoints officiels `Isaac-Velocity-Rough-Unitree-Go1-v0`, `…-Go2-v0` et `…-G1-v0`,
+    © NVIDIA, serveur Omniverse `PretrainedCheckpoints/rsl_rl/`) : poids du Go1 et du Go2 lus en `weights_only` et
+    convertis en `.npz` (`../ext/isaaclab/go2_rough_actor.npz`), réseau d'actionneur du Go1, gains `UNITREE_GO2_CFG` ;
+  - **walk-these-ways** (MIT License, © 2022 MIT Improbable AI Lab) : dépôt cloné dans `../ext` pour étude des
+    réseaux d'actionneur du Go1 ; ses fichiers ont été lus comme tenseurs bruts, sans exécuter leur code.
 
 - Code de ce dossier : écrit pour le hackathon (numpy, scipy, matplotlib, mujoco, torch).
 - **Unitree Robotics, BSD-3-Clause** (© 2016-2023 HangZhou YuShu TECHNOLOGY CO., LTD.), utilisés sans être copiés ici :
   - `unitree_rl_gym` : modèle `resources/robots/g1_description/g1_12dof.xml` + maillages, politique pré-entraînée
     `deploy/pre_train/g1/motion.pt`, boucle et gains de `deploy/deploy_mujoco/deploy_mujoco.py` + `configs/g1.yaml`
     (réécrits en classe dans `talos2/mujoco_g1/g1_policy.py`).
-  - `unitree_mujoco`, `unitree_sdk2_python` : référence pour le passage au robot réel (non utilisés dans ces résultats).
+  - `unitree_mujoco` : modèle Go2 officiel `unitree_robots/go2/go2.xml` et pont DDS `simulate_python/unitree_sdk2py_bridge.py`
+    (utilisés par `deploy/sim_unitree_mujoco_headless.py` et `deploy/sim_go2_mission.py`) ;
+  - `unitree_sdk2_python` : canaux DDS, messages, clients `SportClient` / `ObstaclesAvoidClient` / `VideoClient` et
+    serveur RPC, utilisés par `deploy/` ; `unitree_ros` (`go2_description`, pose de montage du LiDAR L1) ;
+    `unitree_rl_gym` (URDF Go2 : limites de couple).
+- **Eclipse Cyclone DDS** 0.10.2 (EPL-2.0 / EDL-1.0), compilé depuis github.com/eclipse-cyclonedds par `deploy/setup_dds_wsl.sh`.
 - MuJoCo (Google DeepMind, Apache-2.0).
 - **Terrain réel** (téléchargé par `talos2/real_fetch.py` dans `data/real/`, non redistribué, exclu par `.gitignore`) :
   - imagerie **Esri World Imagery** (sources Esri, Maxar, Earthstar Geographics). Conditions d'usage Esri : à faire
@@ -377,7 +389,7 @@ run_all.sh               reproduit tous les chiffres
   - bibliothèques web : **MapLibre GL JS** (BSD-3), **three.js** (MIT), **Chart.js** (MIT) ; tuiles OpenTopoMap (CC-BY-SA), CARTO.
 - **Entraînement RL** : MuJoCo Playground (Google DeepMind, Apache-2.0 : environnements, récompenses, randomisation,
   hyperparamètres PPO), Brax (Apache-2.0), JAX (Apache-2.0), MuJoCo / MJX (Apache-2.0).
-  Modèles Unitree Go1 et G1 de **MuJoCo Menagerie** (BSD-3-Clause / Apache-2.0 selon le modèle, © Unitree / Google
+  Modèles Unitree Go1, Go2 (paramètres de `unitree_go2` repris dans `rl/go2_model.py`) et G1 de **MuJoCo Menagerie** (BSD-3-Clause / Apache-2.0 selon le modèle, © Unitree / Google
   DeepMind), copiés dans `rl/models/`.
 - Chiffres constructeur : Unitree G1 (~35 kg, batterie 9 000 mAh 13S, ~2 h, charge des bras ~3 kg) ; Livox MID-360
   (champ vertical 59°).
