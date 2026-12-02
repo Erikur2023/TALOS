@@ -1,0 +1,9 @@
+scansign: n=8 ok=0 falls=8 t_med=1s dist_med=0.2m
+  seed 100 fall t=2 d=0 wall=2.1 slope=0.17 tree=False v=0.19 vc=0.59 wc=-0.29 up=0.43 ['FL', 'RL', 'terrain']
+  seed 101 fall t=2 d=0 wall=3.6 slope=0.18 tree=False v=0.24 vc=0.00 wc=-0.60 up=-0.05 ['FL', 'RL', 'terrain']
+  seed 102 fall t=0 d=0 wall=2.0 slope=0.12 tree=False v=0.24 vc=0.42 wc=0.60 up=0.43 ['FL', 'RL', 'terrain']
+  seed 103 fall t=0 d=0 wall=2.7 slope=0.49 tree=False v=-0.75 vc=0.00 wc=-0.60 up=-0.06 []
+  seed 104 fall t=0 d=0 wall=2.2 slope=0.11 tree=False v=0.29 vc=0.53 wc=-0.59 up=0.41 ['RL', 'terrain']
+  seed 105 fall t=1 d=0 wall=2.8 slope=0.22 tree=False v=0.28 vc=0.00 wc=-0.60 up=0.11 ['FL', 'terrain']
+  seed 106 fall t=0 d=0 wall=1.7 slope=0.05 tree=False v=0.59 vc=0.59 wc=-0.27 up=0.39 ['FL', 'terrain']
+  seed 107 fall t=1 d=0 wall=2.1 slope=0.27 tree=False v=-0.16 vc=0.45 wc=-0.55 up=0.38 ['FL', 'RL', 'RR', 'terrain']

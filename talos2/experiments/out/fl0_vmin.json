@@ -1,0 +1,151 @@
+{
+ "tag": "fl0_vmin",
+ "env": {
+  "DIAG_FL": "0",
+  "DIAG_MAXT": "150",
+  "TALOS_ISAAC_VMIN": "0.45"
+ },
+ "n": 8,
+ "success": 0,
+ "falls": 2,
+ "t_med": 150.1,
+ "dist_med": 75.8,
+ "rows": [
+  {
+   "seed": 100,
+   "success": false,
+   "status": "timeout",
+   "time_s": 150.1,
+   "dist_true_m": 83.5,
+   "final_goal_error_m": 274.98,
+   "contacts": 0,
+   "replans": 2,
+   "stuck_recoveries": 0,
+   "fall": null,
+   "wall": 34.2
+  },
+  {
+   "seed": 101,
+   "success": false,
+   "status": "timeout",
+   "time_s": 150.1,
+   "dist_true_m": 87.4,
+   "final_goal_error_m": 279.17,
+   "contacts": 0,
+   "replans": 5,
+   "stuck_recoveries": 0,
+   "fall": null,
+   "wall": 40.9
+  },
+  {
+   "seed": 102,
+   "success": false,
+   "status": "timeout",
+   "time_s": 150.1,
+   "dist_true_m": 74.0,
+   "final_goal_error_m": 285.03,
+   "contacts": 0,
+   "replans": 0,
+   "stuck_recoveries": 0,
+   "fall": null,
+   "wall": 30.6
+  },
+  {
+   "seed": 103,
+   "success": false,
+   "status": "fall",
+   "time_s": 0.0,
+   "dist_true_m": 0.0,
+   "final_goal_error_m": 343.12,
+   "contacts": 0,
+   "replans": 0,
+   "stuck_recoveries": 0,
+   "fall": {
+    "t": 0.0,
+    "x": 27.63441927505698,
+    "y": 20.78172325056617,
+    "slope": 0.490794326495051,
+    "vc": 0.0,
+    "wc": -0.6,
+    "v": -0.0602492998230208,
+    "upright": -0.9439815888073831,
+    "z": 11.248554787297524,
+    "tree_contact": false,
+    "contacts": [
+     "RL",
+     "RR",
+     "terrain"
+    ],
+    "ncon": 3,
+    "since_tree_contact_s": 9.0
+   },
+   "wall": 3.2
+  },
+  {
+   "seed": 104,
+   "success": false,
+   "status": "timeout",
+   "time_s": 150.1,
+   "dist_true_m": 79.7,
+   "final_goal_error_m": 279.86,
+   "contacts": 0,
+   "replans": 0,
+   "stuck_recoveries": 0,
+   "fall": null,
+   "wall": 31.8
+  },
+  {
+   "seed": 105,
+   "success": false,
+   "status": "timeout",
+   "time_s": 150.1,
+   "dist_true_m": 77.6,
+   "final_goal_error_m": 282.25,
+   "contacts": 0,
+   "replans": 4,
+   "stuck_recoveries": 0,
+   "fall": null,
+   "wall": 35.4
+  },
+  {
+   "seed": 106,
+   "success": false,
+   "status": "fall",
+   "time_s": 16.8,
+   "dist_true_m": 7.0,
+   "final_goal_error_m": 339.01,
+   "contacts": 0,
+   "replans": 0,
+   "stuck_recoveries": 0,
+   "fall": {
+    "t": 16.79999999999997,
+    "x": 22.882531127546677,
+    "y": 33.53273749905491,
+    "slope": 0.09485261897782127,
+    "vc": 0.0,
+    "wc": 0.6,
+    "v": 0.07128471327730246,
+    "upright": 0.22754315997733868,
+    "z": 9.737313687020334,
+    "tree_contact": false,
+    "contacts": [],
+    "ncon": 0,
+    "since_tree_contact_s": 25.79999999999997
+   },
+   "wall": 5.4
+  },
+  {
+   "seed": 107,
+   "success": false,
+   "status": "timeout",
+   "time_s": 150.1,
+   "dist_true_m": 71.9,
+   "final_goal_error_m": 279.38,
+   "contacts": 0,
+   "replans": 17,
+   "stuck_recoveries": 0,
+   "fall": null,
+   "wall": 39.2
+  }
+ ]
+}

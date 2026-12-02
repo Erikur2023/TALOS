@@ -1,0 +1,1 @@
+x TROT_V3=1 TROT_CLEAR=-0.5 base=go2_bio_a

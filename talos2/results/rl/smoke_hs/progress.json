@@ -1,0 +1,19 @@
+[
+ {
+  "step": 4096000,
+  "wall_s": 186.2,
+  "reward": 0.84893798828125,
+  "reward_std": 1.9930779933929443,
+  "feet_slip": -45.7093505859375,
+  "orientation": -86.59553527832031,
+  "termination": -1.0,
+  "tracking_ang_vel": 72.17493438720703,
+  "tracking_lin_vel": 113.55036926269531,
+  "feet_slip_std": 51.72135543823242,
+  "orientation_std": 43.58525848388672,
+  "termination_std": 0.0,
+  "tracking_ang_vel_std": 81.02194213867188,
+  "tracking_lin_vel_std": 211.74464416503906,
+  "episode_length": 264.0234375
+ }
+]

@@ -1,0 +1,515 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TALOS — recherche</title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rapport technique calme, conclusions d'abord
+   IDEA: article de revue scientifique, une colonne de lecture
+   PICTURE: tableau de priorites et resultats mesures
+   COLOUR and TYPE: blanc, encre #14110f, outremer #1d2bd8 ; Spectral + Inter
+   LAYOUT: colonne 980px, tableaux defilants, barre de sections */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--acc:light-dark(#1d2bd8,#8f99ff);--mute:light-dark(#5b5f6b,#a3a6b8);--line:light-dark(#e3e5ea,#262838);--panel:light-dark(#f4f5f8,#161827)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px);margin:.2em 0 .4em}h2{font-size:28px;margin:2em 0 .5em;padding-top:.5em;border-top:1px solid var(--line)}h3{font-size:20px}
+p,li{max-width:78ch}a{color:var(--acc)}code{font-size:.9em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--panel);padding:14px;border-radius:6px;font-size:13px}
+.tw{overflow-x:auto;margin:1em 0}table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-weight:600;background:var(--panel)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);font-size:14px;white-space:nowrap}
+nav a{flex:none;text-decoration:none;color:var(--mute);padding:6px 0}nav a:hover,nav a:focus-visible{color:var(--acc)}html{scroll-padding-top:60px}
+@media(max-width:600px){table{font-size:13px}nav{position:static}}
+</style></head><body><nav><a href="#s1-synth-se">Synthèse</a><a href="#s2-tableau-de-priorit-s">Tableau de priorités</a><a href="#s3-marche-robuste-go1-g1">Marche robuste (Go1 / G1)</a><a href="#s4-planification-consciente-des">Planification consciente des</a><a href="#s5-navigation-sans-gnss">Navigation sans GNSS</a><a href="#s6-ia-et-mod-les-de-fondation">IA et modèles de fondation</a><a href="#s7-d-pose-pr-cise-et-relais-rad">Dépose précise et relais rad</a><a href="#s8-d-fense-jury-droit-faits-v-r">Défense, jury, droit (faits </a><a href="#s9-ce-que-les-tests-de-ce-matin">Ce que les tests de ce matin</a><a href="#s10-feuille-de-route-propos-e-2">Feuille de route proposée (2</a><a href="#sannexe-a-carte-de-hauteurs-bil">Annexe A — Carte de hauteurs</a><a href="#sannexe-b-pi-ges-techniques-rel">Annexe B — Pièges techniques</a><a href="#sbibliographie-principale">Bibliographie principale</a></nav><main><h1>TALOS — Grande recherche du 28/11/2026 (état de l'art, pistes, feuille de route)</h1>
+<p>Méthode : 14 agents de recherche en 3 vagues, soit plus de 400 recherches et lectures de pages (arXiv, GitHub, Hugging Face,
+presse défense), plus une vague de vérification croisée exigeant deux sources indépendantes. En parallèle, j'ai fait de
+petits tests d'implémentation. Légende :
+- <strong>[P]</strong> : chiffre tiré d'un papier ou d'un fabricant ;
+- <strong>[M]</strong> : mesuré chez nous ;
+- <strong>[E]</strong> : estimation.</p>
+<hr />
+<h2 id="s1-synth-se">1. Synthèse</h2>
+<p><strong>Le goulot de TALOS, c'est la marche, pas la navigation.</strong></p>
+<p>Sur 64 missions MuJoCo, le Go1 de référence réussit 15 missions sur 64 (23 %), avec 32 chutes et 17 blocages <strong>[M]</strong>.
+- <strong>Chutes</strong> : elles se comportent comme un aléa au mètre parcouru, avec une médiane après ≈ 140 m et 5,5 min de marche
+  <strong>[M]</strong>.
+- <strong>Blocages</strong> : les robots bloqués replanifient en boucle, avec une médiane de 45 replanifications <strong>[M]</strong>.
+- <strong>Localisation</strong> : sans GNSS, l'erreur médiane est de 0,7 à 1,6 m. C'est déjà au niveau de la littérature pour un filtre
+  particulaire sur carte aérienne, MCLoc3D annonçant 0,5 à 1,4 m <strong>[P]</strong>.</p>
+<p>Les trois leviers les plus rentables d'ici le 2 décembre :</p>
+<ol>
+<li><strong>Entraîner plus, et sur la distribution de la mission.</strong></li>
+<li>La nuit dernière, +150 M pas d'entraînement ont fait passer le Go1 de <strong>5 à 9 missions réussies sur 16, avec 11
+     chutes ramenées à 5</strong> sur les mêmes graines <strong>[M]</strong> ; sur 64 missions : <strong>15 → 21 réussites, 32 → 20 chutes</strong> (§ 9b).</li>
+<li>Étape suivante : des épisodes de 40 à 60 s, au lieu des 20 s actuels, alors que les chutes surviennent après 60 à 90 s ;
+     des tuiles extraites du relief de mission au pas de 1 m ; un curriculum piloté par le succès ; une randomisation
+     « boue » (frottement bas et <code>solref</code> mou par pied).</li>
+<li><strong>Rendre le planificateur conscient des capacités du robot.</strong></li>
+<li>Il s'agit de remplacer le seuil de pente fixe (<code>plan_slope_max</code>) par une carte de risque λ(pente dans l'axe, dévers,
+     rugosité, vx, wz).</li>
+<li>Cette carte serait apprise à partir de nos propres simulations MuJoCo.</li>
+<li>Elle sert à trois choses : choisir l'itinéraire, limiter la vitesse selon le risque, et détecter les blocages pour s'en
+     sortir (recul, marquage de la zone, replanification avec hystérésis).</li>
+<li>L'approche suit STATE-NAV, Feasibility-Net et TOP-Nav.</li>
+<li><strong>Transformer les chutes en retards</strong> grâce à une politique de relevage (<code>Go1Getup</code> de Playground) et à un superviseur
+   qui bascule entre les politiques.</li>
+</ol>
+<p>Pour la démo et le jury :
+- <strong>Résilience à la guerre électronique, démontrable en direct.</strong>
+  - Bascule automatique entre canaux de communication, et machine à états de perte de lien : continuer, puis se mettre à
+    couvert, puis revenir sur sa trace.
+  - Stockage des messages pendant la coupure et renvoi au retour du lien (store-and-forward).
+  - Bouton « brouillage » dans l'interface de commande.
+- <strong>Copilote de mission LLM local et souverain.</strong> Ministral 3 ou Qwen3 tournant sous Ollama, hors ligne, appelle des outils
+  et ne pilote jamais le robot directement ; un validateur déterministe vérifie chaque ordre, puis l'opérateur valide.
+- <strong>Sortie Cursor-on-Target vers ATAK/WinTAK</strong> (2 à 3 h de travail).
+- <strong>Guidage terminal en deux temps pour la dépose précise.</strong> On approche à environ 1 m grâce à la navigation, puis on
+  utilise un marqueur visuel AprilTag ou un réflecteur LiDAR. PhysHSI, sur un G1 réel, passe de 0,35 m à 0,05 m <strong>[P]</strong>.</p>
+<p>Positionnement (contrôle croisé fait en vague 2) :
+- <strong>Ce qu'est TALOS</strong> : une brique logicielle d'autonomie et de commande, indépendante de la plateforme, centrée sur les
+  « derniers 50 m » jusqu'à la tranchée. Ce n'est pas un humanoïde qui remplacerait les UGV à roues.
+- <strong>Strictement non létal</strong> : les objets déposés sont des capteurs, des relais radio, des balises, des kits médicaux ou du
+  ravitaillement. Ni munitions ni mines.</p>
+<hr />
+<h2 id="s2-tableau-de-priorit-s">2. Tableau de priorités</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Piste</th>
+<th>Gain attendu sur nos métriques</th>
+<th>Coût</th>
+<th>Risque</th>
+<th>Sources clés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Prolonger l'entraînement du Go1 (fait cette nuit) et l'affiner sur des tuiles de mission, avec épisodes de 40 à 60 s, curriculum par succès et randomisation boue</td>
+<td>Chutes divisées par environ 2 (déjà −55 % sur 16 graines <strong>[M]</strong>)</td>
+<td>6–10 h + 2 à 3 nuits GPU</td>
+<td>moyen</td>
+<td>Playground 0.0.5, legged_gym, Singh 2504.13619</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Carte de capacité apprise, coût A* en temps + risque, limiteur de vitesse</td>
+<td>Moins de blocages, moins de chutes en pente</td>
+<td>10–13 h</td>
+<td>moyen</td>
+<td>STATE-NAV 2506.01046, Feasibility 2602.07932</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Détecteur de blocage, machine à états de dégagement, mémoire des échecs, hystérésis</td>
+<td>Une partie des 17 blocages devient des succès ; fin des 45 replanifications</td>
+<td>3–4 h</td>
+<td>faible</td>
+<td>TOP-Nav 2404.15256, SEA-Nav 2603.09460</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Coût de pente anisotrope (montée/descente et dévers distincts)</td>
+<td>Moins de blocages</td>
+<td>3–5 h</td>
+<td>faible</td>
+<td>CAMIS 2103.03849, 2603.11963</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Relevage <code>Go1Getup</code> + superviseur de bascule</td>
+<td>Une chute devient un retard (n'aide pas sur l'aléa de chute lui-même)</td>
+<td>4–6 h + environ 1 h GPU</td>
+<td>moyen (scène à collisions complètes, charge)</td>
+<td>Playground 2502.08844</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Perte de lien, bascule de canaux, store-and-forward, bouton brouillage</td>
+<td>Démo de résilience face à la guerre électronique</td>
+<td>5–6 h</td>
+<td>faible</td>
+<td>ArduPilot SmartRTL, TenCore AI Kit, ACHORD</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Copilote LLM local (outils + validateur)</td>
+<td>Démo très forte ; ratio opérateur 1:N</td>
+<td>8–12 h</td>
+<td>faible</td>
+<td>ROSA (NASA-JPL, Apache-2.0), Ministral 3</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Guidage terminal par AprilTag ou réflecteur, et compte rendu de dépose</td>
+<td>Dépose au centimètre</td>
+<td>6–9 h</td>
+<td>faible</td>
+<td>PhysHSI 2510.11072, Nav2 docking</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Sortie CoT vers ATAK/WinTAK</td>
+<td>Crédibilité OTAN / Ukraine</td>
+<td>2–3 h</td>
+<td>faible</td>
+<td>pytak 7.6.1</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Affinage de la pose par small_gicp après le filtre particulaire</td>
+<td>Erreur de localisation de ≈ 1 m vers ≈ 0,3 m là où la carte est fidèle</td>
+<td>4–6 h</td>
+<td>faible</td>
+<td>small_gicp (MIT, wheel Windows) ; FGLoc6D 2409.16680</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Modèle d'énergie P(v, pente, terrain, T°) avec réserve</td>
+<td>Chiffres honnêtes pour le jury</td>
+<td>2–3 h</td>
+<td>faible</td>
+<td>2603.11963 ; fiches Unitree</td>
+</tr>
+<tr>
+<td>12</td>
+<td>VLM de praticabilité depuis la caméra, en mode consultatif</td>
+<td>Démo IA</td>
+<td>10–16 h</td>
+<td>moyen</td>
+<td>AnyTraverse 2506.16826 ; Qwen3-VL</td>
+</tr>
+<tr>
+<td>13</td>
+<td>G1 de tiers (Holosoma, mjlab rough) et entraînement G1 dans mjlab ou Holosoma</td>
+<td>Un G1 utilisable</td>
+<td>10–20 h</td>
+<td>élevé</td>
+<td>Holosoma (Apache-2.0), mjlab</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="s3-marche-robuste-go1-g1">3. Marche robuste (Go1 / G1)</h2>
+<ul>
+<li><strong>Pas de checkpoint public « prêt pour la mission ».</strong></li>
+<li>Isaac Lab : rough Go1 / G1, mais avec un ancien G1 à 37 articulations.</li>
+<li>Holosoma : G1 29 ddl, ONNX Apache-2.0, entraîné sur terrain mixte ; testé ce matin, § 9.</li>
+<li>unitree_rl_mjlab et GR00T : aveugles, conçus pour des sols de type intérieur.</li>
+<li>mjlab : tâches rough en code, mais sans poids publiés.</li>
+<li><strong>Pourquoi les politiques de tiers tombent dans nos missions</strong>, d'après la vague 1 et nos tests :</li>
+<li>hors distribution : le Go1 d'Isaac Lab est entraîné sur des pentes d'au plus environ 22°, des sous-terrains de 8 m, des
+    épisodes de 20 s, une variation de masse de ±1,3 kg et un frottement fixe <strong>[P]</strong> ;</li>
+<li>nos missions demandent des pentes continues, 5 à 10 min de marche et un relief au pas de 1 m ;</li>
+<li>
+<p><strong>trois hypothèses testées ce matin, sans effet [M]</strong> :</p>
+<ul>
+<li>le vrai réseau d'actionneurs, en remplacement du régulateur PD ;</li>
+<li>une carte de hauteurs limitée au sol ;</li>
+<li>l'absence de charge.</li>
+</ul>
+<p>Dans les trois cas, il tombe en 50 à 60 s. La cause reste ouverte : relief à 1 m, commandes de virage, ou intégration
+de la carte de hauteurs.
+- <strong>Recettes publiées</strong>, reprises pour TALOS :
+  - <strong>Épisodes plus longs et terrain représentatif.</strong> Playground : <code>episode_length</code> vaut 1000 pas par défaut, soit 20 s.
+Brax ignore proprement le pas tronqué, ce qui permet de passer à 2500 pas (50 s).
+  - <strong>Curriculum par succès</strong> façon legged_gym : on monte d'un niveau si la distance parcourue dépasse la moitié de la
+tuile.
+  - <strong>Critique privilégié avec carte de hauteurs.</strong> <code>mjx.ray</code> ne gère pas les heightfields, donc on échantillonne
+<code>hfield_data</code> par interpolation bilinéaire. Un code JAX prêt à l'emploi est en annexe A.
+  - <strong>Boue</strong> : <code>solref</code> du pied tiré entre 0,02 et 0,4 et re-tiré toutes les ~0,5 s (Singh et al. 2504.13619, code ouvert),
+frottement entre 0,2 et 1,0. La succion au décollage reste un écart assumé : le modèle de boue 2604.12006 n'a pas de
+code.
+  - <strong>Charge</strong> : randomiser de +0 à +5 kg avec un décalage du centre de masse.
+- <strong>Pistes pour le G1</strong> :
+  - Holosoma (FastSAC, environ 15 min sur une 4090 <strong>[P]</strong>) ;
+  - mjlab rough avec capteur raycast (environ 3 h sur une A100 <strong>[P]</strong>) ;
+  - <strong>attention</strong> : risques Blackwell sm_120 signalés dans les issues GitHub.
+- <strong>Références pour le pitch</strong> :
+  - RPL (G1 réel avec 2 kg sur des pentes de 20° <strong>[P]</strong>) ;
+  - SOLO (1,5 km en continu <strong>[P]</strong>) ;
+  - WMR (3,2 km de randonnée <strong>[P]</strong>) ;
+  - LocoFormer.</p>
+</li>
+</ul>
+<h2 id="s4-planification-consciente-des">4. Planification consciente des capacités</h2>
+<p>Diagnostic chiffré [E] :
+- l'aléa de chute vaut λ ≈ ln2/140 m ≈ 5·10⁻³ par mètre ;
+- la survie sur 250 m est alors d'environ 29 %, ce qui est cohérent avec 15/64 ;
+- pour atteindre 80 % de réussite, il faut diviser λ par environ 5.</p>
+<p>Le planificateur peut y contribuer de trois façons : choisir des itinéraires moins risqués, ralentir, et éviter les virages
+en pente.</p>
+<p><strong>Conception proposée</strong> (d'après STATE-NAV, Feasibility-Net, TOP-Nav, SEA-Nav et VAMOS) :
+- <strong>Balayage de capacité.</strong>
+  - Plans inclinés avec rotation du cap et rugosité, tirés en hypercube latin.
+  - Environ 6000 simulations de 20 s (≈ 3 h sur 12 processus).
+  - Étiquettes par fenêtre de 1 s : chute ; blocage (déplacement inférieur à 0,3·v·1 s) ; suivi de vitesse.
+- <strong>Modèle</strong> : <code>HistGradientBoostingRegressor(loss="poisson")</code>, pondéré par la distance, ce qui donne un taux λ par mètre.
+  - Contraintes de monotonie sur |pente| et la vitesse.
+  - Rejet hors distribution au-delà du 99ᵉ centile.
+  - Table précalculée par [cellule, 8 caps, 4 vitesses].
+- <strong>Coût A*</strong> : <code>l/v* + K_fall·λ·l + K_stuck·p_stuck + M_fail</code>, avec K_fall ≈ 600 s.
+  - Élagage si dévers &gt; 0,30, |pente dans l'axe| &gt; 0,35 ou risque hors distribution.
+  - Le terme reste additif, donc compatible avec A*, et revient à maximiser la survie e^{−Σλl}.
+- <strong>Limiteur de vitesse</strong> : v* = vitesse maximale telle que la borne haute de λ reste sous λ_cible. Le robot tourne sur le
+  plat.
+- <strong>Détecteur de blocage</strong> :
+  - moins de 0,4 m parcouru en 8 s ;
+  - ou moins de 0,5 m de progression en 15 s ;
+  - ou au moins 4 replanifications en 20 s avec un cap qui oscille.
+- <strong>Sortie de blocage</strong> :
+  - séquence : recul à −0,3 m/s pendant 1,5 s → rotation vers l'espace libre → marquage de la zone (disque de 2 m, coût
+    +50 s) → nouvel itinéraire sans replanification pendant 6 s ;
+  - après 3 blocages, détour global ;
+  - après 6, abandon de la mission.
+- <strong>Hystérésis</strong> : on ne change d'itinéraire que s'il coûte moins de 0,85 fois l'itinéraire actuel, avec un maintien de 4 s.
+- <strong>Évaluation A/B</strong> : 64 graines appariées, test de McNemar et rapport de taux de Poisson. La puissance est d'environ 0,8
+  pour un passage de 23 % à 45 % de réussite <strong>[E]</strong>.
+- <strong>Premier jeu de données gratuit</strong> : les journaux des 64 missions déjà faites, avec un modèle de Poisson exposé à la
+  distance (1 h).</p>
+<h2 id="s5-navigation-sans-gnss">5. Navigation sans GNSS</h2>
+<p>Notre filtre particulaire est au niveau de l'état de l'art pour un recalage sur carte aérienne. Les gains possibles sont
+ailleurs :
+- <strong>Affinage fin.</strong> small_gicp (MIT, <code>pip install small_gicp</code>, wheel Windows, CPU, <code>align(target, source,
+  registration_type='GICP')</code>), avec un test de fitness et des inliers pour rejeter les mauvais recalages.
+  FGLoc6D : 0,08 à 0,25 m en forêt <strong>[P]</strong>.
+- <strong>Relocalisation après une chute.</strong>
+  - TreeLoc (triangles de troncs) : 0,05 à 0,15 m sur les succès <strong>[P]</strong>, mais <strong>sans licence</strong>.
+  - Une version maison suffit : centres de troncs → triangles → RANSAC 2D → injection des hypothèses comme particules.
+- <strong>Odométrie LiDAR-inertielle sur le vrai robot.</strong>
+  - Candidats : GLIM (MIT, testé sur Jetson Orin + MID-360) ou FAST-LIO2.
+  - Il existe un patch pour le MID-360 monté à l'envers sur le G1 (deepglint).
+  - À éviter en forêt : KISS-ICP <strong>[P]</strong>.
+- <strong>Cartes OSM et satellite</strong> : ce sont des a priori à 3–6 m, valables pour un démarrage à froid, pas pour la précision.
+  67,5 % de la distance parcourue hors route se trouve à plus de 5 m d'une route OSM <strong>[P]</strong>.
+- <strong>Navigation magnétique</strong> : hors sujet (&lt; 74 m en aéronautique <strong>[P]</strong>). En revanche, le compas reste conforme à la
+  pratique du front (kits ComBat Vision pour les UGV ukrainiens).
+- <strong>Argument de pitch</strong> : Farsight Vision (UGV ukrainien) recale un laser embarqué sur un modèle 3D construit par drone.
+  <strong>C'est notre architecture.</strong></p>
+<h2 id="s6-ia-et-mod-les-de-fondation">6. IA et modèles de fondation</h2>
+<ul>
+<li><strong>Les VLA de manipulation</strong> (GR00T N1.7, π0.5, OpenVLA) ne sont pas réalistes en 4 jours sur 8 Go : GR00T demande au
+  moins 16 Go à l'inférence <strong>[P]</strong>.</li>
+<li><strong>Contrainte Jetson</strong> : le G1 EDU embarque un Orin NX sous JetPack 5. SONIC et Cosmos exigent JetPack 6, et <strong>il ne faut
+  pas reflasher le robot</strong>. L'inférence se fera donc sur le portable ou le poste de commande.</li>
+<li><strong>Copilote LLM</strong> : Ministral 3 (3B en Q4 ≈ 3 Go, outils + vision, Apache-2.0, <strong>français</strong>) ou Qwen3-VL-4B, via Ollama
+  sous Windows.</li>
+<li>On reprend le patron de ROSA (NASA-JPL) sans dépendre de LangChain : <code>ollama.chat(tools=…)</code>.</li>
+<li>Outils : <code>set_waypoints</code>, <code>add_no_go_zone</code>, <code>set_payload</code>, <code>sitrep</code>.</li>
+<li>Validation déterministe, puis validation par l'opérateur.</li>
+<li><strong>VLM de praticabilité</strong> en mode consultatif, fusionné avec le LiDAR et la proprioception. Il faut dire honnêtement que
+  les VLM sont incohérents sur l'eau <strong>[P]</strong> (2508.01715).</li>
+<li><strong>SONIC, BFM-Zero et Holosoma</strong> : à garder pour une diapositive « feuille de route », sauf succès rapide.
+  BFM-Zero est en CC BY-NC et peine aux vitesses lentes (issue #29).</li>
+</ul>
+<h2 id="s7-d-pose-pr-cise-et-relais-rad">7. Dépose précise et relais radio (deuxième mission)</h2>
+<ul>
+<li><strong>Guidage en deux temps</strong> : approche à environ 1 m, point d'attente à 1,5–2 m, acquisition AprilTag (<code>cv2.aruco</code>, 1,6 à
+  3,4 cm à 2 m <strong>[P]</strong>), asservissement holonome (vx, vy, lacet) jusqu'à moins de 5 cm, puis dépose. Si le marqueur est
+  perdu, on propage la dernière pose par odométrie.</li>
+<li>Le code de PhysHSI <strong>ne contient pas</strong> ce module (vérifié en vague 2) : il faut l'écrire.</li>
+<li><strong>Réflecteur LiDAR</strong> : moins de 2 cm d'écart-type au docking <strong>[P]</strong>. Il fonctionne de nuit et dans la fumée.</li>
+<li><strong>Relais radio façon DARPA SubT</strong> :</li>
+<li>précédents : CERBERUS (servo + vis), CoSTAR (2 radios par Spot, 6 par Husky <strong>[P]</strong>), CSIRO (redressement automatique
+    des antennes) ;</li>
+<li>dans MuJoCo : contrainte <code>weld</code> désactivée au largage, règle « RSSI simulé &lt; seuil → larguer », maillage radio affiché
+    dans l'interface de commande.</li>
+<li><strong>Confirmation de dépose</strong> : capteur de contact MuJoCo, comparaison entre la position finale et la cible, photo
+  avant/après, compte rendu « livré à X cm ».</li>
+<li><strong>Mines</strong> : uniquement sous l'angle du cadre juridique, voir § 8. Hors périmètre de TALOS.</li>
+</ul>
+<h2 id="s8-d-fense-jury-droit-faits-v-r">8. Défense, jury, droit (faits vérifiés en vague 2, deux sources)</h2>
+<ul>
+<li><strong>Le hackathon</strong> : AID et Artefact, Grand Palais, du 2 au 4/12/2026.</li>
+<li><strong>Deux tracks</strong> : navigation et mobilité en terrain hostile ; manipulation de précision et logistique.</li>
+<li><strong>6 000 €</strong>, soit 3 000 € par track. Équipes de 4 à 8.</li>
+<li>Critères de la finale non publiés. G1 et MuJoCo imposés : <strong>non confirmé publiquement</strong>.</li>
+<li><strong>TALOS couvre les deux tracks.</strong></li>
+<li><strong>Édition 2025 (Drone Defense)</strong> : grilles sur 20 par défi. Critères : robustesse, pertinence et originalité du scénario,
+  nombre de sous-défis réussis, UX, scalabilité, sécurité des données. Le Gal Baratz faisait partie du jury.</li>
+<li><strong>Ukraine</strong> :</li>
+<li>31 398 missions UGV de logistique et d'évacuation en octobre 2026 (MoD) ;</li>
+<li>environ 22 000 UGV sous contrat début 2026 ;</li>
+<li>3ᵉ brigade d'assaut : environ 95 % de logistique, 300 t/mois ;</li>
+<li>« jusqu'à −30 % de pertes » selon un <strong>modèle</strong> de l'état-major ;</li>
+<li>UGV à environ 16–18 k$, qui survit 7 à 8 missions (NV ; les fourchettes varient selon les sources).</li>
+<li><strong>Priorités ukrainiennes</strong> : bascule automatique de canal, navigation sans GNSS, routage automatique, supervision de
+  plusieurs robots (DELTA). Aujourd'hui, moins de 1 % des robots sont vraiment autonomes.</li>
+<li><strong>Pattes contre roues</strong> : les quadrupèdes sont jugés « jouets » par la CSIS. Le Phantom MK-1 a été testé en Ukraine avec
+  une aptitude limitée. <strong>Il faut donc viser les derniers 50 m</strong> et une flotte hétérogène.</li>
+<li><strong>Risque souveraineté</strong> :</li>
+<li>Unitree est sur la liste DoD 1260H depuis le 08/06/2026 ;</li>
+<li>faille UniPwn par BLE (CVE-2025-35027 / 60250) ;</li>
+<li>télémétrie MQTT toutes les 300 s.</li>
+<li>À mettre en avant : G1 utilisé comme banc d'essai, BLE coupé, trafic filtré, pile portable vers des plateformes
+    françaises ou européennes (Pendragon : première unité robotique en 2027).</li>
+<li><strong>Droit</strong> :</li>
+<li><strong>Ottawa</strong> : la France y est toujours partie. Retraits : pays baltes (27/12/2025), Finlande (10/01/2026), Pologne
+    (20/02/2026). Pour l'Ukraine, la « suspension » est contestée (art. 20(2)).</li>
+<li><strong>CCW</strong> : la 7ᵉ Conférence d'examen (11/2026) a donné un mandat au GGE LAWS pour 2027–2028, sans mandat de traité.</li>
+<li><strong>ONU</strong> : résolution A/RES/80/57 (164–6–7).</li>
+<li><strong>France</strong> : le Comité d'éthique de la défense (2021) refuse les SALA et accepte les SALIA, sous contrôle humain.</li>
+<li><strong>Ligne à afficher dans le pitch</strong> : « non létal, ni munitions ni mines, conforme à Ottawa, à la CCW et à la doctrine
+    SALIA, avec validation humaine journalisée ».</li>
+<li><strong>Interface et guerre électronique</strong> :</li>
+<li>comportement de type TenCore AI Kit : demi-tour et retour sur la trace en cas de perte de lien ;</li>
+<li>Lynx : reprise de liaison par Wi-Fi, manuelle ;</li>
+<li>EMCON : émission par rafales sous couvert ;</li>
+<li>interface 1:N : transparence « quoi / pourquoi / ensuite » (Chen, ARL), veto temporisé, journal d'audit chaîné SHA-256,
+    NASA-TLX.</li>
+</ul>
+<h2 id="s9-ce-que-les-tests-de-ce-matin">9. Ce que les tests de ce matin ont montré [M]</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go1 prolongé (+150 M pas cette nuit), 16 missions</td>
+<td><strong>9/16 réussites, 5 chutes</strong> (contre 5/16 et 11 chutes)</td>
+</tr>
+<tr>
+<td>Go1 NVIDIA Isaac Lab + vrai réseau d'actionneurs (poids lus comme données brutes dans le zip TorchScript, sans exécution)</td>
+<td>0/16, chute en médiane à 49 s</td>
+</tr>
+<tr>
+<td>idem, carte de hauteurs limitée au sol</td>
+<td>0/16, 49 s</td>
+</tr>
+<tr>
+<td>idem, sans charge</td>
+<td>0/16, 58 s</td>
+</tr>
+<tr>
+<td>Analyse des 64 missions du Go1 de référence</td>
+<td>Chutes après 140 m en médiane (aléa par mètre) ; blocages avec 45 replanifications en médiane</td>
+</tr>
+<tr>
+<td>G1 Amazon Holosoma (FastSAC, ONNX Apache-2.0), pentes, 3 kg</td>
+<td>Marche : 0,39 m/s à 0°, 0,21 à 10°, 0,10 à 15°, chute à 20°</td>
+</tr>
+<tr>
+<td>Bug corrigé</td>
+<td>Mission 120 : le planificateur ne trouvait aucun chemin, <code>vstack(None)</code> plantait ; repli en ligne droite pour le décor</td>
+</tr>
+<tr>
+<td>G1 29 ddl maison prolongé (+150 M pas)</td>
+<td>Récompense stable autour de 7,3 : pas de progrès net (non évalué en mission)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>9b. Résultats complémentaires</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Go1 prolongé, 64 missions</strong></td>
+<td><strong>21/64 = 33 % (IC95 23–45 %)</strong>, 20 chutes, 19 blocages, 5 dépassements de temps, 1 erreur (<code>TypeError</code> sur <code>None</code>, à corriger). Référence : 15/64, 32 chutes, 17 blocages. <strong>Les chutes baissent de 38 %, mais les blocages deviennent le premier mode d'échec</strong> : la piste 2/3 (planificateur) devient prioritaire.</td>
+</tr>
+<tr>
+<td>G1 Holosoma, 16 missions</td>
+<td>0/16 : 11 chutes, 5 blocages. Il marche plus longtemps que les autres humanoïdes (médiane 120 s, contre 49 s pour Isaac Go1).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s10-feuille-de-route-propos-e-2">10. Feuille de route proposée (29/11 → 02/12)</h2>
+<ul>
+<li><strong>J1 (29/11)</strong></li>
+<li>Fit de Poisson sur les journaux existants.</li>
+<li>Détecteur de blocage, machine à états et hystérésis (piste 3).</li>
+<li>Coût anisotrope et limiteur de vitesse (piste 4).</li>
+<li>Lancer le <strong>balayage de capacité</strong> la nuit.</li>
+<li>Lancer l'<strong>affinage du Go1 sur tuiles de mission</strong> avec épisodes de 50 s et randomisation boue et charge, sur GPU, la
+    nuit.</li>
+<li><strong>J2 (30/11)</strong></li>
+<li>Carte de capacité dans A* (piste 2).</li>
+<li>Perte de lien, bascule de canaux et bouton brouillage (piste 6).</li>
+<li>Sortie CoT vers WinTAK (piste 9).</li>
+<li>Relevage <code>Go1Getup</code>, entraînement d'environ 1 h.</li>
+<li><strong>J3 (01/12)</strong></li>
+<li>Copilote LLM local (piste 7).</li>
+<li>Guidage terminal AprilTag et compte rendu de dépose (piste 8).</li>
+<li>Évaluation A/B sur 64 missions.</li>
+<li><strong>J4 (02/12, matin)</strong></li>
+<li>Gel du code et dernières mesures.</li>
+<li>Diapositives : besoin ukrainien sourcé, métriques mesurées, résilience EW en direct, derniers 50 m, éthique et
+    souveraineté.</li>
+</ul>
+<p><strong>À ne pas faire</strong> : remplacer le filtre particulaire par une pile LIO en simulation, entraîner un modèle cross-view, faire
+de la navigation magnétique, utiliser des VLA de manipulation, reflasher le Jetson du G1.</p>
+<hr />
+<h2 id="sannexe-a-carte-de-hauteurs-bil">Annexe A — Carte de hauteurs bilinéaire pour un hfield MJX</h2>
+<pre><code class="language-python">class HeightScanner:  # hfield: size=(rx, ry, ez, base) ; data normalisée [0,1] ; ligne r &lt;-&gt; y, colonne c &lt;-&gt; x
+    def __init__(self, mj, hf=0, geom=&quot;floor&quot;, nx=17, ny=11, dx=0.1, dy=0.1):
+        nr, nc, a = mj.hfield_nrow[hf], mj.hfield_ncol[hf], mj.hfield_adr[hf]
+        self.H = jnp.asarray(mj.hfield_data[a:a+nr*nc].reshape(nr, nc)); self.rx, self.ry, self.ez, _ = mj.hfield_size[hf]
+        self.nr, self.nc = nr, nc; self.gpos = jnp.asarray(mj.geom(geom).pos)
+        gx = (jnp.arange(nx) - (nx-1)/2) * dx; gy = (jnp.arange(ny) - (ny-1)/2) * dy
+        self.off = jnp.stack(jnp.meshgrid(gx, gy, indexing=&quot;ij&quot;), -1).reshape(-1, 2)
+    def height(self, xy):
+        p = xy - self.gpos[:2]
+        u = jnp.clip((p[..., 0] + self.rx) / (2*self.rx) * (self.nc-1), 0, self.nc-1-1e-4)
+        v = jnp.clip((p[..., 1] + self.ry) / (2*self.ry) * (self.nr-1), 0, self.nr-1-1e-4)
+        c0, r0 = jnp.floor(u).astype(int), jnp.floor(v).astype(int); fu, fv = u-c0, v-r0; H = self.H
+        h = (1-fu)*(1-fv)*H[r0,c0] + fu*(1-fv)*H[r0,c0+1] + (1-fu)*fv*H[r0+1,c0] + fu*fv*H[r0+1,c0+1]
+        return self.gpos[2] + self.ez * h
+    def scan(self, base_pos, yaw):
+        R = jnp.array([[jnp.cos(yaw), -jnp.sin(yaw)], [jnp.sin(yaw), jnp.cos(yaw)]])
+        return jnp.clip(base_pos[2] - self.height(base_pos[:2] + self.off @ R.T) - 0.275, -1., 1.)
+</code></pre>
+<p>À vérifier : l'orientation ligne/y, à comparer à <code>mj_ray</code> CPU.</p>
+<h2 id="sannexe-b-pi-ges-techniques-rel">Annexe B — Pièges techniques relevés</h2>
+<ul>
+<li><strong>Playground 0.0.5</strong></li>
+<li><code>BraxAutoResetWrapper</code> recopie <code>first_state</code> au lieu de faire un vrai reset. Un curriculum doit donc téléporter le robot
+    dans <code>step</code> quand <code>done</code>.</li>
+<li>Le terrain rough d'origine ne fait que <strong>5 cm</strong> de relief.</li>
+<li><code>Go1Getup</code> (registre <code>Go1Getup</code>, 50 M pas, obs 42) a une <strong>action relative à la pose courante</strong> et charge une scène à
+    collisions complètes. La scène Joystick ne fait collisionner que les pieds : un robot tombé y traverse le sol.</li>
+<li><strong>Isaac Lab → MuJoCo</strong></li>
+<li>ordre des articulations en largeur d'abord ;</li>
+<li>poses par défaut propres à Isaac ;</li>
+<li>réseau d'actionneurs softsign 6 → 32 → 32 → 1 avec entrée −erreur (implémenté).</li>
+<li><strong>Holosoma</strong></li>
+<li>observations triées <strong>par ordre alphabétique</strong> ;</li>
+<li>phases [0, π] par pied, avec une période de 1 s ;</li>
+<li>les gains sont dans les métadonnées ONNX ;</li>
+<li>les pieds collisionnent par des paires <code>floor</code>, à remplacer.</li>
+<li><strong>G1 LocoClient (SDK)</strong></li>
+<li>arrêt automatique après 1 s sans commande ;</li>
+<li><strong>contrôle des bras exclusif de la commande de vitesse</strong> ;</li>
+<li>SDK Python lent sur Jetson (3,9 ms par cycle).</li>
+<li><strong>Matériel</strong></li>
+<li>pas d'indice IP officiel pour le G1 ;</li>
+<li>surchauffe au mont Tai (11/2026) ;</li>
+<li>A1 avec 3 kg : protection thermique au bout de 7 min <strong>[P]</strong> ;</li>
+<li>batterie G1 13S 9 Ah ≈ 421 Wh, soit environ 2 à 4 km réalistes en hiver <strong>[E]</strong>.</li>
+</ul>
+<h2 id="sbibliographie-principale">Bibliographie principale</h2>
+<p>STATE-NAV <a href="https://arxiv.org/abs/2506.01046" rel="noopener">https://arxiv.org/abs/2506.01046</a> · Feasibility-Guided <a href="https://arxiv.org/abs/2602.07932" rel="noopener">https://arxiv.org/abs/2602.07932</a> ·
+TOP-Nav <a href="https://arxiv.org/abs/2404.15256" rel="noopener">https://arxiv.org/abs/2404.15256</a> · SEA-Nav <a href="https://arxiv.org/abs/2603.09460" rel="noopener">https://arxiv.org/abs/2603.09460</a> · CAMIS <a href="https://arxiv.org/abs/2103.03849" rel="noopener">https://arxiv.org/abs/2103.03849</a> ·
+VAMOS <a href="https://arxiv.org/abs/2510.20818" rel="noopener">https://arxiv.org/abs/2510.20818</a> · FDM <a href="https://github.com/leggedrobotics/fdm" rel="noopener">https://github.com/leggedrobotics/fdm</a> · Playground <a href="https://arxiv.org/abs/2502.08844" rel="noopener">https://arxiv.org/abs/2502.08844</a> ·
+Singh (sol mou) <a href="https://arxiv.org/abs/2504.13619" rel="noopener">https://arxiv.org/abs/2504.13619</a> · Holosoma <a href="https://github.com/amazon-far/holosoma" rel="noopener">https://github.com/amazon-far/holosoma</a> ·
+mjlab <a href="https://github.com/mujocolab/mjlab" rel="noopener">https://github.com/mujocolab/mjlab</a> · RPL <a href="https://rpl-humanoid.github.io" rel="noopener">https://rpl-humanoid.github.io</a> · SOLO <a href="https://arxiv.org/abs/2608.26583" rel="noopener">https://arxiv.org/abs/2608.26583</a> ·
+FGLoc6D <a href="https://arxiv.org/abs/2409.16680" rel="noopener">https://arxiv.org/abs/2409.16680</a> · small_gicp <a href="https://github.com/koide3/small_gicp" rel="noopener">https://github.com/koide3/small_gicp</a> · TreeLoc <a href="https://arxiv.org/abs/2602.01501" rel="noopener">https://arxiv.org/abs/2602.01501</a> ·
+GLIM <a href="https://github.com/koide3/glim" rel="noopener">https://github.com/koide3/glim</a> · ForestLPR <a href="https://arxiv.org/abs/2503.04475" rel="noopener">https://arxiv.org/abs/2503.04475</a> · PhysHSI <a href="https://arxiv.org/abs/2510.11072" rel="noopener">https://arxiv.org/abs/2510.11072</a> ·
+CERBERUS <a href="https://arxiv.org/abs/2201.07067" rel="noopener">https://arxiv.org/abs/2201.07067</a> · ACHORD <a href="https://arxiv.org/abs/2206.02245" rel="noopener">https://arxiv.org/abs/2206.02245</a> · ROSA <a href="https://github.com/nasa-jpl/rosa" rel="noopener">https://github.com/nasa-jpl/rosa</a> ·
+Ministral 3 <a href="https://mistral.ai/news/mistral-3" rel="noopener">https://mistral.ai/news/mistral-3</a> · AnyTraverse <a href="https://arxiv.org/abs/2506.16826" rel="noopener">https://arxiv.org/abs/2506.16826</a> · NaVILA <a href="https://navila-bot.github.io" rel="noopener">https://navila-bot.github.io</a> ·
+GEAR-SONIC <a href="https://huggingface.co/nvidia/GEAR-SONIC" rel="noopener">https://huggingface.co/nvidia/GEAR-SONIC</a> · BFM-Zero <a href="https://github.com/LeCAR-Lab/BFM-Zero" rel="noopener">https://github.com/LeCAR-Lab/BFM-Zero</a> · pytak <a href="https://pypi.org/project/pytak/" rel="noopener">https://pypi.org/project/pytak/</a> ·
+ArduPilot failsafes <a href="https://ardupilot.org/rover/docs/rover-failsafes.html" rel="noopener">https://ardupilot.org/rover/docs/rover-failsafes.html</a> ·
+MoD Ukraine UGV <a href="https://mod.gov.ua/en/news/ukraine-ugv-missions-october-2026" rel="noopener">https://mod.gov.ua/en/news/ukraine-ugv-missions-october-2026</a> ·
+War on the Rocks <a href="https://warontherocks.com/ukraines-ground-robots-and-the-economics-of-survival/" rel="noopener">https://warontherocks.com/ukraines-ground-robots-and-the-economics-of-survival/</a> ·
+Phantom MK-1 <a href="https://militarnyi.com/en/news/ukraine-testing-shows-limited-suitability-of-phantom-mk-1-humanoid-robots-for-battlefield-use/" rel="noopener">https://militarnyi.com/en/news/ukraine-testing-shows-limited-suitability-of-phantom-mk-1-humanoid-robots-for-battlefield-use/</a> ·
+1260H <a href="https://www.wilmerhale.com/en/insights/client-alerts/20260611-pentagon-adds-65-new-entities-to-the-1260h-list-of-chinese-military-companies" rel="noopener">https://www.wilmerhale.com/en/insights/client-alerts/20260611-pentagon-adds-65-new-entities-to-the-1260h-list-of-chinese-military-companies</a> ·
+UniPwn <a href="https://spectrum.ieee.org/unitree-robot-exploit" rel="noopener">https://spectrum.ieee.org/unitree-robot-exploit</a> · CCW 2026 <a href="https://apils.org/2026/11/21/ccw-seventh-review-conference-a-new-mandate-on-autonomous-weapons-but-no-review/" rel="noopener">https://apils.org/2026/11/21/ccw-seventh-review-conference-a-new-mandate-on-autonomous-weapons-but-no-review/</a> ·
+Hackathon <a href="https://hackathons-artefactadoptai.agorize.com/en/challenges/hackathon-robotique-defense1" rel="noopener">https://hackathons-artefactadoptai.agorize.com/en/challenges/hackathon-robotique-defense1</a></p></main></body></html>

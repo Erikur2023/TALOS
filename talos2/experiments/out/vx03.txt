@@ -1,0 +1,9 @@
+vx03: n=8 ok=0 falls=8 t_med=3s dist_med=0.7m
+  seed 100 fall t=3 d=1 wall=3.2 slope=0.19 tree=False v=0.62 vc=0.60 wc=-0.11 up=0.42 ['FL', 'FR', 'terrain']
+  seed 101 fall t=2 d=0 wall=4.8 slope=0.18 tree=False v=0.11 vc=0.60 wc=-0.02 up=-0.10 []
+  seed 102 fall t=4 d=1 wall=3.4 slope=0.11 tree=False v=0.87 vc=0.48 wc=0.19 up=0.44 ['FL', 'FR', 'terrain']
+  seed 103 fall t=79 d=16 wall=19.5 slope=0.10 tree=False v=0.24 vc=0.54 wc=-0.60 up=-0.03 ['FL', 'terrain']
+  seed 104 fall t=3 d=1 wall=3.4 slope=0.10 tree=False v=0.96 vc=0.60 wc=0.07 up=0.46 ['FL', 'FR', 'terrain']
+  seed 105 fall t=3 d=1 wall=4.9 slope=0.22 tree=False v=0.83 vc=0.24 wc=0.09 up=0.14 ['FL', 'terrain']
+  seed 106 fall t=2 d=1 wall=2.5 slope=0.06 tree=False v=0.22 vc=0.58 wc=0.36 up=-0.08 ['FL', 'terrain']
+  seed 107 fall t=115 d=21 wall=28.5 slope=0.13 tree=False v=0.70 vc=0.59 wc=-0.29 up=0.13 ['FL', 'FR', 'terrain']

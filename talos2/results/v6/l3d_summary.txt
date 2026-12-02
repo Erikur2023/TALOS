@@ -1,0 +1,2 @@
+l3d_fix 3 / 16 falls 4 {'arrived_est': 3, 'fall': 4, 'stuck': 6, 'timeout': 3} prec 0.987 rec 0.911 t 1090.0
+l3d_fix_guard 0 / 16 falls 3 {'fall': 3, 'stuck': 11, 'timeout': 2} prec 0.992 rec 0.907 t 630.0

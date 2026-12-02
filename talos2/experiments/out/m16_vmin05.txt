@@ -1,0 +1,17 @@
+m16_vmin05: n=16 ok=0 falls=12 t_med=414s dist_med=184.7m
+  seed 100 fall t=502 d=252 wall=106.5 slope=0.29 tree=False v=0.04 vc=0.36 wc=-0.60 up=-0.11 []
+  seed 101 fall t=315 d=140 wall=99.1 slope=0.17 tree=True v=0.37 vc=0.00 wc=-0.60 up=0.26 ['FR', 'RL', 'obst_1309', 'terrain']
+  seed 102 fall t=559 d=202 wall=126.5 slope=0.21 tree=False v=0.69 vc=0.30 wc=0.09 up=0.30 ['FL', 'FR', 'terrain']
+  seed 103 fall t=326 d=167 wall=67.8 slope=0.37 tree=False v=0.44 vc=0.59 wc=0.32 up=0.40 ['FR', 'terrain']
+  seed 104 fall t=574 d=294 wall=111.7 slope=0.05 tree=False v=0.48 vc=0.00 wc=-0.60 up=0.09 ['FL', 'terrain']
+  seed 105 fall t=23 d=10 wall=9.4 slope=0.18 tree=False v=0.50 vc=0.00 wc=-0.60 up=0.06 []
+  seed 106 fall t=18 d=7 wall=5.5 slope=0.13 tree=False v=0.74 vc=0.45 wc=-0.49 up=0.43 ['FL', 'FR', 'terrain']
+  seed 107 fall t=251 d=115 wall=67.5 slope=0.38 tree=False v=-0.42 vc=0.45 wc=0.60 up=-0.26 ['FR', 'RL', 'terrain']
+  seed 108 fall t=150 d=44 wall=51.1 slope=0.32 tree=False v=-0.15 vc=0.00 wc=0.60 up=0.47 ['FR', 'RR', 'terrain']
+  seed 109 timeout t=600 d=303 wall=119.9 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
+  seed 110 fall t=547 d=236 wall=120.3 slope=0.08 tree=False v=0.31 vc=0.00 wc=-0.60 up=0.26 ['FR', 'terrain']
+  seed 111 timeout t=600 d=290 wall=99.8 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
+  seed 112 timeout t=600 d=270 wall=127.7 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
+  seed 113 fall t=49 d=20 wall=11.5 slope=0.07 tree=False v=0.01 vc=0.47 wc=-0.35 up=-0.22 ['FL', 'terrain']
+  seed 114 fall t=0 d=0 wall=2.0 slope=0.43 tree=False v=0.71 vc=0.60 wc=0.11 up=-0.59 ['FL', 'FR', 'terrain']
+  seed 115 timeout t=600 d=298 wall=90.1 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 

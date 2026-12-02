@@ -1,0 +1,21 @@
+[
+ {
+  "step": 0,
+  "wall_s": 373.2,
+  "reward": 0.0781831368803978,
+  "reward_std": 0.11948391050100327,
+  "orientation": 100.67630004882812,
+  "orientation_std": 117.76890563964844,
+  "episode_length": 300.0
+ },
+ {
+  "step": 20152320,
+  "wall_s": 1608.9,
+  "reward": 5.766376495361328,
+  "reward_std": 0.4152676463127136,
+  "orientation": 278.0948181152344,
+  "orientation_std": 17.142854690551758,
+  "episode_length": 300.0,
+  "sps": 16308
+ }
+]

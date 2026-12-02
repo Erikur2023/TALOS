@@ -1,0 +1,19 @@
+[
+ {
+  "step": 0,
+  "wall_s": 120.4,
+  "reward": 71.05686950683594,
+  "reward_std": 35.05058670043945,
+  "feet_slip": -69.08503723144531,
+  "orientation": -83.79922485351562,
+  "termination": -0.65625,
+  "tracking_ang_vel": 1209.394775390625,
+  "tracking_lin_vel": 3213.226318359375,
+  "feet_slip_std": 34.74496078491211,
+  "orientation_std": 31.397775650024414,
+  "termination_std": 0.4749588668346405,
+  "tracking_ang_vel_std": 538.7557373046875,
+  "tracking_lin_vel_std": 1447.138427734375,
+  "episode_length": 1738.359375
+ }
+]
