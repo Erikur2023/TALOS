@@ -1,9 +1,0 @@
-dt002: n=8 ok=0 falls=4 t_med=114s dist_med=15.1m
-  seed 100 fall t=108 d=21 wall=28.9 slope=0.19 tree=False v=0.33 vc=0.22 wc=-0.60 up=0.48 ['FR', 'terrain']
-  seed 101 timeout t=120 d=26 wall=32.9 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
-  seed 102 fall t=11 d=2 wall=5.4 slope=0.11 tree=False v=-0.07 vc=0.00 wc=-0.60 up=0.43 ['FR', 'terrain']
-  seed 103 timeout t=120 d=17 wall=39.4 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
-  seed 104 timeout t=120 d=26 wall=29.2 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
-  seed 105 fall t=26 d=2 wall=14.7 slope=0.22 tree=False v=0.40 vc=0.23 wc=-0.31 up=0.31 ['FR', 'terrain']
-  seed 106 fall t=41 d=6 wall=16.5 slope=0.09 tree=False v=0.06 vc=0.00 wc=-0.60 up=0.48 ['FR', 'terrain']
-  seed 107 timeout t=120 d=14 wall=43.9 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 

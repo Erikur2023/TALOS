@@ -1,9 +1,0 @@
-pyramidal: n=8 ok=0 falls=6 t_med=60s dist_med=27.6m
-  seed 100 fall t=45 d=23 wall=12.9 slope=0.19 tree=False v=0.81 vc=0.35 wc=-0.41 up=0.22 ['FR', 'terrain']
-  seed 101 timeout t=120 d=66 wall=28.6 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
-  seed 102 timeout t=120 d=54 wall=25.2 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
-  seed 103 fall t=67 d=32 wall=19.5 slope=0.16 tree=False v=0.66 vc=0.40 wc=-0.18 up=0.09 ['FR', 'terrain']
-  seed 104 fall t=114 d=61 wall=24.9 slope=0.19 tree=False v=0.99 vc=0.38 wc=-0.00 up=0.35 ['FL', 'FR', 'terrain']
-  seed 105 fall t=3 d=1 wall=4.7 slope=0.22 tree=False v=0.76 vc=0.24 wc=-0.24 up=0.47 ['FR', 'terrain']
-  seed 106 fall t=13 d=6 wall=5.8 slope=0.09 tree=False v=0.12 vc=0.40 wc=-0.60 up=-0.16 ['FR', 'terrain']
-  seed 107 fall t=53 d=24 wall=15.6 slope=0.17 tree=False v=0.73 vc=0.25 wc=-0.31 up=0.30 ['FL', 'FR', 'terrain']

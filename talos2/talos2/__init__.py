@@ -1,2 +1,2 @@
-"""TALOS v2 - navigation autonome sans GPS (piste 1 : Navigation & Mobilite en terrain hostile)."""
-__version__ = "0.1.0"
+"""TALOS Recon - reconnaissance de batiment par humanoide Unitree G1 (simulation MuJoCo)."""
+__version__ = "0.2.0"

@@ -1,1 +1,0 @@
-TROT_V3=1  base=go2_bio_a

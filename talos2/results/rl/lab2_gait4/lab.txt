@@ -1,1 +1,0 @@
-gait4  base=go2_bio_a

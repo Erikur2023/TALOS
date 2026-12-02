@@ -1,9 +1,0 @@
-actlp05: n=8 ok=0 falls=6 t_med=57s dist_med=26.8m
-  seed 100 fall t=47 d=23 wall=10.6 slope=0.21 tree=False v=0.40 vc=0.34 wc=-0.31 up=-0.03 ['FR', 'terrain']
-  seed 101 timeout t=120 d=64 wall=23.0 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
-  seed 102 timeout t=120 d=52 wall=20.4 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
-  seed 103 fall t=67 d=31 wall=14.7 slope=0.16 tree=False v=0.62 vc=0.33 wc=-0.60 up=0.33 ['FR', 'terrain']
-  seed 104 fall t=109 d=59 wall=19.4 slope=0.18 tree=False v=0.96 vc=0.47 wc=0.06 up=0.47 ['FL', 'FR', 'terrain']
-  seed 105 fall t=3 d=1 wall=4.0 slope=0.22 tree=False v=0.16 vc=0.23 wc=-0.33 up=-0.21 ['FL', 'FR', 'terrain']
-  seed 106 fall t=15 d=6 wall=6.1 slope=0.09 tree=False v=0.44 vc=0.44 wc=-0.60 up=0.28 ['FL', 'FR', 'terrain']
-  seed 107 fall t=17 d=6 wall=5.8 slope=0.37 tree=False v=-0.02 vc=0.39 wc=-0.60 up=-0.11 ['FR', 'terrain']

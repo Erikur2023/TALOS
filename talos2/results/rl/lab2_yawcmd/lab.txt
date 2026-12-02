@@ -1,1 +1,0 @@
-yawcmd  base=go2_bio_a

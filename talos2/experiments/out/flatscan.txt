@@ -1,9 +1,0 @@
-flatscan: n=8 ok=0 falls=7 t_med=54s dist_med=21.8m
-  seed 100 fall t=41 d=16 wall=9.6 slope=0.13 tree=False v=-0.20 vc=0.00 wc=-0.60 up=0.27 []
-  seed 101 fall t=22 d=6 wall=7.8 slope=0.34 tree=False v=-0.39 vc=0.60 wc=0.08 up=0.25 ['FR', 'RL', 'terrain']
-  seed 102 timeout t=120 d=42 wall=19.9 slope=-1.00 tree=None v=0.00 vc=0.00 wc=0.00 up=0.00 
-  seed 103 fall t=97 d=35 wall=21.6 slope=0.16 tree=False v=1.01 vc=0.38 wc=-0.06 up=0.20 ['FL', 'terrain']
-  seed 104 fall t=67 d=33 wall=13.6 slope=0.08 tree=False v=0.51 vc=0.59 wc=-0.30 up=0.38 ['FL', 'FR', 'terrain']
-  seed 105 fall t=3 d=1 wall=3.3 slope=0.22 tree=False v=0.74 vc=0.22 wc=-0.60 up=0.27 ['FR', 'terrain']
-  seed 106 fall t=13 d=6 wall=4.3 slope=0.09 tree=False v=0.81 vc=0.31 wc=-0.15 up=0.30 ['FL', 'FR', 'terrain']
-  seed 107 fall t=89 d=28 wall=18.8 slope=0.23 tree=False v=0.12 vc=0.33 wc=-0.60 up=-0.08 ['FL', 'terrain']

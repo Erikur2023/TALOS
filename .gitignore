@@ -1,13 +1,9 @@
-# Python
 __pycache__/
 *.py[cod]
 *.log
-
-# Virtual environments
+.pytest_cache/
 venv/
 .env
-
-# Temp files
-_dance_scene_tmp.xml
-video_frames/
 *.tmp
+# modèle G1 et politique Unitree : cloner https://github.com/unitreerobotics/unitree_rl_gym à la racine
+unitree_rl_gym/
