@@ -29,7 +29,7 @@ Les rôles sont ceux des machines, pas des personnes : chacun peut changer de su
 
 ### Réseau privé
 
-**PC 1 en un script** : `powershell -ExecutionPolicy Bypass -File talos2	ools\setup_pc1.ps1` (demande les droits admin, explique chaque étape), puis `talos2	ools	est_reseau.ps1` pour vérifier (sans rien modifier, utilisable sur les 4 PC).
+**PC 1 en un script** : `powershell -ExecutionPolicy Bypass -File talos2\tools\setup_pc1.ps1` (demande les droits admin, explique chaque étape), puis `talos2\tools\test_reseau.ps1` pour vérifier (sans rien modifier, utilisable sur les 4 PC).
 
 - Installer **Tailscale** sur les 4 PC (même compte d'équipe). Chaque PC a une adresse stable `100.x.y.z`.
 - PC 1 : activer OpenSSH Server (Windows) pour que les autres lancent un job : `ssh pc1 "wsl -d Ubuntu bash …/rl/lab_night.sh …"`.
