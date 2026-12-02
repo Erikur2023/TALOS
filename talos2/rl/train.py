@@ -21,20 +21,47 @@ PAYLOAD_BODY = {"G1": "torso_link", "Go1": "trunk", "T1": "Trunk", "Berkeley": "
 SHAPING = {"tracking_lin_vel": 2.0, "tracking_ang_vel": 0.8, "feet_clearance": -0.5, "pose": 0.2, "stand_still": -0.5}
 
 
-def make_env(name, terrain, payload, seed, cfg=None, shaping=True):
+def make_env(name, terrain, payload, seed, cfg=None, shaping=True, episode_s=None, orientation=None, push=None, slope=False, heightscan=False, trot=False):
     cfg = cfg or registry.get_default_config(name)
+    if episode_s:                                  # episodes longs : les chutes en mission arrivent apres 60-90 s
+        cfg.episode_length = int(episode_s / float(cfg.ctrl_dt))
     if shaping:
         for k, v in SHAPING.items():
             if k in cfg.reward_config.scales:
                 cfg.reward_config.scales[k] = v
+    if orientation is not None and "orientation" in cfg.reward_config.scales:
+        cfg.reward_config.scales["orientation"] = orientation   # defaut Go1 -5 : repere monde, penalise la pente
+    if push and "pert_config" in cfg:                          # poussees aleatoires (desactivees par defaut)
+        cfg.pert_config.enable = True
+        cfg.pert_config.velocity_kick = [0.0, float(push)]
+    if trot:                                       # trot diagonal (rl/trot_reward.py)
+        cfg.reward_config.scales["trot"] = float(os.environ.get("TROT_SCALE", "0.8"))
+        cfg.reward_config.scales["feet_air_time"] = float(os.environ.get("TROT_AIR", "0.6"))
+        from trot_reward import set_scales
+        set_scales(cfg.reward_config.scales)
+    import reward_lab
+    reward_lab.set_cfg(cfg)
     env = registry.load(name, config=cfg)
     if terrain == "ua":
         T.apply(env, T.make(seed))
+    elif terrain == "mission":                     # tuiles du relief de mission (rl/mission_tiles.py)
+        import mission_tiles as MT
+        T.apply(env, reward_lab.terrain_post(MT.make_from_missions(seed, **reward_lab.terrain_kwargs())))
     elif terrain == "ua_doux":                     # etape intermediaire du curriculum
         T.apply(env, T.make(seed, hills=0.2, craters=4, debris=60, depth=(0.05, 0.15), block=(0.02, 0.06)))
     if payload:
         body = [v for k, v in PAYLOAD_BODY.items() if name.startswith(k)][0]
         T.add_payload(env, body, payload)
+    if slope:                                       # cout d'orientation relatif a la normale du sol (rl/slope_reward.py)
+        from slope_reward import apply_slope_relative_rewards
+        apply_slope_relative_rewards(env)
+    if trot:
+        from trot_reward import apply_trot_reward
+        apply_trot_reward(env)
+    reward_lab.apply(env)                           # pistes du laboratoire de recompenses (LAB=...)
+    if heightscan:                                  # scan de hauteurs egocentrique (rl/heightscan.py), obs +45
+        from heightscan import apply_heightscan
+        apply_heightscan(env)
     return nan_guard(env)
 
 
@@ -77,18 +104,28 @@ def main():
     ap.add_argument("--run", default=None)
     ap.add_argument("--steps", type=float, default=100e6)
     ap.add_argument("--num-envs", type=int, default=4096)
-    ap.add_argument("--terrain", default="ua", choices=["ua", "ua_doux", "default"])
+    ap.add_argument("--terrain", default="ua", choices=["ua", "ua_doux", "default", "mission"])
     ap.add_argument("--restore", default=None, help="run precedent dont on reprend les parametres (curriculum)")
     ap.add_argument("--payload", type=float, default=3.0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--evals", type=int, default=12)
+    ap.add_argument("--episode-s", type=float, default=None, help="duree d'episode en secondes (defaut Playground : 20 s)")
+    ap.add_argument("--orientation", type=float, default=None, help="echelle du cout d'orientation (defaut Playground -5)")
+    ap.add_argument("--push", type=float, default=None, help="vitesse max des poussees aleatoires m/s (0 = desactive)")
+    ap.add_argument("--slope-reward", action="store_true", help="orientation/lin_vel_z/ang_vel_xy relatifs a la pente locale")
+    ap.add_argument("--heightscan", action="store_true", help="observation : scan de hauteurs 9x5 (oracle + bruit) ; entrainement depuis zero")
     ap.add_argument("--no-shaping", action="store_true")
+    ap.add_argument("--trot", action="store_true", help="recompense de trot diagonal (rl/trot_reward.py)")
+    ap.add_argument("--robot", default=None, choices=[None, "go2"], help="go2 : modele Unitree Go2 dans l'env Go1 (rl/go2_model.py)")
     a = ap.parse_args()
     run = a.run or "%s_%s" % (a.env, a.terrain)
     out = os.path.join(OUT, run)
     os.makedirs(out, exist_ok=True)
-    env = make_env(a.env, a.terrain, a.payload, a.seed, shaping=not a.no_shaping)
-    eval_env = make_env(a.env, a.terrain, a.payload, a.seed, shaping=not a.no_shaping)
+    if a.robot == "go2":
+        import go2_model
+        go2_model.use_go2()
+    env = make_env(a.env, a.terrain, a.payload, a.seed, shaping=not a.no_shaping, episode_s=a.episode_s, orientation=a.orientation, push=a.push, slope=a.slope_reward, heightscan=a.heightscan, trot=a.trot)
+    eval_env = make_env(a.env, a.terrain, a.payload, a.seed, shaping=not a.no_shaping, episode_s=a.episode_s, orientation=a.orientation, push=a.push, slope=a.slope_reward, heightscan=a.heightscan, trot=a.trot)
     if a.terrain == "ua":
         T.preview(T.make(a.seed), os.path.join(out, "terrain.png"), "(%s)" % a.env)
     if a.terrain == "ua_doux":
@@ -100,6 +137,8 @@ def main():
         del tp["network_factory"]
         nf = functools.partial(ppo_networks.make_ppo_networks, **pp.network_factory)
     tp.update(num_timesteps=int(a.steps), num_envs=a.num_envs, num_evals=a.evals, seed=a.seed)
+    if a.episode_s:
+        tp.update(episode_length=int(a.episode_s / 0.02))   # ctrl_dt Go1 et G1 = 0.02 s
     cfg = {"env": a.env, "terrain": a.terrain, "payload_kg": a.payload, "gpu": str(jax.devices()[0]),
            "reward_shaping": None if a.no_shaping else SHAPING,
            **{k: (list(v) if isinstance(v, tuple) else v) for k, v in tp.items() if isinstance(v, (int, float, str, bool, tuple))},

@@ -23,7 +23,11 @@ RUNS = [("go1_ua_direct", "Go1JoystickRoughTerrain", "Go1 — UA direct, récomp
         ("go1_sol_plat", "Go1JoystickRoughTerrain", "Go1 — sol plat"),
         ("go1_terrain_ua", "Go1JoystickRoughTerrain", "Go1 — curriculum plat→UA"),
         ("g1_sol_plat", "G1JoystickRoughTerrain", "G1 29 ddl — sol plat"),
-        ("g1_terrain_ua", "G1JoystickRoughTerrain", "G1 29 ddl — curriculum plat→UA")]
+        ("g1_terrain_ua", "G1JoystickRoughTerrain", "G1 29 ddl — curriculum plat→UA"),
+        ("go1_terrain_ua_long", "Go1JoystickRoughTerrain", "Go1 — UA prolongé (+150 M pas)"),
+        ("g1_terrain_ua_long", "G1JoystickRoughTerrain", "G1 29 ddl — UA prolongé (+150 M pas)"),
+        ("go1_terrain_ua_v3", "Go1JoystickRoughTerrain", "Go1 — v3 : épisodes 50 s, orientation -1, poussées"),
+        ("go1_terrain_ua_v4", "Go1JoystickRoughTerrain", "Go1 — v4 : tuiles de mission, orientation relative à la pente")]
 BODY = {"Go1": "trunk", "G1": "torso_link"}
 
 
