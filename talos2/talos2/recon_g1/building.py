@@ -1,4 +1,5 @@
-"""Scene MuJoCo d'un batiment de plain-pied (16 x 12 m) pour la reconnaissance par le G1.
+"""Scene MuJoCo d'un batiment de plain-pied pour la reconnaissance par le G1 : plan fixe ci-dessous (16 x 12 m,
+resultats publies) ou plan genere au hasard (housegen.py, meme constructeur build()).
 
 Plan (x vers l'est, y vers le nord, origine au coin sud-ouest) : un couloir est-ouest (y 5..7) dessert six pieces
 (trois au sud, trois au nord) par des portes de 1,2 m ; une porte interieure relie le salon a la cuisine ; une porte
@@ -77,6 +78,35 @@ LAYOUT = [
 
 
 @dataclass
+class Plan:
+    """Plan d'un batiment : emprise, pieces, murs (avec portes), depart, supports et placements d'objets.
+    jitter=True : la graine fait varier presence / position / cap des objets (plan fixe) ; False : le generateur
+    (housegen.py) a deja tire et verifie les placements."""
+    W: float
+    H: float
+    rooms: dict
+    walls: list
+    start: tuple
+    supports: dict
+    layout: list
+    jitter: bool = True
+    name: str = "plan fixe"
+
+    def room_of(self, x, y):
+        for name, (x0, y0, x1, y1) in self.rooms.items():
+            if name != "couloir" and x0 <= x <= x1 and y0 <= y <= y1:
+                return name
+        if "couloir" in self.rooms:
+            x0, y0, x1, y1 = self.rooms["couloir"]
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                return "couloir"
+        return "exterieur"
+
+
+FIXED = Plan(W, H, ROOMS, WALLS, START, SUPPORTS, LAYOUT)
+
+
+@dataclass
 class GTObject:
     name: str
     model: str
@@ -91,19 +121,21 @@ class GTObject:
 @dataclass
 class Building:
     model: mujoco.MjModel
+    plan: Plan
     objects: list = field(default_factory=list)
-    start: tuple = START
     cam_name: str = "recon_cam"
+
+    @property
+    def start(self):
+        return self.plan.start
+
+    def room_of(self, x, y):
+        return self.plan.room_of(x, y)
 
 
 def room_of(x, y):
-    for name, (x0, y0, x1, y1) in ROOMS.items():
-        if name != "couloir" and x0 <= x <= x1 and y0 <= y <= y1:
-            return name
-    x0, y0, x1, y1 = ROOMS["couloir"]
-    if x0 <= x <= x1 and y0 <= y <= y1:
-        return "couloir"
-    return "exterieur"
+    """Piece du plan fixe (compatibilite)."""
+    return FIXED.room_of(x, y)
 
 
 def _manifest(mid):
@@ -157,8 +189,12 @@ def _wall_texture(rng, base):
     return np.repeat(img, 1, axis=2)
 
 
-def build(seed=0, cam_w=CAM_W, cam_h=CAM_H):
-    """Batiment + G1 12 ddl + camera tete. Retourne Building (modele compile + verite terrain)."""
+def build(seed=0, plan=None, cam_w=CAM_W, cam_h=CAM_H):
+    """Batiment + G1 12 ddl + camera tete. plan=None : plan fixe (16 x 12 m) dont la graine fait varier les objets ;
+    sinon un Plan (ex. housegen.random_plan). Retourne Building (modele compile + verite terrain)."""
+    P = plan or FIXED
+    W, H, ROOMS, WALLS, SUPPORTS, LAYOUT = P.W, P.H, P.rooms, P.walls, P.supports, P.layout
+    room_of = P.room_of
     rng = np.random.default_rng(1000 + seed)
     spec = mujoco.MjSpec.from_file(G1_XML)
     spec.option.timestep = 0.002
@@ -178,7 +214,7 @@ def build(seed=0, cam_w=CAM_W, cam_h=CAM_H):
                      rgb1=[0.62, 0.70, 0.80], rgb2=[0.25, 0.30, 0.36], width=256, height=256)
     spec.add_texture(name="floor_tex", type=mujoco.mjtTexture.mjTEXTURE_2D, builtin=mujoco.mjtBuiltin.mjBUILTIN_CHECKER,
                      rgb1=[0.52, 0.47, 0.40], rgb2=[0.47, 0.42, 0.36], width=256, height=256)
-    spec.add_material(name="floor", textures=["", "floor_tex"], texrepeat=[24, 18], texuniform=False, reflectance=0.05)
+    spec.add_material(name="floor", textures=["", "floor_tex"], texrepeat=[1.5 * W, 1.5 * H], texuniform=False, reflectance=0.05)
     spec.add_material(name="outside", rgba=[0.30, 0.36, 0.24, 1])
     spec.worldbody.add_geom(name="ground", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[40, 40, 0.1], pos=[W / 2, H / 2, -0.001],
                             material="outside", group=0)
@@ -228,13 +264,13 @@ def build(seed=0, cam_w=CAM_W, cam_h=CAM_H):
             x, y = x + shift[sup][0], y + shift[sup][1]
         decoy = MODELS.get(mid) is None
         r_keep, ux, uy, uyaw = rng.random(), rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)
-        if not decoy and r_keep > 0.85 and sup is None and zwall is None and mid not in carriers:
+        if P.jitter and not decoy and r_keep > 0.85 and sup is None and zwall is None and mid not in carriers:
             continue        # objet absent pour cette graine (supports, objets poses et muraux restent)
         parts, lo, hi = _register(spec, mid, cache)
         free = sup is None and zwall is None
-        jit = 0.25 if free else (0.04 if zwall is None else 0.0)
+        jit = (0.25 if free else (0.04 if zwall is None else 0.0)) if P.jitter else 0.0
         x, y = x + jit * ux, y + jit * uy
-        yaw = np.deg2rad(yaw_deg + (20.0 * uyaw if free else 0.0))
+        yaw = np.deg2rad(yaw_deg + (20.0 * uyaw if free and P.jitter else 0.0))
         z = 0.0 if sup is None else top[sup]
         if zwall is not None:
             z = zwall - (hi[2] - lo[2]) / 2
@@ -245,7 +281,7 @@ def build(seed=0, cam_w=CAM_W, cam_h=CAM_H):
         ccx, ccy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2       # ~0 (convertisseur centre en XY)
         gx = x + ccx * np.cos(yaw) - ccy * np.sin(yaw)
         gy = y + ccx * np.sin(yaw) + ccy * np.cos(yaw)
-        if zwall is None and sup is None:        # rester dans la piece (murs de 12 cm + 5 cm de marge)
+        if P.jitter and zwall is None and sup is None:        # rester dans la piece (murs de 12 cm + 5 cm de marge)
             rx0, ry0, rx1, ry1 = ROOMS[room_of(x, y)]
             mx, my = fx / 2 + WALL_T / 2 + 0.05, fy / 2 + WALL_T / 2 + 0.05
             dx = float(np.clip(gx, rx0 + mx, rx1 - mx)) - gx if rx1 - rx0 > 2 * mx else 0.0
@@ -264,7 +300,7 @@ def build(seed=0, cam_w=CAM_W, cam_h=CAM_H):
         objects.append(GTObject(name, mid, MODELS.get(mid), np.array([gx, gy]), z, np.array([fx, fy, hi[2] - lo[2]]),
                                 room_of(gx, gy)))
     m = spec.compile()
-    return Building(model=m, objects=objects)
+    return Building(model=m, plan=P, objects=objects)
 
 
 if __name__ == "__main__":

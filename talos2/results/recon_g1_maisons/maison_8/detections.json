@@ -1,0 +1,6638 @@
+{
+ "metriques": {
+  "objets_poses": 28,
+  "objets_trouves": 25,
+  "rappel": 0.893,
+  "faux_positifs": 17,
+  "faux_positifs_causes": {
+   "mauvaise classe": 14,
+   "leurre": 2,
+   "rien": 1
+  },
+  "doublons": 5,
+  "supports_ignores": 0,
+  "precision": 0.595,
+  "erreur_position_mediane_m": 0.19,
+  "par_piece": {
+   "salon": {
+    "poses": 6,
+    "trouves": 5,
+    "manques": [
+     "bench (painted_wooden_bench)"
+    ]
+   },
+   "bureau": {
+    "poses": 4,
+    "trouves": 3,
+    "manques": [
+     "clock (wall_clock)"
+    ]
+   },
+   "cuisine": {
+    "poses": 6,
+    "trouves": 6,
+    "manques": []
+   },
+   "chambre": {
+    "poses": 3,
+    "trouves": 3,
+    "manques": []
+   },
+   "salle de reunion": {
+    "poses": 1,
+    "trouves": 1,
+    "manques": []
+   },
+   "reserve": {
+    "poses": 1,
+    "trouves": 1,
+    "manques": []
+   },
+   "bureau 2": {
+    "poses": 4,
+    "trouves": 4,
+    "manques": []
+   },
+   "salle de reunion 2": {
+    "poses": 2,
+    "trouves": 1,
+    "manques": [
+     "couch (Sofa_01)"
+    ]
+   },
+   "couloir": {
+    "poses": 1,
+    "trouves": 1,
+    "manques": []
+   }
+  },
+  "graine": 8,
+  "detecteur": "yolox_s",
+  "duree_s": 626.7,
+  "fin": "exploration terminee (plus de cible atteignable)",
+  "chutes": 0,
+  "contacts_murs_meubles": 1,
+  "blocages": 0,
+  "cibles_exploration": 64,
+  "pieces_visitees": [
+   "bureau",
+   "bureau 2",
+   "chambre",
+   "couloir",
+   "cuisine",
+   "reserve",
+   "salle de reunion",
+   "salle de reunion 2",
+   "salon"
+  ],
+  "pieces": 9,
+  "plan": "maison 8",
+  "couverture_camera_sol": 0.923,
+  "distance_m": 127.8,
+  "images_traitees": 1567,
+  "temps_calcul_s": 1213.9
+ },
+ "objets_par_piece": {
+  "cuisine": [
+   {
+    "classe": "bottle",
+    "x": 2.54,
+    "y": 1.82,
+    "piece": "cuisine",
+    "images": 198,
+    "score_moyen": 0.74,
+    "verdict": "vrai",
+    "objet": "wine_bottles_01",
+    "erreur_m": 0.03,
+    "image": "images/00_cuisine_bottle.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 1.4,
+    "y": 2.31,
+    "piece": "cuisine",
+    "images": 75,
+    "score_moyen": 0.76,
+    "verdict": "vrai",
+    "objet": "dining_chair_02",
+    "erreur_m": 0.19,
+    "image": "images/02_cuisine_chair.jpg"
+   },
+   {
+    "classe": "dining table",
+    "x": 2.66,
+    "y": 2.11,
+    "piece": "cuisine",
+    "images": 64,
+    "score_moyen": 0.6,
+    "verdict": "vrai",
+    "objet": "dining_table",
+    "erreur_m": 0.5,
+    "image": "images/05_cuisine_dining_table.jpg"
+   },
+   {
+    "classe": "vase",
+    "x": 3.54,
+    "y": 1.83,
+    "piece": "cuisine",
+    "images": 40,
+    "score_moyen": 0.88,
+    "verdict": "vrai",
+    "objet": "ceramic_vase_01",
+    "erreur_m": 0.03,
+    "image": "images/07_cuisine_vase.jpg"
+   },
+   {
+    "classe": "microwave",
+    "x": 2.26,
+    "y": 0.76,
+    "piece": "cuisine",
+    "images": 34,
+    "score_moyen": 0.67,
+    "verdict": "vrai",
+    "objet": "vintage_microwave",
+    "erreur_m": 0.37,
+    "image": "images/13_cuisine_microwave.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 5.02,
+    "y": 1.15,
+    "piece": "cuisine",
+    "images": 22,
+    "score_moyen": 0.74,
+    "verdict": "vrai",
+    "objet": "dining_chair_02",
+    "erreur_m": 0.21,
+    "image": "images/21_cuisine_chair.jpg"
+   },
+   {
+    "classe": "dining table",
+    "x": 3.96,
+    "y": 1.97,
+    "piece": "cuisine",
+    "images": 18,
+    "score_moyen": 0.65,
+    "verdict": "doublon",
+    "image": "images/27_cuisine_dining_table.jpg"
+   },
+   {
+    "classe": "bed",
+    "x": 3.52,
+    "y": 2.33,
+    "piece": "cuisine",
+    "images": 12,
+    "score_moyen": 0.72,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "dining_table,ceramic_vase_01",
+    "image": "images/35_cuisine_bed.jpg"
+   }
+  ],
+  "salon": [
+   {
+    "classe": "couch",
+    "x": 6.3,
+    "y": 10.59,
+    "piece": "salon",
+    "images": 77,
+    "score_moyen": 0.77,
+    "verdict": "vrai",
+    "objet": "sofa_03",
+    "erreur_m": 0.36,
+    "image": "images/01_salon_couch.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 5.84,
+    "y": 7.32,
+    "piece": "salon",
+    "images": 40,
+    "score_moyen": 0.81,
+    "verdict": "vrai",
+    "objet": "ArmChair_01",
+    "erreur_m": 0.24,
+    "image": "images/08_salon_chair.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 3.56,
+    "y": 7.05,
+    "piece": "salon",
+    "images": 39,
+    "score_moyen": 0.62,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "painted_wooden_bench",
+    "image": "images/12_salon_chair.jpg"
+   },
+   {
+    "classe": "tv",
+    "x": 3.66,
+    "y": 8.89,
+    "piece": "salon",
+    "images": 33,
+    "score_moyen": 0.67,
+    "verdict": "vrai",
+    "objet": "Television_01",
+    "erreur_m": 0.24,
+    "image": "images/14_salon_tv.jpg"
+   },
+   {
+    "classe": "potted plant",
+    "x": 3.64,
+    "y": 5.91,
+    "piece": "salon",
+    "images": 20,
+    "score_moyen": 0.88,
+    "verdict": "vrai",
+    "objet": "potted_plant_02",
+    "erreur_m": 0.28,
+    "image": "images/18_salon_potted_plant.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 5.9,
+    "y": 6.85,
+    "piece": "salon",
+    "images": 20,
+    "score_moyen": 0.77,
+    "verdict": "doublon",
+    "image": "images/22_salon_chair.jpg"
+   },
+   {
+    "classe": "microwave",
+    "x": 3.65,
+    "y": 8.93,
+    "piece": "salon",
+    "images": 20,
+    "score_moyen": 0.62,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "WoodenTable_01,Television_01",
+    "image": "images/26_salon_microwave.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 5.64,
+    "y": 10.56,
+    "piece": "salon",
+    "images": 16,
+    "score_moyen": 0.63,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "sofa_03",
+    "image": "images/31_salon_chair.jpg"
+   },
+   {
+    "classe": "dining table",
+    "x": 3.68,
+    "y": 8.85,
+    "piece": "salon",
+    "images": 16,
+    "score_moyen": 0.55,
+    "verdict": "vrai",
+    "objet": "WoodenTable_01",
+    "erreur_m": 0.27,
+    "image": "images/34_salon_dining_table.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 6.9,
+    "y": 10.71,
+    "piece": "salon",
+    "images": 15,
+    "score_moyen": 0.53,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "sofa_03",
+    "image": "images/37_salon_chair.jpg"
+   },
+   {
+    "classe": "bench",
+    "x": 3.58,
+    "y": 8.89,
+    "piece": "salon",
+    "images": 13,
+    "score_moyen": 0.52,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "WoodenTable_01,Television_01",
+    "image": "images/39_salon_bench.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 3.6,
+    "y": 8.21,
+    "piece": "salon",
+    "images": 7,
+    "score_moyen": 0.52,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "WoodenTable_01,Television_01",
+    "image": "images/45_salon_chair.jpg"
+   }
+  ],
+  "bureau 2": [
+   {
+    "classe": "chair",
+    "x": 12.91,
+    "y": 8.97,
+    "piece": "bureau 2",
+    "images": 53,
+    "score_moyen": 0.83,
+    "verdict": "vrai",
+    "objet": "plastic_monobloc_chair_01",
+    "erreur_m": 0.1,
+    "image": "images/03_bureau_2_chair.jpg"
+   },
+   {
+    "classe": "laptop",
+    "x": 11.34,
+    "y": 7.97,
+    "piece": "bureau 2",
+    "images": 38,
+    "score_moyen": 0.77,
+    "verdict": "vrai",
+    "objet": "classic_laptop",
+    "erreur_m": 0.14,
+    "image": "images/09_bureau_2_laptop.jpg"
+   },
+   {
+    "classe": "clock",
+    "x": 13.94,
+    "y": 10.23,
+    "piece": "bureau 2",
+    "images": 24,
+    "score_moyen": 0.83,
+    "verdict": "vrai",
+    "objet": "wall_clock",
+    "erreur_m": 0.08,
+    "image": "images/16_bureau_2_clock.jpg"
+   },
+   {
+    "classe": "keyboard",
+    "x": 11.54,
+    "y": 7.77,
+    "piece": "bureau 2",
+    "images": 31,
+    "score_moyen": 0.49,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "bureau_meuble_3,old_military_crate,classic_laptop",
+    "image": "images/23_bureau_2_keyboard.jpg"
+   },
+   {
+    "classe": "tv",
+    "x": 11.62,
+    "y": 8.51,
+    "piece": "bureau 2",
+    "images": 21,
+    "score_moyen": 0.68,
+    "verdict": "vrai",
+    "objet": "television_02",
+    "erreur_m": 0.18,
+    "image": "images/24_bureau_2_tv.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 12.84,
+    "y": 8.09,
+    "piece": "bureau 2",
+    "images": 5,
+    "score_moyen": 0.67,
+    "verdict": "faux positif",
+    "cause": "rien",
+    "pres_de": "-",
+    "image": "images/46_bureau_2_chair.jpg"
+   }
+  ],
+  "couloir": [
+   {
+    "classe": "potted plant",
+    "x": 0.57,
+    "y": 4.88,
+    "piece": "couloir",
+    "images": 51,
+    "score_moyen": 0.84,
+    "verdict": "vrai",
+    "objet": "potted_plant_01",
+    "erreur_m": 0.17,
+    "image": "images/04_couloir_potted_plant.jpg"
+   }
+  ],
+  "salle de reunion": [
+   {
+    "classe": "chair",
+    "x": 1.52,
+    "y": 8.09,
+    "piece": "salle de reunion",
+    "images": 43,
+    "score_moyen": 0.85,
+    "verdict": "vrai",
+    "objet": "dining_chair_02",
+    "erreur_m": 0.14,
+    "image": "images/06_salle_de_reunion_chair.jpg"
+   }
+  ],
+  "salle de reunion 2": [
+   {
+    "classe": "bed",
+    "x": 8.59,
+    "y": 1.43,
+    "piece": "salle de reunion 2",
+    "images": 38,
+    "score_moyen": 0.75,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "dining_table",
+    "image": "images/10_salle_de_reunion_2_bed.jpg"
+   },
+   {
+    "classe": "bed",
+    "x": 9.59,
+    "y": 1.2,
+    "piece": "salle de reunion 2",
+    "images": 13,
+    "score_moyen": 0.88,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "dining_table",
+    "image": "images/28_salle_de_reunion_2_bed.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 10.83,
+    "y": 2.27,
+    "piece": "salle de reunion 2",
+    "images": 13,
+    "score_moyen": 0.71,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "Sofa_01",
+    "image": "images/33_salle_de_reunion_2_chair.jpg"
+   },
+   {
+    "classe": "dining table",
+    "x": 9.59,
+    "y": 1.21,
+    "piece": "salle de reunion 2",
+    "images": 11,
+    "score_moyen": 0.59,
+    "verdict": "vrai",
+    "objet": "dining_table",
+    "erreur_m": 0.79,
+    "image": "images/40_salle_de_reunion_2_dining_table.jpg"
+   },
+   {
+    "classe": "dining table",
+    "x": 8.26,
+    "y": 2.09,
+    "piece": "salle de reunion 2",
+    "images": 11,
+    "score_moyen": 0.53,
+    "verdict": "doublon",
+    "image": "images/41_salle_de_reunion_2_dining_table.jpg"
+   },
+   {
+    "classe": "bench",
+    "x": 8.45,
+    "y": 2.04,
+    "piece": "salle de reunion 2",
+    "images": 6,
+    "score_moyen": 0.63,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "dining_table",
+    "image": "images/43_salle_de_reunion_2_bench.jpg"
+   }
+  ],
+  "bureau": [
+   {
+    "classe": "chair",
+    "x": 16.73,
+    "y": 8.5,
+    "piece": "bureau",
+    "images": 32,
+    "score_moyen": 0.87,
+    "verdict": "vrai",
+    "objet": "plastic_monobloc_chair_01",
+    "erreur_m": 0.11,
+    "image": "images/11_bureau_chair.jpg"
+   },
+   {
+    "classe": "laptop",
+    "x": 17.73,
+    "y": 6.64,
+    "piece": "bureau",
+    "images": 13,
+    "score_moyen": 0.83,
+    "verdict": "vrai",
+    "objet": "classic_laptop",
+    "erreur_m": 0.18,
+    "image": "images/29_bureau_laptop.jpg"
+   },
+   {
+    "classe": "tv",
+    "x": 17.37,
+    "y": 7.18,
+    "piece": "bureau",
+    "images": 16,
+    "score_moyen": 0.62,
+    "verdict": "vrai",
+    "objet": "television_02",
+    "erreur_m": 0.19,
+    "image": "images/32_bureau_tv.jpg"
+   },
+   {
+    "classe": "tv",
+    "x": 17.75,
+    "y": 6.56,
+    "piece": "bureau",
+    "images": 10,
+    "score_moyen": 0.68,
+    "verdict": "doublon",
+    "image": "images/38_bureau_tv.jpg"
+   }
+  ],
+  "chambre": [
+   {
+    "classe": "person",
+    "x": 12.7,
+    "y": 2.1,
+    "piece": "chambre",
+    "images": 44,
+    "score_moyen": 0.46,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "GothicBed_01",
+    "image": "images/15_chambre_person.jpg"
+   },
+   {
+    "classe": "suitcase",
+    "x": 14.56,
+    "y": 0.35,
+    "piece": "chambre",
+    "images": 29,
+    "score_moyen": 0.63,
+    "verdict": "doublon",
+    "image": "images/17_chambre_suitcase.jpg"
+   },
+   {
+    "classe": "potted plant",
+    "x": 17.62,
+    "y": 2.29,
+    "piece": "chambre",
+    "images": 20,
+    "score_moyen": 0.86,
+    "verdict": "vrai",
+    "objet": "potted_plant_04",
+    "erreur_m": 0.06,
+    "image": "images/19_chambre_potted_plant.jpg"
+   },
+   {
+    "classe": "bed",
+    "x": 12.73,
+    "y": 1.87,
+    "piece": "chambre",
+    "images": 20,
+    "score_moyen": 0.64,
+    "verdict": "vrai",
+    "objet": "GothicBed_01",
+    "erreur_m": 0.8,
+    "image": "images/25_chambre_bed.jpg"
+   },
+   {
+    "classe": "suitcase",
+    "x": 15.34,
+    "y": 0.37,
+    "piece": "chambre",
+    "images": 16,
+    "score_moyen": 0.67,
+    "verdict": "vrai",
+    "objet": "vintage_suitcase",
+    "erreur_m": 0.32,
+    "image": "images/30_chambre_suitcase.jpg"
+   }
+  ],
+  "reserve": [
+   {
+    "classe": "bench",
+    "x": 9.33,
+    "y": 10.96,
+    "piece": "reserve",
+    "images": 20,
+    "score_moyen": 0.84,
+    "verdict": "vrai",
+    "objet": "painted_wooden_bench",
+    "erreur_m": 0.2,
+    "image": "images/20_reserve_bench.jpg"
+   },
+   {
+    "classe": "chair",
+    "x": 9.6,
+    "y": 10.98,
+    "piece": "reserve",
+    "images": 14,
+    "score_moyen": 0.6,
+    "verdict": "faux positif",
+    "cause": "mauvaise classe",
+    "pres_de": "painted_wooden_bench",
+    "image": "images/36_reserve_chair.jpg"
+   },
+   {
+    "classe": "bench",
+    "x": 10.42,
+    "y": 7.14,
+    "piece": "reserve",
+    "images": 8,
+    "score_moyen": 0.54,
+    "verdict": "faux positif",
+    "cause": "leurre",
+    "pres_de": "old_military_crate,ammo_box",
+    "image": "images/42_reserve_bench.jpg"
+   },
+   {
+    "classe": "suitcase",
+    "x": 10.02,
+    "y": 8.16,
+    "piece": "reserve",
+    "images": 7,
+    "score_moyen": 0.53,
+    "verdict": "faux positif",
+    "cause": "leurre",
+    "pres_de": "old_military_crate",
+    "image": "images/44_reserve_suitcase.jpg"
+   }
+  ]
+ },
+ "hypotheses_absorbees": [
+  {
+   "classe": "bench",
+   "absorbee_par": "chair",
+   "x": 3.55,
+   "y": 7.03,
+   "images": 18
+  },
+  {
+   "classe": "vase",
+   "absorbee_par": "potted plant",
+   "x": 0.65,
+   "y": 4.89,
+   "images": 19
+  },
+  {
+   "classe": "tv",
+   "absorbee_par": "laptop",
+   "x": 11.28,
+   "y": 7.78,
+   "images": 19
+  },
+  {
+   "classe": "sports ball",
+   "absorbee_par": "clock",
+   "x": 13.85,
+   "y": 10.18,
+   "images": 10
+  },
+  {
+   "classe": "bed",
+   "absorbee_par": "couch",
+   "x": 6.28,
+   "y": 10.93,
+   "images": 8
+  },
+  {
+   "classe": "keyboard",
+   "absorbee_par": "laptop",
+   "x": 17.41,
+   "y": 6.58,
+   "images": 9
+  },
+  {
+   "classe": "vase",
+   "absorbee_par": "bottle",
+   "x": 2.26,
+   "y": 1.81,
+   "images": 7
+  },
+  {
+   "classe": "bed",
+   "absorbee_par": "dining table",
+   "x": 2.34,
+   "y": 1.95,
+   "images": 7
+  },
+  {
+   "classe": "tv",
+   "absorbee_par": "microwave",
+   "x": 2.29,
+   "y": 0.77,
+   "images": 7
+  },
+  {
+   "classe": "vase",
+   "absorbee_par": "potted plant",
+   "x": 17.62,
+   "y": 2.3,
+   "images": 6
+  },
+  {
+   "classe": "laptop",
+   "absorbee_par": "tv",
+   "x": 17.37,
+   "y": 7.16,
+   "images": 5
+  },
+  {
+   "classe": "bed",
+   "absorbee_par": "chair",
+   "x": 9.74,
+   "y": 10.98,
+   "images": 5
+  },
+  {
+   "classe": "vase",
+   "absorbee_par": "bottle",
+   "x": 2.82,
+   "y": 1.8,
+   "images": 5
+  }
+ ],
+ "verite_terrain": [
+  {
+   "objet": "bureau_meuble_0",
+   "classe": null,
+   "piece": "bureau",
+   "x": 17.56,
+   "y": 6.88,
+   "type": "support"
+  },
+  {
+   "objet": "comptoir_1",
+   "classe": null,
+   "piece": "cuisine",
+   "x": 2.27,
+   "y": 0.39,
+   "type": "support"
+  },
+  {
+   "objet": "chevet_2",
+   "classe": null,
+   "piece": "chambre",
+   "x": 17.68,
+   "y": 2.29,
+   "type": "support"
+  },
+  {
+   "objet": "bureau_meuble_3",
+   "classe": null,
+   "piece": "bureau 2",
+   "x": 11.44,
+   "y": 8.19,
+   "type": "support"
+  },
+  {
+   "objet": "sofa_03",
+   "classe": "couch",
+   "piece": "salon",
+   "x": 6.29,
+   "y": 10.95,
+   "type": "cible"
+  },
+  {
+   "objet": "WoodenTable_01",
+   "classe": "dining table",
+   "piece": "salon",
+   "x": 3.42,
+   "y": 8.93,
+   "type": "cible"
+  },
+  {
+   "objet": "Television_01",
+   "classe": "tv",
+   "piece": "salon",
+   "x": 3.42,
+   "y": 8.93,
+   "type": "cible"
+  },
+  {
+   "objet": "ArmChair_01",
+   "classe": "chair",
+   "piece": "salon",
+   "x": 5.71,
+   "y": 7.13,
+   "type": "cible"
+  },
+  {
+   "objet": "potted_plant_02",
+   "classe": "potted plant",
+   "piece": "salon",
+   "x": 3.42,
+   "y": 5.74,
+   "type": "cible"
+  },
+  {
+   "objet": "painted_wooden_bench",
+   "classe": "bench",
+   "piece": "salon",
+   "x": 3.34,
+   "y": 6.91,
+   "type": "cible"
+  },
+  {
+   "objet": "classic_laptop",
+   "classe": "laptop",
+   "piece": "bureau",
+   "x": 17.56,
+   "y": 6.57,
+   "type": "cible"
+  },
+  {
+   "objet": "television_02",
+   "classe": "tv",
+   "piece": "bureau",
+   "x": 17.56,
+   "y": 7.19,
+   "type": "cible"
+  },
+  {
+   "objet": "plastic_monobloc_chair_01",
+   "classe": "chair",
+   "piece": "bureau",
+   "x": 16.78,
+   "y": 8.59,
+   "type": "cible"
+  },
+  {
+   "objet": "wall_clock",
+   "classe": "clock",
+   "piece": "bureau",
+   "x": 14.12,
+   "y": 10.38,
+   "type": "cible"
+  },
+  {
+   "objet": "dining_table",
+   "classe": "dining table",
+   "piece": "cuisine",
+   "x": 3.05,
+   "y": 1.79,
+   "type": "cible"
+  },
+  {
+   "objet": "wine_bottles_01",
+   "classe": "bottle",
+   "piece": "cuisine",
+   "x": 2.55,
+   "y": 1.79,
+   "type": "cible"
+  },
+  {
+   "objet": "ceramic_vase_01",
+   "classe": "vase",
+   "piece": "cuisine",
+   "x": 3.55,
+   "y": 1.79,
+   "type": "cible"
+  },
+  {
+   "objet": "vintage_microwave",
+   "classe": "microwave",
+   "piece": "cuisine",
+   "x": 2.27,
+   "y": 0.39,
+   "type": "cible"
+  },
+  {
+   "objet": "dining_chair_02",
+   "classe": "chair",
+   "piece": "cuisine",
+   "x": 5.2,
+   "y": 1.03,
+   "type": "cible"
+  },
+  {
+   "objet": "dining_chair_02",
+   "classe": "chair",
+   "piece": "cuisine",
+   "x": 1.29,
+   "y": 2.16,
+   "type": "cible"
+  },
+  {
+   "objet": "GothicBed_01",
+   "classe": "bed",
+   "piece": "chambre",
+   "x": 12.47,
+   "y": 1.11,
+   "type": "cible"
+  },
+  {
+   "objet": "potted_plant_04",
+   "classe": "potted plant",
+   "piece": "chambre",
+   "x": 17.68,
+   "y": 2.29,
+   "type": "cible"
+  },
+  {
+   "objet": "vintage_suitcase",
+   "classe": "suitcase",
+   "piece": "chambre",
+   "x": 15.05,
+   "y": 0.21,
+   "type": "cible"
+  },
+  {
+   "objet": "dining_chair_02",
+   "classe": "chair",
+   "piece": "salle de reunion",
+   "x": 1.52,
+   "y": 8.23,
+   "type": "cible"
+  },
+  {
+   "objet": "old_military_crate",
+   "classe": null,
+   "piece": "reserve",
+   "x": 10.42,
+   "y": 7.65,
+   "type": "leurre"
+  },
+  {
+   "objet": "ammo_box",
+   "classe": null,
+   "piece": "reserve",
+   "x": 10.42,
+   "y": 7.65,
+   "type": "leurre"
+  },
+  {
+   "objet": "painted_wooden_bench",
+   "classe": "bench",
+   "piece": "reserve",
+   "x": 9.28,
+   "y": 11.16,
+   "type": "cible"
+  },
+  {
+   "objet": "classic_laptop",
+   "classe": "laptop",
+   "piece": "bureau 2",
+   "x": 11.44,
+   "y": 7.88,
+   "type": "cible"
+  },
+  {
+   "objet": "television_02",
+   "classe": "tv",
+   "piece": "bureau 2",
+   "x": 11.44,
+   "y": 8.5,
+   "type": "cible"
+  },
+  {
+   "objet": "plastic_monobloc_chair_01",
+   "classe": "chair",
+   "piece": "bureau 2",
+   "x": 12.95,
+   "y": 9.07,
+   "type": "cible"
+  },
+  {
+   "objet": "wall_clock",
+   "classe": "clock",
+   "piece": "bureau 2",
+   "x": 13.88,
+   "y": 10.18,
+   "type": "cible"
+  },
+  {
+   "objet": "dining_table",
+   "classe": "dining table",
+   "piece": "salle de reunion 2",
+   "x": 9.04,
+   "y": 1.77,
+   "type": "cible"
+  },
+  {
+   "objet": "Sofa_01",
+   "classe": "couch",
+   "piece": "salle de reunion 2",
+   "x": 11.08,
+   "y": 2.58,
+   "type": "cible"
+  },
+  {
+   "objet": "potted_plant_01",
+   "classe": "potted plant",
+   "piece": "couloir",
+   "x": 0.41,
+   "y": 4.92,
+   "type": "cible"
+  }
+ ],
+ "evenements": [
+  {
+   "t": 0.0,
+   "evenement": "cible",
+   "x": 17.05,
+   "y": 4.45,
+   "piece": "couloir"
+  },
+  {
+   "t": 11.3,
+   "evenement": "tour termine",
+   "tour_deg": 360
+  },
+  {
+   "t": 11.4,
+   "evenement": "cible",
+   "x": 15.45,
+   "y": 4.65,
+   "piece": "couloir"
+  },
+  {
+   "t": 26.1,
+   "evenement": "tour termine",
+   "tour_deg": 363
+  },
+  {
+   "t": 26.2,
+   "evenement": "cible",
+   "x": 13.45,
+   "y": 4.65,
+   "piece": "couloir"
+  },
+  {
+   "t": 31.0,
+   "evenement": "cible",
+   "x": 13.65,
+   "y": 3.75,
+   "piece": "couloir"
+  },
+  {
+   "t": 34.0,
+   "evenement": "cible",
+   "x": 13.35,
+   "y": 4.85,
+   "piece": "couloir"
+  },
+  {
+   "t": 50.1,
+   "evenement": "tour termine",
+   "tour_deg": 360
+  },
+  {
+   "t": 50.2,
+   "evenement": "cible",
+   "x": 11.95,
+   "y": 6.05,
+   "piece": "bureau 2"
+  },
+  {
+   "t": 53.0,
+   "evenement": "cible",
+   "x": 11.85,
+   "y": 6.05,
+   "piece": "bureau 2"
+  },
+  {
+   "t": 67.9,
+   "evenement": "tour termine",
+   "tour_deg": 361
+  },
+  {
+   "t": 68.0,
+   "evenement": "cible",
+   "x": 13.65,
+   "y": 3.15,
+   "piece": "chambre"
+  },
+  {
+   "t": 81.0,
+   "evenement": "cible",
+   "x": 12.45,
+   "y": 2.85,
+   "piece": "chambre"
+  },
+  {
+   "t": 95.8,
+   "evenement": "tour termine",
+   "tour_deg": 362
+  },
+  {
+   "t": 95.9,
+   "evenement": "cible",
+   "x": 13.75,
+   "y": 1.35,
+   "piece": "chambre"
+  },
+  {
+   "t": 105.0,
+   "evenement": "cible",
+   "x": 13.75,
+   "y": 0.95,
+   "piece": "chambre"
+  },
+  {
+   "t": 106.0,
+   "evenement": "cible",
+   "x": 17.15,
+   "y": 1.15,
+   "piece": "chambre"
+  },
+  {
+   "t": 108.0,
+   "evenement": "cible",
+   "x": 9.75,
+   "y": 4.45,
+   "piece": "couloir"
+  },
+  {
+   "t": 120.0,
+   "evenement": "cible",
+   "x": 10.45,
+   "y": 4.65,
+   "piece": "couloir"
+  },
+  {
+   "t": 125.0,
+   "evenement": "cible",
+   "x": 8.95,
+   "y": 4.15,
+   "piece": "couloir"
+  },
+  {
+   "t": 140.2,
+   "evenement": "tour termine",
+   "tour_deg": 361
+  },
+  {
+   "t": 140.3,
+   "evenement": "cible",
+   "x": 6.95,
+   "y": 4.65,
+   "piece": "couloir"
+  },
+  {
+   "t": 156.4,
+   "evenement": "tour termine",
+   "tour_deg": 362
+  },
+  {
+   "t": 156.5,
+   "evenement": "cible",
+   "x": 3.75,
+   "y": 4.45,
+   "piece": "couloir"
+  },
+  {
+   "t": 157.0,
+   "evenement": "cible",
+   "x": 3.65,
+   "y": 4.45,
+   "piece": "couloir"
+  },
+  {
+   "t": 158.0,
+   "evenement": "cible",
+   "x": 3.25,
+   "y": 4.45,
+   "piece": "couloir"
+  },
+  {
+   "t": 159.0,
+   "evenement": "cible",
+   "x": 2.85,
+   "y": 4.45,
+   "piece": "couloir"
+  },
+  {
+   "t": 160.0,
+   "evenement": "cible",
+   "x": 2.35,
+   "y": 4.45,
+   "piece": "couloir"
+  },
+  {
+   "t": 161.0,
+   "evenement": "cible",
+   "x": 1.95,
+   "y": 4.45,
+   "piece": "couloir"
+  },
+  {
+   "t": 162.0,
+   "evenement": "cible",
+   "x": 2.45,
+   "y": 4.15,
+   "piece": "couloir"
+  },
+  {
+   "t": 167.0,
+   "evenement": "cible",
+   "x": 2.55,
+   "y": 4.05,
+   "piece": "couloir"
+  },
+  {
+   "t": 178.6,
+   "evenement": "tour termine",
+   "tour_deg": 362
+  },
+  {
+   "t": 178.7,
+   "evenement": "cible",
+   "x": 1.45,
+   "y": 5.85,
+   "piece": "salle de reunion"
+  },
+  {
+   "t": 184.0,
+   "evenement": "cible",
+   "x": 2.05,
+   "y": 5.85,
+   "piece": "salle de reunion"
+  },
+  {
+   "t": 195.3,
+   "evenement": "tour termine",
+   "tour_deg": 362
+  },
+  {
+   "t": 195.4,
+   "evenement": "cible",
+   "x": 2.25,
+   "y": 8.15,
+   "piece": "salle de reunion"
+  },
+  {
+   "t": 212.5,
+   "evenement": "tour termine",
+   "tour_deg": 363
+  },
+  {
+   "t": 212.6,
+   "evenement": "cible",
+   "x": 1.35,
+   "y": 9.35,
+   "piece": "salle de reunion"
+  },
+  {
+   "t": 228.8,
+   "evenement": "tour termine",
+   "tour_deg": 362
+  },
+  {
+   "t": 228.9,
+   "evenement": "cible",
+   "x": 1.35,
+   "y": 2.95,
+   "piece": "cuisine"
+  },
+  {
+   "t": 249.0,
+   "evenement": "cible",
+   "x": 1.15,
+   "y": 2.95,
+   "piece": "cuisine"
+  },
+  {
+   "t": 261.3,
+   "evenement": "tour termine",
+   "tour_deg": 360
+  },
+  {
+   "t": 261.4,
+   "evenement": "cible",
+   "x": 0.85,
+   "y": 1.45,
+   "piece": "cuisine"
+  },
+  {
+   "t": 266.0,
+   "evenement": "cible",
+   "x": 3.25,
+   "y": 2.95,
+   "piece": "cuisine"
+  },
+  {
+   "t": 289.6,
+   "evenement": "tour termine",
+   "tour_deg": 361
+  },
+  {
+   "t": 289.7,
+   "evenement": "cible",
+   "x": 4.55,
+   "y": 2.85,
+   "piece": "cuisine"
+  },
+  {
+   "t": 291.0,
+   "evenement": "cible",
+   "x": 4.55,
+   "y": 2.75,
+   "piece": "cuisine"
+  },
+  {
+   "t": 292.0,
+   "evenement": "cible",
+   "x": 4.55,
+   "y": 2.65,
+   "piece": "cuisine"
+  },
+  {
+   "t": 304.4,
+   "evenement": "tour termine",
+   "tour_deg": 362
+  },
+  {
+   "t": 304.5,
+   "evenement": "cible",
+   "x": 5.95,
+   "y": 1.15,
+   "piece": "cuisine"
+  },
+  {
+   "t": 320.9,
+   "evenement": "tour termine",
+   "tour_deg": 362
+  },
+  {
+   "t": 321.0,
+   "evenement": "cible",
+   "x": 6.55,
+   "y": 5.95,
+   "piece": "salon"
+  },
+  {
+   "t": 324.9,
+   "evenement": "contact",
+   "avec": "obj_14_dining_chair_02_col",
+   "x": 5.89,
+   "y": 1.25,
+   "etat": "GO"
+  },
+  {
+   "t": 347.0,
+   "evenement": "cible",
+   "x": 6.55,
+   "y": 6.05,
+   "piece": "salon"
+  },
+  {
+   "t": 350.0,
+   "evenement": "cible",
+   "x": 6.75,
+   "y": 6.15,
+   "piece": "salon"
+  },
+  {
+   "t": 351.0,
+   "evenement": "cible",
+   "x": 7.15,
+   "y": 8.05,
+   "piece": "salon"
+  },
+  {
+   "t": 352.0,
+   "evenement": "cible",
+   "x": 7.15,
+   "y": 8.35,
+   "piece": "salon"
+  },
+  {
+   "t": 353.0,
+   "evenement": "cible",
+   "x": 7.25,
+   "y": 8.75,
+   "piece": "salon"
+  },
+  {
+   "t": 354.0,
+   "evenement": "cible",
+   "x": 6.65,
+   "y": 7.25,
+   "piece": "salon"
+  },
+  {
+   "t": 368.3,
+   "evenement": "tour termine",
+   "tour_deg": 361
+  },
+  {
+   "t": 368.4,
+   "evenement": "cible",
+   "x": 5.55,
+   "y": 8.15,
+   "piece": "salon"
+  },
+  {
+   "t": 385.9,
+   "evenement": "tour termine",
+   "tour_deg": 360
+  },
+  {
+   "t": 386.0,
+   "evenement": "cible",
+   "x": 6.15,
+   "y": 10.05,
+   "piece": "salon"
+  },
+  {
+   "t": 403.7,
+   "evenement": "tour termine",
+   "tour_deg": 363
+  },
+  {
+   "t": 403.8,
+   "evenement": "cible",
+   "x": 9.15,
+   "y": 8.55,
+   "piece": "reserve"
+  },
+  {
+   "t": 411.0,
+   "evenement": "cible",
+   "x": 8.95,
+   "y": 7.55,
+   "piece": "reserve"
+  },
+  {
+   "t": 427.7,
+   "evenement": "tour termine",
+   "tour_deg": 363
+  },
+  {
+   "t": 427.8,
+   "evenement": "cible",
+   "x": 11.05,
+   "y": 10.45,
+   "piece": "bureau 2"
+  },
+  {
+   "t": 438.0,
+   "evenement": "cible",
+   "x": 11.15,
+   "y": 10.45,
+   "piece": "bureau 2"
+  },
+  {
+   "t": 452.4,
+   "evenement": "tour termine",
+   "tour_deg": 363
+  },
+  {
+   "t": 452.5,
+   "evenement": "cible",
+   "x": 13.15,
+   "y": 9.85,
+   "piece": "bureau 2"
+  },
+  {
+   "t": 469.2,
+   "evenement": "tour termine",
+   "tour_deg": 363
+  },
+  {
+   "t": 469.3,
+   "evenement": "cible",
+   "x": 7.35,
+   "y": 2.95,
+   "piece": "salle de reunion 2"
+  },
+  {
+   "t": 504.0,
+   "evenement": "cible",
+   "x": 7.45,
+   "y": 2.35,
+   "piece": "salle de reunion 2"
+  },
+  {
+   "t": 516.5,
+   "evenement": "tour termine",
+   "tour_deg": 360
+  },
+  {
+   "t": 516.6,
+   "evenement": "cible",
+   "x": 7.45,
+   "y": 1.05,
+   "piece": "salle de reunion 2"
+  },
+  {
+   "t": 531.5,
+   "evenement": "tour termine",
+   "tour_deg": 360
+  },
+  {
+   "t": 531.6,
+   "evenement": "cible",
+   "x": 8.65,
+   "y": 0.65,
+   "piece": "salle de reunion 2"
+  },
+  {
+   "t": 535.0,
+   "evenement": "cible",
+   "x": 8.75,
+   "y": 0.75,
+   "piece": "salle de reunion 2"
+  },
+  {
+   "t": 547.1,
+   "evenement": "tour termine",
+   "tour_deg": 361
+  },
+  {
+   "t": 547.2,
+   "evenement": "cible",
+   "x": 10.25,
+   "y": 0.65,
+   "piece": "salle de reunion 2"
+  },
+  {
+   "t": 550.0,
+   "evenement": "cible",
+   "x": 10.45,
+   "y": 0.75,
+   "piece": "salle de reunion 2"
+  },
+  {
+   "t": 562.7,
+   "evenement": "tour termine",
+   "tour_deg": 361
+  },
+  {
+   "t": 562.8,
+   "evenement": "cible",
+   "x": 14.95,
+   "y": 6.05,
+   "piece": "bureau"
+  },
+  {
+   "t": 599.0,
+   "evenement": "cible",
+   "x": 16.45,
+   "y": 6.05,
+   "piece": "bureau"
+  },
+  {
+   "t": 605.0,
+   "evenement": "cible",
+   "x": 15.85,
+   "y": 9.55,
+   "piece": "bureau"
+  },
+  {
+   "t": 607.0,
+   "evenement": "cible",
+   "x": 16.05,
+   "y": 9.85,
+   "piece": "bureau"
+  },
+  {
+   "t": 608.0,
+   "evenement": "cible",
+   "x": 16.25,
+   "y": 9.95,
+   "piece": "bureau"
+  },
+  {
+   "t": 614.0,
+   "evenement": "cible",
+   "x": 16.35,
+   "y": 9.75,
+   "piece": "bureau"
+  },
+  {
+   "t": 615.0,
+   "evenement": "cible",
+   "x": 16.25,
+   "y": 9.55,
+   "piece": "bureau"
+  },
+  {
+   "t": 626.6,
+   "evenement": "tour termine",
+   "tour_deg": 361
+  }
+ ],
+ "trajectoire": [
+  [
+   17.09,
+   4.45
+  ],
+  [
+   17.08,
+   4.45
+  ],
+  [
+   17.07,
+   4.46
+  ],
+  [
+   17.05,
+   4.48
+  ],
+  [
+   17.05,
+   4.47
+  ],
+  [
+   17.01,
+   4.47
+  ],
+  [
+   17.01,
+   4.46
+  ],
+  [
+   17.01,
+   4.46
+  ],
+  [
+   16.98,
+   4.43
+  ],
+  [
+   16.99,
+   4.43
+  ],
+  [
+   16.99,
+   4.41
+  ],
+  [
+   16.99,
+   4.38
+  ],
+  [
+   17.0,
+   4.39
+  ],
+  [
+   17.02,
+   4.36
+  ],
+  [
+   17.03,
+   4.36
+  ],
+  [
+   17.03,
+   4.37
+  ],
+  [
+   17.07,
+   4.36
+  ],
+  [
+   17.06,
+   4.37
+  ],
+  [
+   17.08,
+   4.38
+  ],
+  [
+   17.1,
+   4.4
+  ],
+  [
+   17.09,
+   4.4
+  ],
+  [
+   17.1,
+   4.43
+  ],
+  [
+   17.09,
+   4.44
+  ],
+  [
+   17.0,
+   4.42
+  ],
+  [
+   16.79,
+   4.44
+  ],
+  [
+   16.58,
+   4.43
+  ],
+  [
+   16.36,
+   4.45
+  ],
+  [
+   16.15,
+   4.47
+  ],
+  [
+   15.95,
+   4.45
+  ],
+  [
+   15.76,
+   4.51
+  ],
+  [
+   15.69,
+   4.55
+  ],
+  [
+   15.68,
+   4.55
+  ],
+  [
+   15.65,
+   4.59
+  ],
+  [
+   15.65,
+   4.58
+  ],
+  [
+   15.63,
+   4.58
+  ],
+  [
+   15.6,
+   4.59
+  ],
+  [
+   15.61,
+   4.58
+  ],
+  [
+   15.58,
+   4.57
+  ],
+  [
+   15.58,
+   4.56
+  ],
+  [
+   15.58,
+   4.55
+  ],
+  [
+   15.57,
+   4.52
+  ],
+  [
+   15.58,
+   4.52
+  ],
+  [
+   15.58,
+   4.5
+  ],
+  [
+   15.6,
+   4.48
+  ],
+  [
+   15.6,
+   4.49
+  ],
+  [
+   15.63,
+   4.47
+  ],
+  [
+   15.64,
+   4.48
+  ],
+  [
+   15.64,
+   4.48
+  ],
+  [
+   15.68,
+   4.5
+  ],
+  [
+   15.67,
+   4.5
+  ],
+  [
+   15.68,
+   4.52
+  ],
+  [
+   15.69,
+   4.54
+  ],
+  [
+   15.66,
+   4.54
+  ],
+  [
+   15.51,
+   4.57
+  ],
+  [
+   15.31,
+   4.54
+  ],
+  [
+   15.11,
+   4.51
+  ],
+  [
+   14.89,
+   4.5
+  ],
+  [
+   14.69,
+   4.47
+  ],
+  [
+   14.46,
+   4.46
+  ],
+  [
+   14.25,
+   4.47
+  ],
+  [
+   14.04,
+   4.45
+  ],
+  [
+   13.83,
+   4.48
+  ],
+  [
+   13.69,
+   4.53
+  ],
+  [
+   13.66,
+   4.51
+  ],
+  [
+   13.64,
+   4.55
+  ],
+  [
+   13.63,
+   4.54
+  ],
+  [
+   13.56,
+   4.49
+  ],
+  [
+   13.5,
+   4.38
+  ],
+  [
+   13.5,
+   4.29
+  ],
+  [
+   13.46,
+   4.27
+  ],
+  [
+   13.44,
+   4.25
+  ],
+  [
+   13.42,
+   4.23
+  ],
+  [
+   13.38,
+   4.25
+  ],
+  [
+   13.36,
+   4.23
+  ],
+  [
+   13.33,
+   4.25
+  ],
+  [
+   13.31,
+   4.28
+  ],
+  [
+   13.24,
+   4.35
+  ],
+  [
+   13.21,
+   4.5
+  ],
+  [
+   13.21,
+   4.58
+  ],
+  [
+   13.2,
+   4.6
+  ],
+  [
+   13.23,
+   4.64
+  ],
+  [
+   13.22,
+   4.64
+  ],
+  [
+   13.22,
+   4.66
+  ],
+  [
+   13.21,
+   4.69
+  ],
+  [
+   13.2,
+   4.67
+  ],
+  [
+   13.18,
+   4.7
+  ],
+  [
+   13.17,
+   4.7
+  ],
+  [
+   13.17,
+   4.69
+  ],
+  [
+   13.13,
+   4.69
+  ],
+  [
+   13.14,
+   4.68
+  ],
+  [
+   13.12,
+   4.67
+  ],
+  [
+   13.11,
+   4.65
+  ],
+  [
+   13.12,
+   4.65
+  ],
+  [
+   13.12,
+   4.62
+  ],
+  [
+   13.12,
+   4.61
+  ],
+  [
+   13.13,
+   4.61
+  ],
+  [
+   13.15,
+   4.58
+  ],
+  [
+   13.16,
+   4.59
+  ],
+  [
+   13.18,
+   4.59
+  ],
+  [
+   13.2,
+   4.59
+  ],
+  [
+   13.18,
+   4.61
+  ],
+  [
+   13.17,
+   4.78
+  ],
+  [
+   13.13,
+   4.97
+  ],
+  [
+   13.09,
+   5.18
+  ],
+  [
+   13.09,
+   5.4
+  ],
+  [
+   13.06,
+   5.61
+  ],
+  [
+   13.03,
+   5.82
+  ],
+  [
+   12.97,
+   6.0
+  ],
+  [
+   12.85,
+   6.12
+  ],
+  [
+   12.74,
+   6.25
+  ],
+  [
+   12.57,
+   6.31
+  ],
+  [
+   12.4,
+   6.32
+  ],
+  [
+   12.21,
+   6.32
+  ],
+  [
+   12.07,
+   6.26
+  ],
+  [
+   12.03,
+   6.26
+  ],
+  [
+   12.0,
+   6.28
+  ],
+  [
+   12.0,
+   6.27
+  ],
+  [
+   11.96,
+   6.27
+  ],
+  [
+   11.96,
+   6.26
+  ],
+  [
+   11.96,
+   6.25
+  ],
+  [
+   11.94,
+   6.22
+  ],
+  [
+   11.95,
+   6.22
+  ],
+  [
+   11.95,
+   6.2
+  ],
+  [
+   11.95,
+   6.18
+  ],
+  [
+   11.96,
+   6.19
+  ],
+  [
+   11.98,
+   6.16
+  ],
+  [
+   11.99,
+   6.16
+  ],
+  [
+   11.99,
+   6.17
+  ],
+  [
+   12.03,
+   6.17
+  ],
+  [
+   12.03,
+   6.18
+  ],
+  [
+   12.04,
+   6.19
+  ],
+  [
+   12.06,
+   6.21
+  ],
+  [
+   12.05,
+   6.21
+  ],
+  [
+   12.05,
+   6.24
+  ],
+  [
+   12.04,
+   6.25
+  ],
+  [
+   12.04,
+   6.25
+  ],
+  [
+   12.01,
+   6.28
+  ],
+  [
+   12.01,
+   6.27
+  ],
+  [
+   11.99,
+   6.27
+  ],
+  [
+   11.96,
+   6.27
+  ],
+  [
+   11.97,
+   6.26
+  ],
+  [
+   11.94,
+   6.25
+  ],
+  [
+   11.96,
+   6.22
+  ],
+  [
+   12.03,
+   6.17
+  ],
+  [
+   12.15,
+   6.1
+  ],
+  [
+   12.32,
+   6.1
+  ],
+  [
+   12.5,
+   6.1
+  ],
+  [
+   12.67,
+   6.05
+  ],
+  [
+   12.83,
+   5.99
+  ],
+  [
+   12.93,
+   5.86
+  ],
+  [
+   13.02,
+   5.71
+  ],
+  [
+   13.07,
+   5.53
+  ],
+  [
+   13.04,
+   5.3
+  ],
+  [
+   13.05,
+   5.09
+  ],
+  [
+   13.05,
+   4.88
+  ],
+  [
+   13.08,
+   4.69
+  ],
+  [
+   13.19,
+   4.53
+  ],
+  [
+   13.29,
+   4.35
+  ],
+  [
+   13.41,
+   4.18
+  ],
+  [
+   13.5,
+   3.99
+  ],
+  [
+   13.53,
+   3.77
+  ],
+  [
+   13.58,
+   3.56
+  ],
+  [
+   13.59,
+   3.37
+  ],
+  [
+   13.56,
+   3.2
+  ],
+  [
+   13.51,
+   3.04
+  ],
+  [
+   13.37,
+   2.91
+  ],
+  [
+   13.23,
+   2.81
+  ],
+  [
+   13.05,
+   2.75
+  ],
+  [
+   12.83,
+   2.77
+  ],
+  [
+   12.7,
+   2.77
+  ],
+  [
+   12.66,
+   2.78
+  ],
+  [
+   12.64,
+   2.81
+  ],
+  [
+   12.64,
+   2.79
+  ],
+  [
+   12.6,
+   2.81
+  ],
+  [
+   12.59,
+   2.81
+  ],
+  [
+   12.59,
+   2.8
+  ],
+  [
+   12.56,
+   2.78
+  ],
+  [
+   12.57,
+   2.78
+  ],
+  [
+   12.56,
+   2.76
+  ],
+  [
+   12.55,
+   2.74
+  ],
+  [
+   12.56,
+   2.74
+  ],
+  [
+   12.57,
+   2.71
+  ],
+  [
+   12.58,
+   2.7
+  ],
+  [
+   12.58,
+   2.71
+  ],
+  [
+   12.62,
+   2.69
+  ],
+  [
+   12.62,
+   2.7
+  ],
+  [
+   12.64,
+   2.71
+  ],
+  [
+   12.66,
+   2.72
+  ],
+  [
+   12.65,
+   2.72
+  ],
+  [
+   12.67,
+   2.75
+  ],
+  [
+   12.67,
+   2.76
+  ],
+  [
+   12.66,
+   2.76
+  ],
+  [
+   12.66,
+   2.78
+  ],
+  [
+   12.64,
+   2.77
+  ],
+  [
+   12.62,
+   2.8
+  ],
+  [
+   12.62,
+   2.83
+  ],
+  [
+   12.59,
+   2.85
+  ],
+  [
+   12.61,
+   2.88
+  ],
+  [
+   12.62,
+   2.91
+  ],
+  [
+   12.62,
+   2.94
+  ],
+  [
+   12.67,
+   2.95
+  ],
+  [
+   12.77,
+   3.01
+  ],
+  [
+   12.94,
+   3.03
+  ],
+  [
+   13.14,
+   2.99
+  ],
+  [
+   13.35,
+   2.96
+  ],
+  [
+   13.54,
+   2.85
+  ],
+  [
+   13.72,
+   2.75
+  ],
+  [
+   13.9,
+   2.62
+  ],
+  [
+   14.02,
+   2.45
+  ],
+  [
+   14.12,
+   2.28
+  ],
+  [
+   14.17,
+   2.06
+  ],
+  [
+   14.17,
+   1.84
+  ],
+  [
+   14.19,
+   1.68
+  ],
+  [
+   14.16,
+   1.64
+  ],
+  [
+   14.15,
+   1.62
+  ],
+  [
+   14.18,
+   1.6
+  ],
+  [
+   14.23,
+   1.53
+  ],
+  [
+   14.24,
+   1.53
+  ],
+  [
+   14.25,
+   1.51
+  ],
+  [
+   14.27,
+   1.48
+  ],
+  [
+   14.27,
+   1.49
+  ],
+  [
+   14.31,
+   1.5
+  ],
+  [
+   14.35,
+   1.62
+  ],
+  [
+   14.36,
+   1.79
+  ],
+  [
+   14.36,
+   1.98
+  ],
+  [
+   14.28,
+   2.16
+  ],
+  [
+   14.19,
+   2.34
+  ],
+  [
+   14.07,
+   2.5
+  ],
+  [
+   13.91,
+   2.63
+  ],
+  [
+   13.77,
+   2.8
+  ],
+  [
+   13.65,
+   2.97
+  ],
+  [
+   13.56,
+   3.16
+  ],
+  [
+   13.54,
+   3.38
+  ],
+  [
+   13.51,
+   3.59
+  ],
+  [
+   13.52,
+   3.81
+  ],
+  [
+   13.5,
+   4.0
+  ],
+  [
+   13.4,
+   4.17
+  ],
+  [
+   13.3,
+   4.32
+  ],
+  [
+   13.15,
+   4.43
+  ],
+  [
+   12.98,
+   4.48
+  ],
+  [
+   12.79,
+   4.53
+  ],
+  [
+   12.59,
+   4.51
+  ],
+  [
+   12.38,
+   4.5
+  ],
+  [
+   12.17,
+   4.5
+  ],
+  [
+   11.96,
+   4.46
+  ],
+  [
+   11.74,
+   4.48
+  ],
+  [
+   11.52,
+   4.46
+  ],
+  [
+   11.31,
+   4.45
+  ],
+  [
+   11.09,
+   4.47
+  ],
+  [
+   10.89,
+   4.46
+  ],
+  [
+   10.68,
+   4.52
+  ],
+  [
+   10.49,
+   4.55
+  ],
+  [
+   10.29,
+   4.52
+  ],
+  [
+   10.08,
+   4.52
+  ],
+  [
+   9.87,
+   4.49
+  ],
+  [
+   9.67,
+   4.44
+  ],
+  [
+   9.45,
+   4.42
+  ],
+  [
+   9.26,
+   4.34
+  ],
+  [
+   9.14,
+   4.31
+  ],
+  [
+   9.1,
+   4.33
+  ],
+  [
+   9.11,
+   4.32
+  ],
+  [
+   9.07,
+   4.33
+  ],
+  [
+   9.06,
+   4.32
+  ],
+  [
+   9.06,
+   4.31
+  ],
+  [
+   9.03,
+   4.29
+  ],
+  [
+   9.04,
+   4.29
+  ],
+  [
+   9.04,
+   4.27
+  ],
+  [
+   9.04,
+   4.24
+  ],
+  [
+   9.05,
+   4.25
+  ],
+  [
+   9.06,
+   4.22
+  ],
+  [
+   9.07,
+   4.22
+  ],
+  [
+   9.08,
+   4.22
+  ],
+  [
+   9.12,
+   4.22
+  ],
+  [
+   9.11,
+   4.23
+  ],
+  [
+   9.13,
+   4.23
+  ],
+  [
+   9.15,
+   4.25
+  ],
+  [
+   9.14,
+   4.25
+  ],
+  [
+   9.15,
+   4.28
+  ],
+  [
+   9.14,
+   4.29
+  ],
+  [
+   9.14,
+   4.29
+  ],
+  [
+   9.12,
+   4.32
+  ],
+  [
+   9.02,
+   4.27
+  ],
+  [
+   8.82,
+   4.27
+  ],
+  [
+   8.61,
+   4.31
+  ],
+  [
+   8.4,
+   4.32
+  ],
+  [
+   8.19,
+   4.38
+  ],
+  [
+   7.98,
+   4.41
+  ],
+  [
+   7.77,
+   4.43
+  ],
+  [
+   7.56,
+   4.47
+  ],
+  [
+   7.35,
+   4.48
+  ],
+  [
+   7.21,
+   4.53
+  ],
+  [
+   7.18,
+   4.57
+  ],
+  [
+   7.17,
+   4.56
+  ],
+  [
+   7.15,
+   4.59
+  ],
+  [
+   7.14,
+   4.59
+  ],
+  [
+   7.14,
+   4.58
+  ],
+  [
+   7.1,
+   4.59
+  ],
+  [
+   7.1,
+   4.58
+  ],
+  [
+   7.09,
+   4.57
+  ],
+  [
+   7.07,
+   4.55
+  ],
+  [
+   7.08,
+   4.55
+  ],
+  [
+   7.07,
+   4.52
+  ],
+  [
+   7.08,
+   4.51
+  ],
+  [
+   7.09,
+   4.51
+  ],
+  [
+   7.11,
+   4.48
+  ],
+  [
+   7.11,
+   4.49
+  ],
+  [
+   7.13,
+   4.48
+  ],
+  [
+   7.16,
+   4.48
+  ],
+  [
+   7.15,
+   4.49
+  ],
+  [
+   7.18,
+   4.5
+  ],
+  [
+   7.18,
+   4.51
+  ],
+  [
+   7.18,
+   4.52
+  ],
+  [
+   7.19,
+   4.55
+  ],
+  [
+   7.11,
+   4.54
+  ],
+  [
+   6.92,
+   4.54
+  ],
+  [
+   6.72,
+   4.53
+  ],
+  [
+   6.52,
+   4.48
+  ],
+  [
+   6.29,
+   4.49
+  ],
+  [
+   6.08,
+   4.47
+  ],
+  [
+   5.87,
+   4.45
+  ],
+  [
+   5.65,
+   4.47
+  ],
+  [
+   5.44,
+   4.45
+  ],
+  [
+   5.22,
+   4.46
+  ],
+  [
+   5.01,
+   4.47
+  ],
+  [
+   4.8,
+   4.45
+  ],
+  [
+   4.58,
+   4.47
+  ],
+  [
+   4.37,
+   4.46
+  ],
+  [
+   4.15,
+   4.45
+  ],
+  [
+   3.94,
+   4.47
+  ],
+  [
+   3.73,
+   4.45
+  ],
+  [
+   3.51,
+   4.46
+  ],
+  [
+   3.3,
+   4.47
+  ],
+  [
+   3.09,
+   4.45
+  ],
+  [
+   2.88,
+   4.44
+  ],
+  [
+   2.7,
+   4.37
+  ],
+  [
+   2.64,
+   4.34
+  ],
+  [
+   2.6,
+   4.36
+  ],
+  [
+   2.6,
+   4.35
+  ],
+  [
+   2.58,
+   4.35
+  ],
+  [
+   2.55,
+   4.34
+  ],
+  [
+   2.56,
+   4.33
+  ],
+  [
+   2.54,
+   4.31
+  ],
+  [
+   2.54,
+   4.3
+  ],
+  [
+   2.55,
+   4.29
+  ],
+  [
+   2.55,
+   4.26
+  ],
+  [
+   2.56,
+   4.26
+  ],
+  [
+   2.57,
+   4.25
+  ],
+  [
+   2.6,
+   4.24
+  ],
+  [
+   2.59,
+   4.25
+  ],
+  [
+   2.63,
+   4.25
+  ],
+  [
+   2.64,
+   4.26
+  ],
+  [
+   2.63,
+   4.26
+  ],
+  [
+   2.66,
+   4.29
+  ],
+  [
+   2.65,
+   4.29
+  ],
+  [
+   2.65,
+   4.31
+  ],
+  [
+   2.65,
+   4.34
+  ],
+  [
+   2.64,
+   4.33
+  ],
+  [
+   2.62,
+   4.35
+  ],
+  [
+   2.59,
+   4.34
+  ],
+  [
+   2.47,
+   4.33
+  ],
+  [
+   2.3,
+   4.39
+  ],
+  [
+   2.14,
+   4.45
+  ],
+  [
+   2.0,
+   4.58
+  ],
+  [
+   1.92,
+   4.74
+  ],
+  [
+   1.85,
+   4.91
+  ],
+  [
+   1.87,
+   5.13
+  ],
+  [
+   1.87,
+   5.34
+  ],
+  [
+   1.83,
+   5.53
+  ],
+  [
+   1.81,
+   5.66
+  ],
+  [
+   1.79,
+   5.67
+  ],
+  [
+   1.81,
+   5.7
+  ],
+  [
+   1.81,
+   5.73
+  ],
+  [
+   1.8,
+   5.72
+  ],
+  [
+   1.79,
+   5.75
+  ],
+  [
+   1.78,
+   5.75
+  ],
+  [
+   1.78,
+   5.75
+  ],
+  [
+   1.74,
+   5.76
+  ],
+  [
+   1.74,
+   5.75
+  ],
+  [
+   1.72,
+   5.75
+  ],
+  [
+   1.7,
+   5.73
+  ],
+  [
+   1.71,
+   5.73
+  ],
+  [
+   1.7,
+   5.7
+  ],
+  [
+   1.7,
+   5.69
+  ],
+  [
+   1.71,
+   5.69
+  ],
+  [
+   1.72,
+   5.65
+  ],
+  [
+   1.72,
+   5.66
+  ],
+  [
+   1.74,
+   5.65
+  ],
+  [
+   1.76,
+   5.64
+  ],
+  [
+   1.76,
+   5.65
+  ],
+  [
+   1.79,
+   5.66
+  ],
+  [
+   1.8,
+   5.67
+  ],
+  [
+   1.76,
+   5.72
+  ],
+  [
+   1.76,
+   5.88
+  ],
+  [
+   1.78,
+   6.07
+  ],
+  [
+   1.85,
+   6.29
+  ],
+  [
+   1.89,
+   6.48
+  ],
+  [
+   1.89,
+   6.68
+  ],
+  [
+   1.95,
+   6.89
+  ],
+  [
+   2.01,
+   7.1
+  ],
+  [
+   2.08,
+   7.3
+  ],
+  [
+   2.18,
+   7.49
+  ],
+  [
+   2.22,
+   7.7
+  ],
+  [
+   2.26,
+   7.86
+  ],
+  [
+   2.29,
+   7.91
+  ],
+  [
+   2.29,
+   7.92
+  ],
+  [
+   2.32,
+   7.95
+  ],
+  [
+   2.32,
+   7.96
+  ],
+  [
+   2.31,
+   7.96
+  ],
+  [
+   2.31,
+   8.0
+  ],
+  [
+   2.31,
+   7.99
+  ],
+  [
+   2.29,
+   8.01
+  ],
+  [
+   2.27,
+   8.03
+  ],
+  [
+   2.28,
+   8.01
+  ],
+  [
+   2.24,
+   8.02
+  ],
+  [
+   2.23,
+   8.01
+  ],
+  [
+   2.23,
+   8.01
+  ],
+  [
+   2.2,
+   7.98
+  ],
+  [
+   2.21,
+   7.98
+  ],
+  [
+   2.21,
+   7.96
+  ],
+  [
+   2.21,
+   7.93
+  ],
+  [
+   2.22,
+   7.94
+  ],
+  [
+   2.23,
+   7.91
+  ],
+  [
+   2.24,
+   7.91
+  ],
+  [
+   2.25,
+   7.92
+  ],
+  [
+   2.29,
+   7.91
+  ],
+  [
+   2.28,
+   7.96
+  ],
+  [
+   2.32,
+   8.13
+  ],
+  [
+   2.36,
+   8.33
+  ],
+  [
+   2.35,
+   8.54
+  ],
+  [
+   2.35,
+   8.74
+  ],
+  [
+   2.29,
+   8.93
+  ],
+  [
+   2.19,
+   9.1
+  ],
+  [
+   2.09,
+   9.25
+  ],
+  [
+   1.92,
+   9.33
+  ],
+  [
+   1.75,
+   9.4
+  ],
+  [
+   1.61,
+   9.43
+  ],
+  [
+   1.58,
+   9.42
+  ],
+  [
+   1.56,
+   9.45
+  ],
+  [
+   1.55,
+   9.46
+  ],
+  [
+   1.55,
+   9.45
+  ],
+  [
+   1.51,
+   9.46
+  ],
+  [
+   1.51,
+   9.45
+  ],
+  [
+   1.5,
+   9.44
+  ],
+  [
+   1.48,
+   9.42
+  ],
+  [
+   1.49,
+   9.42
+  ],
+  [
+   1.48,
+   9.38
+  ],
+  [
+   1.49,
+   9.38
+  ],
+  [
+   1.49,
+   9.38
+  ],
+  [
+   1.51,
+   9.34
+  ],
+  [
+   1.51,
+   9.35
+  ],
+  [
+   1.53,
+   9.35
+  ],
+  [
+   1.56,
+   9.35
+  ],
+  [
+   1.55,
+   9.35
+  ],
+  [
+   1.58,
+   9.37
+  ],
+  [
+   1.59,
+   9.38
+  ],
+  [
+   1.58,
+   9.38
+  ],
+  [
+   1.59,
+   9.42
+  ],
+  [
+   1.58,
+   9.42
+  ],
+  [
+   1.58,
+   9.43
+  ],
+  [
+   1.56,
+   9.46
+  ],
+  [
+   1.56,
+   9.44
+  ],
+  [
+   1.53,
+   9.46
+  ],
+  [
+   1.52,
+   9.46
+  ],
+  [
+   1.52,
+   9.45
+  ],
+  [
+   1.49,
+   9.43
+  ],
+  [
+   1.54,
+   9.37
+  ],
+  [
+   1.62,
+   9.27
+  ],
+  [
+   1.77,
+   9.18
+  ],
+  [
+   1.94,
+   9.12
+  ],
+  [
+   2.11,
+   8.98
+  ],
+  [
+   2.25,
+   8.83
+  ],
+  [
+   2.35,
+   8.65
+  ],
+  [
+   2.38,
+   8.43
+  ],
+  [
+   2.4,
+   8.23
+  ],
+  [
+   2.39,
+   8.0
+  ],
+  [
+   2.34,
+   7.79
+  ],
+  [
+   2.3,
+   7.59
+  ],
+  [
+   2.19,
+   7.39
+  ],
+  [
+   2.12,
+   7.19
+  ],
+  [
+   2.08,
+   6.99
+  ],
+  [
+   2.02,
+   6.79
+  ],
+  [
+   2.01,
+   6.58
+  ],
+  [
+   1.97,
+   6.37
+  ],
+  [
+   1.94,
+   6.16
+  ],
+  [
+   1.95,
+   5.95
+  ],
+  [
+   1.92,
+   5.73
+  ],
+  [
+   1.93,
+   5.52
+  ],
+  [
+   1.94,
+   5.31
+  ],
+  [
+   1.92,
+   5.09
+  ],
+  [
+   1.94,
+   4.88
+  ],
+  [
+   1.94,
+   4.66
+  ],
+  [
+   1.93,
+   4.45
+  ],
+  [
+   1.95,
+   4.24
+  ],
+  [
+   1.93,
+   4.02
+  ],
+  [
+   1.94,
+   3.81
+  ],
+  [
+   1.95,
+   3.6
+  ],
+  [
+   1.9,
+   3.39
+  ],
+  [
+   1.84,
+   3.2
+  ],
+  [
+   1.72,
+   3.05
+  ],
+  [
+   1.58,
+   2.95
+  ],
+  [
+   1.47,
+   2.88
+  ],
+  [
+   1.41,
+   2.89
+  ],
+  [
+   1.39,
+   2.88
+  ],
+  [
+   1.39,
+   2.88
+  ],
+  [
+   1.35,
+   2.88
+  ],
+  [
+   1.35,
+   2.87
+  ],
+  [
+   1.34,
+   2.86
+  ],
+  [
+   1.32,
+   2.83
+  ],
+  [
+   1.33,
+   2.84
+  ],
+  [
+   1.33,
+   2.8
+  ],
+  [
+   1.34,
+   2.79
+  ],
+  [
+   1.34,
+   2.79
+  ],
+  [
+   1.36,
+   2.77
+  ],
+  [
+   1.37,
+   2.78
+  ],
+  [
+   1.39,
+   2.77
+  ],
+  [
+   1.41,
+   2.77
+  ],
+  [
+   1.4,
+   2.78
+  ],
+  [
+   1.43,
+   2.8
+  ],
+  [
+   1.43,
+   2.81
+  ],
+  [
+   1.43,
+   2.81
+  ],
+  [
+   1.44,
+   2.85
+  ],
+  [
+   1.43,
+   2.84
+  ],
+  [
+   1.42,
+   2.86
+  ],
+  [
+   1.33,
+   2.85
+  ],
+  [
+   1.16,
+   2.83
+  ],
+  [
+   0.94,
+   2.84
+  ],
+  [
+   0.77,
+   2.79
+  ],
+  [
+   0.65,
+   2.7
+  ],
+  [
+   0.54,
+   2.62
+  ],
+  [
+   0.48,
+   2.48
+  ],
+  [
+   0.44,
+   2.31
+  ],
+  [
+   0.44,
+   2.11
+  ],
+  [
+   0.47,
+   1.98
+  ],
+  [
+   0.44,
+   1.93
+  ],
+  [
+   0.44,
+   1.91
+  ],
+  [
+   0.45,
+   1.9
+  ],
+  [
+   0.44,
+   1.86
+  ],
+  [
+   0.45,
+   1.87
+  ],
+  [
+   0.46,
+   1.85
+  ],
+  [
+   0.52,
+   1.87
+  ],
+  [
+   0.58,
+   1.96
+  ],
+  [
+   0.67,
+   2.08
+  ],
+  [
+   0.69,
+   2.25
+  ],
+  [
+   0.68,
+   2.44
+  ],
+  [
+   0.74,
+   2.64
+  ],
+  [
+   0.79,
+   2.8
+  ],
+  [
+   0.9,
+   2.92
+  ],
+  [
+   1.05,
+   3.0
+  ],
+  [
+   1.21,
+   3.07
+  ],
+  [
+   1.43,
+   3.05
+  ],
+  [
+   1.64,
+   3.03
+  ],
+  [
+   1.85,
+   3.01
+  ],
+  [
+   2.06,
+   2.95
+  ],
+  [
+   2.27,
+   2.95
+  ],
+  [
+   2.48,
+   2.94
+  ],
+  [
+   2.69,
+   2.92
+  ],
+  [
+   2.9,
+   2.94
+  ],
+  [
+   3.0,
+   2.92
+  ],
+  [
+   3.03,
+   2.91
+  ],
+  [
+   3.03,
+   2.91
+  ],
+  [
+   3.07,
+   2.89
+  ],
+  [
+   3.07,
+   2.9
+  ],
+  [
+   3.09,
+   2.91
+  ],
+  [
+   3.11,
+   2.92
+  ],
+  [
+   3.1,
+   2.92
+  ],
+  [
+   3.12,
+   2.95
+  ],
+  [
+   3.12,
+   2.96
+  ],
+  [
+   3.11,
+   2.96
+  ],
+  [
+   3.1,
+   3.0
+  ],
+  [
+   3.1,
+   2.99
+  ],
+  [
+   3.08,
+   3.0
+  ],
+  [
+   3.06,
+   3.02
+  ],
+  [
+   3.06,
+   3.01
+  ],
+  [
+   3.03,
+   3.0
+  ],
+  [
+   3.02,
+   3.0
+  ],
+  [
+   3.02,
+   2.99
+  ],
+  [
+   3.0,
+   2.96
+  ],
+  [
+   3.01,
+   2.96
+  ],
+  [
+   3.01,
+   2.94
+  ],
+  [
+   3.03,
+   2.92
+  ],
+  [
+   3.16,
+   2.96
+  ],
+  [
+   3.38,
+   2.95
+  ],
+  [
+   3.59,
+   2.95
+  ],
+  [
+   3.81,
+   2.96
+  ],
+  [
+   4.02,
+   2.93
+  ],
+  [
+   4.22,
+   2.92
+  ],
+  [
+   4.36,
+   2.85
+  ],
+  [
+   4.38,
+   2.82
+  ],
+  [
+   4.39,
+   2.82
+  ],
+  [
+   4.41,
+   2.79
+  ],
+  [
+   4.42,
+   2.79
+  ],
+  [
+   4.42,
+   2.79
+  ],
+  [
+   4.46,
+   2.79
+  ],
+  [
+   4.46,
+   2.79
+  ],
+  [
+   4.48,
+   2.8
+  ],
+  [
+   4.5,
+   2.82
+  ],
+  [
+   4.48,
+   2.82
+  ],
+  [
+   4.5,
+   2.85
+  ],
+  [
+   4.49,
+   2.86
+  ],
+  [
+   4.49,
+   2.86
+  ],
+  [
+   4.47,
+   2.9
+  ],
+  [
+   4.46,
+   2.89
+  ],
+  [
+   4.45,
+   2.89
+  ],
+  [
+   4.42,
+   2.9
+  ],
+  [
+   4.43,
+   2.89
+  ],
+  [
+   4.39,
+   2.88
+  ],
+  [
+   4.39,
+   2.87
+  ],
+  [
+   4.39,
+   2.87
+  ],
+  [
+   4.38,
+   2.83
+  ],
+  [
+   4.46,
+   2.82
+  ],
+  [
+   4.64,
+   2.75
+  ],
+  [
+   4.82,
+   2.65
+  ],
+  [
+   5.01,
+   2.55
+  ],
+  [
+   5.18,
+   2.4
+  ],
+  [
+   5.34,
+   2.27
+  ],
+  [
+   5.5,
+   2.12
+  ],
+  [
+   5.63,
+   1.95
+  ],
+  [
+   5.77,
+   1.8
+  ],
+  [
+   5.87,
+   1.61
+  ],
+  [
+   5.92,
+   1.42
+  ],
+  [
+   5.94,
+   1.38
+  ],
+  [
+   5.92,
+   1.35
+  ],
+  [
+   5.92,
+   1.33
+  ],
+  [
+   5.92,
+   1.33
+  ],
+  [
+   5.93,
+   1.29
+  ],
+  [
+   5.94,
+   1.3
+  ],
+  [
+   5.95,
+   1.29
+  ],
+  [
+   5.98,
+   1.28
+  ],
+  [
+   5.97,
+   1.29
+  ],
+  [
+   6.01,
+   1.29
+  ],
+  [
+   6.01,
+   1.3
+  ],
+  [
+   6.01,
+   1.3
+  ],
+  [
+   6.04,
+   1.33
+  ],
+  [
+   6.03,
+   1.33
+  ],
+  [
+   6.03,
+   1.35
+  ],
+  [
+   6.02,
+   1.38
+  ],
+  [
+   6.02,
+   1.37
+  ],
+  [
+   5.99,
+   1.39
+  ],
+  [
+   5.98,
+   1.39
+  ],
+  [
+   5.98,
+   1.39
+  ],
+  [
+   5.94,
+   1.39
+  ],
+  [
+   5.95,
+   1.38
+  ],
+  [
+   5.94,
+   1.38
+  ],
+  [
+   5.93,
+   1.37
+  ],
+  [
+   5.94,
+   1.35
+  ],
+  [
+   5.9,
+   1.33
+  ],
+  [
+   5.88,
+   1.31
+  ],
+  [
+   5.91,
+   1.27
+  ],
+  [
+   5.9,
+   1.27
+  ],
+  [
+   5.88,
+   1.26
+  ],
+  [
+   5.88,
+   1.25
+  ],
+  [
+   5.86,
+   1.27
+  ],
+  [
+   5.77,
+   1.34
+  ],
+  [
+   5.72,
+   1.53
+  ],
+  [
+   5.66,
+   1.73
+  ],
+  [
+   5.57,
+   1.93
+  ],
+  [
+   5.49,
+   2.11
+  ],
+  [
+   5.34,
+   2.25
+  ],
+  [
+   5.19,
+   2.4
+  ],
+  [
+   5.04,
+   2.54
+  ],
+  [
+   4.87,
+   2.66
+  ],
+  [
+   4.71,
+   2.81
+  ],
+  [
+   4.52,
+   2.9
+  ],
+  [
+   4.33,
+   2.94
+  ],
+  [
+   4.13,
+   2.99
+  ],
+  [
+   3.93,
+   2.98
+  ],
+  [
+   3.71,
+   2.99
+  ],
+  [
+   3.5,
+   2.99
+  ],
+  [
+   3.29,
+   2.96
+  ],
+  [
+   3.07,
+   2.98
+  ],
+  [
+   2.86,
+   2.96
+  ],
+  [
+   2.65,
+   2.95
+  ],
+  [
+   2.44,
+   3.02
+  ],
+  [
+   2.26,
+   3.08
+  ],
+  [
+   2.11,
+   3.21
+  ],
+  [
+   2.03,
+   3.37
+  ],
+  [
+   1.95,
+   3.55
+  ],
+  [
+   1.97,
+   3.77
+  ],
+  [
+   2.01,
+   3.98
+  ],
+  [
+   2.08,
+   4.17
+  ],
+  [
+   2.23,
+   4.31
+  ],
+  [
+   2.38,
+   4.44
+  ],
+  [
+   2.59,
+   4.49
+  ],
+  [
+   2.8,
+   4.5
+  ],
+  [
+   3.01,
+   4.51
+  ],
+  [
+   3.23,
+   4.47
+  ],
+  [
+   3.44,
+   4.46
+  ],
+  [
+   3.65,
+   4.46
+  ],
+  [
+   3.87,
+   4.43
+  ],
+  [
+   4.08,
+   4.44
+  ],
+  [
+   4.3,
+   4.44
+  ],
+  [
+   4.51,
+   4.43
+  ],
+  [
+   4.72,
+   4.45
+  ],
+  [
+   4.94,
+   4.43
+  ],
+  [
+   5.15,
+   4.44
+  ],
+  [
+   5.36,
+   4.45
+  ],
+  [
+   5.58,
+   4.43
+  ],
+  [
+   5.79,
+   4.45
+  ],
+  [
+   6.0,
+   4.45
+  ],
+  [
+   6.19,
+   4.47
+  ],
+  [
+   6.31,
+   4.56
+  ],
+  [
+   6.44,
+   4.64
+  ],
+  [
+   6.51,
+   4.78
+  ],
+  [
+   6.54,
+   4.95
+  ],
+  [
+   6.57,
+   5.14
+  ],
+  [
+   6.55,
+   5.34
+  ],
+  [
+   6.56,
+   5.56
+  ],
+  [
+   6.59,
+   5.77
+  ],
+  [
+   6.64,
+   5.97
+  ],
+  [
+   6.77,
+   6.16
+  ],
+  [
+   6.86,
+   6.34
+  ],
+  [
+   6.91,
+   6.54
+  ],
+  [
+   6.96,
+   6.73
+  ],
+  [
+   6.91,
+   6.91
+  ],
+  [
+   6.88,
+   7.02
+  ],
+  [
+   6.91,
+   7.06
+  ],
+  [
+   6.9,
+   7.06
+  ],
+  [
+   6.91,
+   7.1
+  ],
+  [
+   6.9,
+   7.11
+  ],
+  [
+   6.89,
+   7.11
+  ],
+  [
+   6.87,
+   7.14
+  ],
+  [
+   6.87,
+   7.13
+  ],
+  [
+   6.85,
+   7.13
+  ],
+  [
+   6.82,
+   7.13
+  ],
+  [
+   6.83,
+   7.13
+  ],
+  [
+   6.8,
+   7.11
+  ],
+  [
+   6.8,
+   7.1
+  ],
+  [
+   6.8,
+   7.1
+  ],
+  [
+   6.79,
+   7.06
+  ],
+  [
+   6.8,
+   7.06
+  ],
+  [
+   6.81,
+   7.05
+  ],
+  [
+   6.82,
+   7.02
+  ],
+  [
+   6.82,
+   7.04
+  ],
+  [
+   6.86,
+   7.02
+  ],
+  [
+   6.87,
+   7.03
+  ],
+  [
+   6.87,
+   7.03
+  ],
+  [
+   6.9,
+   7.05
+  ],
+  [
+   6.87,
+   7.1
+  ],
+  [
+   6.87,
+   7.26
+  ],
+  [
+   6.92,
+   7.47
+  ],
+  [
+   6.95,
+   7.66
+  ],
+  [
+   6.96,
+   7.84
+  ],
+  [
+   6.89,
+   8.01
+  ],
+  [
+   6.79,
+   8.16
+  ],
+  [
+   6.68,
+   8.29
+  ],
+  [
+   6.51,
+   8.36
+  ],
+  [
+   6.32,
+   8.4
+  ],
+  [
+   6.12,
+   8.42
+  ],
+  [
+   5.93,
+   8.38
+  ],
+  [
+   5.77,
+   8.35
+  ],
+  [
+   5.74,
+   8.35
+  ],
+  [
+   5.73,
+   8.35
+  ],
+  [
+   5.69,
+   8.37
+  ],
+  [
+   5.69,
+   8.36
+  ],
+  [
+   5.67,
+   8.35
+  ],
+  [
+   5.65,
+   8.33
+  ],
+  [
+   5.66,
+   8.33
+  ],
+  [
+   5.65,
+   8.3
+  ],
+  [
+   5.65,
+   8.29
+  ],
+  [
+   5.66,
+   8.29
+  ],
+  [
+   5.67,
+   8.25
+  ],
+  [
+   5.68,
+   8.26
+  ],
+  [
+   5.69,
+   8.26
+  ],
+  [
+   5.72,
+   8.25
+  ],
+  [
+   5.71,
+   8.26
+  ],
+  [
+   5.75,
+   8.27
+  ],
+  [
+   5.75,
+   8.27
+  ],
+  [
+   5.75,
+   8.28
+  ],
+  [
+   5.77,
+   8.31
+  ],
+  [
+   5.76,
+   8.31
+  ],
+  [
+   5.75,
+   8.33
+  ],
+  [
+   5.74,
+   8.36
+  ],
+  [
+   5.75,
+   8.34
+  ],
+  [
+   5.73,
+   8.37
+  ],
+  [
+   5.71,
+   8.36
+  ],
+  [
+   5.68,
+   8.37
+  ],
+  [
+   5.67,
+   8.42
+  ],
+  [
+   5.6,
+   8.49
+  ],
+  [
+   5.58,
+   8.64
+  ],
+  [
+   5.6,
+   8.81
+  ],
+  [
+   5.63,
+   8.99
+  ],
+  [
+   5.76,
+   9.17
+  ],
+  [
+   5.88,
+   9.35
+  ],
+  [
+   6.0,
+   9.53
+  ],
+  [
+   6.1,
+   9.69
+  ],
+  [
+   6.13,
+   9.77
+  ],
+  [
+   6.16,
+   9.78
+  ],
+  [
+   6.19,
+   9.8
+  ],
+  [
+   6.18,
+   9.8
+  ],
+  [
+   6.2,
+   9.83
+  ],
+  [
+   6.2,
+   9.84
+  ],
+  [
+   6.19,
+   9.84
+  ],
+  [
+   6.18,
+   9.88
+  ],
+  [
+   6.18,
+   9.87
+  ],
+  [
+   6.16,
+   9.88
+  ],
+  [
+   6.14,
+   9.89
+  ],
+  [
+   6.14,
+   9.88
+  ],
+  [
+   6.11,
+   9.88
+  ],
+  [
+   6.1,
+   9.87
+  ],
+  [
+   6.1,
+   9.87
+  ],
+  [
+   6.08,
+   9.84
+  ],
+  [
+   6.09,
+   9.84
+  ],
+  [
+   6.09,
+   9.82
+  ],
+  [
+   6.09,
+   9.79
+  ],
+  [
+   6.1,
+   9.8
+  ],
+  [
+   6.12,
+   9.78
+  ],
+  [
+   6.13,
+   9.78
+  ],
+  [
+   6.13,
+   9.78
+  ],
+  [
+   6.16,
+   9.78
+  ],
+  [
+   6.16,
+   9.8
+  ],
+  [
+   6.19,
+   9.82
+  ],
+  [
+   6.22,
+   9.81
+  ],
+  [
+   6.24,
+   9.83
+  ],
+  [
+   6.3,
+   9.79
+  ],
+  [
+   6.41,
+   9.72
+  ],
+  [
+   6.53,
+   9.59
+  ],
+  [
+   6.62,
+   9.39
+  ],
+  [
+   6.74,
+   9.21
+  ],
+  [
+   6.84,
+   9.02
+  ],
+  [
+   6.95,
+   8.85
+  ],
+  [
+   7.1,
+   8.71
+  ],
+  [
+   7.24,
+   8.59
+  ],
+  [
+   7.43,
+   8.53
+  ],
+  [
+   7.62,
+   8.52
+  ],
+  [
+   7.83,
+   8.49
+  ],
+  [
+   8.04,
+   8.51
+  ],
+  [
+   8.25,
+   8.52
+  ],
+  [
+   8.46,
+   8.5
+  ],
+  [
+   8.66,
+   8.47
+  ],
+  [
+   8.81,
+   8.35
+  ],
+  [
+   8.94,
+   8.24
+  ],
+  [
+   9.03,
+   8.08
+  ],
+  [
+   9.04,
+   7.88
+  ],
+  [
+   9.05,
+   7.8
+  ],
+  [
+   9.04,
+   7.77
+  ],
+  [
+   9.02,
+   7.74
+  ],
+  [
+   9.03,
+   7.74
+  ],
+  [
+   9.02,
+   7.71
+  ],
+  [
+   9.02,
+   7.7
+  ],
+  [
+   9.03,
+   7.7
+  ],
+  [
+   9.05,
+   7.67
+  ],
+  [
+   9.05,
+   7.68
+  ],
+  [
+   9.07,
+   7.67
+  ],
+  [
+   9.1,
+   7.67
+  ],
+  [
+   9.09,
+   7.68
+  ],
+  [
+   9.12,
+   7.7
+  ],
+  [
+   9.12,
+   7.71
+  ],
+  [
+   9.12,
+   7.71
+  ],
+  [
+   9.13,
+   7.75
+  ],
+  [
+   9.12,
+   7.74
+  ],
+  [
+   9.11,
+   7.76
+  ],
+  [
+   9.1,
+   7.78
+  ],
+  [
+   9.1,
+   7.77
+  ],
+  [
+   9.07,
+   7.79
+  ],
+  [
+   9.06,
+   7.78
+  ],
+  [
+   9.06,
+   7.78
+  ],
+  [
+   9.02,
+   7.76
+  ],
+  [
+   9.03,
+   7.76
+  ],
+  [
+   9.02,
+   7.74
+  ],
+  [
+   9.01,
+   7.71
+  ],
+  [
+   9.02,
+   7.72
+  ],
+  [
+   9.03,
+   7.69
+  ],
+  [
+   9.04,
+   7.68
+  ],
+  [
+   9.06,
+   7.7
+  ],
+  [
+   9.14,
+   7.77
+  ],
+  [
+   9.17,
+   7.9
+  ],
+  [
+   9.2,
+   8.07
+  ],
+  [
+   9.19,
+   8.27
+  ],
+  [
+   9.13,
+   8.46
+  ],
+  [
+   9.11,
+   8.68
+  ],
+  [
+   9.11,
+   8.88
+  ],
+  [
+   9.14,
+   9.09
+  ],
+  [
+   9.27,
+   9.27
+  ],
+  [
+   9.38,
+   9.44
+  ],
+  [
+   9.55,
+   9.6
+  ],
+  [
+   9.71,
+   9.73
+  ],
+  [
+   9.85,
+   9.88
+  ],
+  [
+   10.03,
+   10.01
+  ],
+  [
+   10.18,
+   10.16
+  ],
+  [
+   10.33,
+   10.3
+  ],
+  [
+   10.54,
+   10.39
+  ],
+  [
+   10.73,
+   10.46
+  ],
+  [
+   10.88,
+   10.47
+  ],
+  [
+   10.92,
+   10.44
+  ],
+  [
+   10.92,
+   10.46
+  ],
+  [
+   10.96,
+   10.44
+  ],
+  [
+   10.97,
+   10.44
+  ],
+  [
+   10.97,
+   10.45
+  ],
+  [
+   11.01,
+   10.46
+  ],
+  [
+   11.0,
+   10.46
+  ],
+  [
+   11.01,
+   10.48
+  ],
+  [
+   11.02,
+   10.5
+  ],
+  [
+   11.01,
+   10.5
+  ],
+  [
+   11.0,
+   10.53
+  ],
+  [
+   10.99,
+   10.54
+  ],
+  [
+   10.99,
+   10.54
+  ],
+  [
+   10.96,
+   10.56
+  ],
+  [
+   10.96,
+   10.55
+  ],
+  [
+   10.94,
+   10.54
+  ],
+  [
+   10.91,
+   10.54
+  ],
+  [
+   10.92,
+   10.53
+  ],
+  [
+   10.9,
+   10.51
+  ],
+  [
+   10.9,
+   10.5
+  ],
+  [
+   10.91,
+   10.49
+  ],
+  [
+   10.91,
+   10.45
+  ],
+  [
+   10.98,
+   10.48
+  ],
+  [
+   11.18,
+   10.47
+  ],
+  [
+   11.39,
+   10.45
+  ],
+  [
+   11.59,
+   10.46
+  ],
+  [
+   11.81,
+   10.43
+  ],
+  [
+   12.02,
+   10.44
+  ],
+  [
+   12.24,
+   10.45
+  ],
+  [
+   12.45,
+   10.42
+  ],
+  [
+   12.65,
+   10.4
+  ],
+  [
+   12.86,
+   10.31
+  ],
+  [
+   13.0,
+   10.18
+  ],
+  [
+   13.06,
+   10.14
+  ],
+  [
+   13.06,
+   10.1
+  ],
+  [
+   13.07,
+   10.08
+  ],
+  [
+   13.07,
+   10.08
+  ],
+  [
+   13.09,
+   10.05
+  ],
+  [
+   13.09,
+   10.06
+  ],
+  [
+   13.11,
+   10.05
+  ],
+  [
+   13.14,
+   10.05
+  ],
+  [
+   13.13,
+   10.06
+  ],
+  [
+   13.16,
+   10.07
+  ],
+  [
+   13.17,
+   10.08
+  ],
+  [
+   13.16,
+   10.08
+  ],
+  [
+   13.18,
+   10.12
+  ],
+  [
+   13.17,
+   10.11
+  ],
+  [
+   13.16,
+   10.13
+  ],
+  [
+   13.15,
+   10.16
+  ],
+  [
+   13.15,
+   10.14
+  ],
+  [
+   13.12,
+   10.16
+  ],
+  [
+   13.11,
+   10.16
+  ],
+  [
+   13.11,
+   10.15
+  ],
+  [
+   13.07,
+   10.14
+  ],
+  [
+   13.08,
+   10.14
+  ],
+  [
+   13.07,
+   10.12
+  ],
+  [
+   13.05,
+   10.11
+  ],
+  [
+   13.08,
+   10.1
+  ],
+  [
+   13.06,
+   10.07
+  ],
+  [
+   13.06,
+   10.04
+  ],
+  [
+   13.05,
+   10.01
+  ],
+  [
+   13.01,
+   10.01
+  ],
+  [
+   13.0,
+   9.98
+  ],
+  [
+   12.95,
+   9.98
+  ],
+  [
+   12.84,
+   10.0
+  ],
+  [
+   12.68,
+   10.04
+  ],
+  [
+   12.5,
+   10.17
+  ],
+  [
+   12.31,
+   10.27
+  ],
+  [
+   12.12,
+   10.34
+  ],
+  [
+   11.93,
+   10.42
+  ],
+  [
+   11.73,
+   10.45
+  ],
+  [
+   11.52,
+   10.47
+  ],
+  [
+   11.31,
+   10.49
+  ],
+  [
+   11.1,
+   10.47
+  ],
+  [
+   10.88,
+   10.48
+  ],
+  [
+   10.67,
+   10.46
+  ],
+  [
+   10.48,
+   10.39
+  ],
+  [
+   10.29,
+   10.32
+  ],
+  [
+   10.16,
+   10.18
+  ],
+  [
+   10.02,
+   10.03
+  ],
+  [
+   9.88,
+   9.87
+  ],
+  [
+   9.76,
+   9.7
+  ],
+  [
+   9.6,
+   9.55
+  ],
+  [
+   9.46,
+   9.39
+  ],
+  [
+   9.32,
+   9.22
+  ],
+  [
+   9.17,
+   9.08
+  ],
+  [
+   9.1,
+   8.89
+  ],
+  [
+   9.04,
+   8.7
+  ],
+  [
+   9.0,
+   8.5
+  ],
+  [
+   9.01,
+   8.3
+  ],
+  [
+   8.97,
+   8.08
+  ],
+  [
+   8.96,
+   7.87
+  ],
+  [
+   8.96,
+   7.66
+  ],
+  [
+   8.93,
+   7.44
+  ],
+  [
+   8.94,
+   7.23
+  ],
+  [
+   8.94,
+   7.02
+  ],
+  [
+   8.95,
+   6.82
+  ],
+  [
+   9.04,
+   6.64
+  ],
+  [
+   9.12,
+   6.45
+  ],
+  [
+   9.26,
+   6.31
+  ],
+  [
+   9.41,
+   6.18
+  ],
+  [
+   9.56,
+   6.03
+  ],
+  [
+   9.73,
+   5.91
+  ],
+  [
+   9.86,
+   5.73
+  ],
+  [
+   9.93,
+   5.53
+  ],
+  [
+   9.98,
+   5.33
+  ],
+  [
+   9.97,
+   5.11
+  ],
+  [
+   9.97,
+   4.9
+  ],
+  [
+   9.92,
+   4.71
+  ],
+  [
+   9.8,
+   4.56
+  ],
+  [
+   9.69,
+   4.44
+  ],
+  [
+   9.51,
+   4.37
+  ],
+  [
+   9.3,
+   4.34
+  ],
+  [
+   9.09,
+   4.31
+  ],
+  [
+   8.87,
+   4.3
+  ],
+  [
+   8.69,
+   4.23
+  ],
+  [
+   8.57,
+   4.13
+  ],
+  [
+   8.45,
+   4.03
+  ],
+  [
+   8.4,
+   3.87
+  ],
+  [
+   8.36,
+   3.69
+  ],
+  [
+   8.34,
+   3.5
+  ],
+  [
+   8.32,
+   3.3
+  ],
+  [
+   8.23,
+   3.12
+  ],
+  [
+   8.13,
+   2.99
+  ],
+  [
+   7.99,
+   2.89
+  ],
+  [
+   7.8,
+   2.85
+  ],
+  [
+   7.63,
+   2.76
+  ],
+  [
+   7.51,
+   2.67
+  ],
+  [
+   7.46,
+   2.66
+  ],
+  [
+   7.45,
+   2.64
+  ],
+  [
+   7.42,
+   2.64
+  ],
+  [
+   7.41,
+   2.63
+  ],
+  [
+   7.41,
+   2.63
+  ],
+  [
+   7.39,
+   2.6
+  ],
+  [
+   7.4,
+   2.6
+  ],
+  [
+   7.4,
+   2.58
+  ],
+  [
+   7.4,
+   2.55
+  ],
+  [
+   7.41,
+   2.56
+  ],
+  [
+   7.43,
+   2.53
+  ],
+  [
+   7.44,
+   2.54
+  ],
+  [
+   7.45,
+   2.54
+  ],
+  [
+   7.48,
+   2.54
+  ],
+  [
+   7.48,
+   2.55
+  ],
+  [
+   7.49,
+   2.56
+  ],
+  [
+   7.51,
+   2.58
+  ],
+  [
+   7.5,
+   2.58
+  ],
+  [
+   7.5,
+   2.62
+  ],
+  [
+   7.5,
+   2.62
+  ],
+  [
+   7.49,
+   2.62
+  ],
+  [
+   7.47,
+   2.65
+  ],
+  [
+   7.45,
+   2.61
+  ],
+  [
+   7.34,
+   2.47
+  ],
+  [
+   7.26,
+   2.29
+  ],
+  [
+   7.25,
+   2.1
+  ],
+  [
+   7.21,
+   1.89
+  ],
+  [
+   7.21,
+   1.68
+  ],
+  [
+   7.24,
+   1.48
+  ],
+  [
+   7.26,
+   1.3
+  ],
+  [
+   7.28,
+   1.25
+  ],
+  [
+   7.26,
+   1.23
+  ],
+  [
+   7.25,
+   1.2
+  ],
+  [
+   7.26,
+   1.2
+  ],
+  [
+   7.26,
+   1.17
+  ],
+  [
+   7.27,
+   1.16
+  ],
+  [
+   7.28,
+   1.17
+  ],
+  [
+   7.31,
+   1.15
+  ],
+  [
+   7.31,
+   1.16
+  ],
+  [
+   7.33,
+   1.16
+  ],
+  [
+   7.35,
+   1.17
+  ],
+  [
+   7.34,
+   1.17
+  ],
+  [
+   7.36,
+   1.2
+  ],
+  [
+   7.36,
+   1.21
+  ],
+  [
+   7.36,
+   1.21
+  ],
+  [
+   7.35,
+   1.25
+  ],
+  [
+   7.35,
+   1.24
+  ],
+  [
+   7.33,
+   1.25
+  ],
+  [
+   7.31,
+   1.27
+  ],
+  [
+   7.31,
+   1.26
+  ],
+  [
+   7.28,
+   1.26
+  ],
+  [
+   7.27,
+   1.25
+  ],
+  [
+   7.29,
+   1.21
+  ],
+  [
+   7.36,
+   1.04
+  ],
+  [
+   7.48,
+   0.87
+  ],
+  [
+   7.59,
+   0.71
+  ],
+  [
+   7.74,
+   0.59
+  ],
+  [
+   7.91,
+   0.54
+  ],
+  [
+   8.08,
+   0.5
+  ],
+  [
+   8.27,
+   0.53
+  ],
+  [
+   8.45,
+   0.59
+  ],
+  [
+   8.54,
+   0.58
+  ],
+  [
+   8.55,
+   0.59
+  ],
+  [
+   8.57,
+   0.58
+  ],
+  [
+   8.6,
+   0.58
+  ],
+  [
+   8.59,
+   0.59
+  ],
+  [
+   8.62,
+   0.61
+  ],
+  [
+   8.63,
+   0.62
+  ],
+  [
+   8.62,
+   0.62
+  ],
+  [
+   8.63,
+   0.66
+  ],
+  [
+   8.62,
+   0.65
+  ],
+  [
+   8.61,
+   0.67
+  ],
+  [
+   8.6,
+   0.69
+  ],
+  [
+   8.6,
+   0.68
+  ],
+  [
+   8.57,
+   0.69
+  ],
+  [
+   8.56,
+   0.69
+  ],
+  [
+   8.56,
+   0.68
+  ],
+  [
+   8.52,
+   0.67
+  ],
+  [
+   8.53,
+   0.66
+  ],
+  [
+   8.52,
+   0.65
+  ],
+  [
+   8.51,
+   0.62
+  ],
+  [
+   8.52,
+   0.63
+  ],
+  [
+   8.53,
+   0.59
+  ],
+  [
+   8.55,
+   0.6
+  ],
+  [
+   8.66,
+   0.64
+  ],
+  [
+   8.86,
+   0.62
+  ],
+  [
+   9.08,
+   0.61
+  ],
+  [
+   9.29,
+   0.57
+  ],
+  [
+   9.5,
+   0.54
+  ],
+  [
+   9.71,
+   0.55
+  ],
+  [
+   9.92,
+   0.53
+  ],
+  [
+   10.13,
+   0.54
+  ],
+  [
+   10.21,
+   0.57
+  ],
+  [
+   10.25,
+   0.53
+  ],
+  [
+   10.26,
+   0.54
+  ],
+  [
+   10.28,
+   0.54
+  ],
+  [
+   10.31,
+   0.54
+  ],
+  [
+   10.3,
+   0.54
+  ],
+  [
+   10.33,
+   0.56
+  ],
+  [
+   10.33,
+   0.57
+  ],
+  [
+   10.32,
+   0.57
+  ],
+  [
+   10.33,
+   0.61
+  ],
+  [
+   10.32,
+   0.61
+  ],
+  [
+   10.31,
+   0.63
+  ],
+  [
+   10.3,
+   0.65
+  ],
+  [
+   10.3,
+   0.63
+  ],
+  [
+   10.26,
+   0.65
+  ],
+  [
+   10.25,
+   0.64
+  ],
+  [
+   10.26,
+   0.64
+  ],
+  [
+   10.22,
+   0.62
+  ],
+  [
+   10.23,
+   0.61
+  ],
+  [
+   10.22,
+   0.6
+  ],
+  [
+   10.22,
+   0.57
+  ],
+  [
+   10.23,
+   0.58
+  ],
+  [
+   10.24,
+   0.54
+  ],
+  [
+   10.25,
+   0.54
+  ],
+  [
+   10.25,
+   0.54
+  ],
+  [
+   10.29,
+   0.53
+  ],
+  [
+   10.29,
+   0.54
+  ],
+  [
+   10.3,
+   0.54
+  ],
+  [
+   10.33,
+   0.56
+  ],
+  [
+   10.31,
+   0.56
+  ],
+  [
+   10.29,
+   0.63
+  ],
+  [
+   10.17,
+   0.68
+  ],
+  [
+   10.02,
+   0.7
+  ],
+  [
+   9.84,
+   0.71
+  ],
+  [
+   9.65,
+   0.66
+  ],
+  [
+   9.44,
+   0.63
+  ],
+  [
+   9.22,
+   0.6
+  ],
+  [
+   9.02,
+   0.56
+  ],
+  [
+   8.8,
+   0.57
+  ],
+  [
+   8.58,
+   0.56
+  ],
+  [
+   8.37,
+   0.54
+  ],
+  [
+   8.15,
+   0.57
+  ],
+  [
+   7.95,
+   0.57
+  ],
+  [
+   7.74,
+   0.64
+  ],
+  [
+   7.56,
+   0.75
+  ],
+  [
+   7.39,
+   0.87
+  ],
+  [
+   7.29,
+   1.06
+  ],
+  [
+   7.22,
+   1.26
+  ],
+  [
+   7.19,
+   1.47
+  ],
+  [
+   7.22,
+   1.69
+  ],
+  [
+   7.22,
+   1.9
+  ],
+  [
+   7.24,
+   2.12
+  ],
+  [
+   7.29,
+   2.32
+  ],
+  [
+   7.36,
+   2.52
+  ],
+  [
+   7.5,
+   2.69
+  ],
+  [
+   7.64,
+   2.84
+  ],
+  [
+   7.82,
+   2.95
+  ],
+  [
+   8.03,
+   3.01
+  ],
+  [
+   8.21,
+   3.12
+  ],
+  [
+   8.35,
+   3.23
+  ],
+  [
+   8.45,
+   3.37
+  ],
+  [
+   8.49,
+   3.54
+  ],
+  [
+   8.53,
+   3.73
+  ],
+  [
+   8.56,
+   3.94
+  ],
+  [
+   8.62,
+   4.13
+  ],
+  [
+   8.74,
+   4.26
+  ],
+  [
+   8.86,
+   4.38
+  ],
+  [
+   9.05,
+   4.44
+  ],
+  [
+   9.26,
+   4.46
+  ],
+  [
+   9.47,
+   4.49
+  ],
+  [
+   9.69,
+   4.46
+  ],
+  [
+   9.9,
+   4.46
+  ],
+  [
+   10.12,
+   4.46
+  ],
+  [
+   10.33,
+   4.43
+  ],
+  [
+   10.54,
+   4.45
+  ],
+  [
+   10.76,
+   4.44
+  ],
+  [
+   10.97,
+   4.43
+  ],
+  [
+   11.18,
+   4.45
+  ],
+  [
+   11.4,
+   4.43
+  ],
+  [
+   11.61,
+   4.44
+  ],
+  [
+   11.82,
+   4.45
+  ],
+  [
+   12.04,
+   4.43
+  ],
+  [
+   12.25,
+   4.45
+  ],
+  [
+   12.47,
+   4.44
+  ],
+  [
+   12.68,
+   4.43
+  ],
+  [
+   12.89,
+   4.45
+  ],
+  [
+   13.11,
+   4.4
+  ],
+  [
+   13.32,
+   4.38
+  ],
+  [
+   13.53,
+   4.37
+  ],
+  [
+   13.74,
+   4.33
+  ],
+  [
+   13.95,
+   4.34
+  ],
+  [
+   14.17,
+   4.34
+  ],
+  [
+   14.38,
+   4.35
+  ],
+  [
+   14.57,
+   4.42
+  ],
+  [
+   14.75,
+   4.48
+  ],
+  [
+   14.88,
+   4.59
+  ],
+  [
+   14.96,
+   4.73
+  ],
+  [
+   15.04,
+   4.88
+  ],
+  [
+   15.03,
+   5.07
+  ],
+  [
+   15.03,
+   5.28
+  ],
+  [
+   15.04,
+   5.49
+  ],
+  [
+   15.03,
+   5.71
+  ],
+  [
+   15.09,
+   5.91
+  ],
+  [
+   15.17,
+   6.08
+  ],
+  [
+   15.27,
+   6.22
+  ],
+  [
+   15.44,
+   6.29
+  ],
+  [
+   15.61,
+   6.36
+  ],
+  [
+   15.76,
+   6.35
+  ],
+  [
+   15.8,
+   6.33
+  ],
+  [
+   15.81,
+   6.34
+  ],
+  [
+   15.9,
+   6.39
+  ],
+  [
+   15.96,
+   6.51
+  ],
+  [
+   16.0,
+   6.68
+  ],
+  [
+   16.03,
+   6.88
+  ],
+  [
+   15.98,
+   7.07
+  ],
+  [
+   15.94,
+   7.27
+  ],
+  [
+   15.88,
+   7.46
+  ],
+  [
+   15.77,
+   7.63
+  ],
+  [
+   15.69,
+   7.83
+  ],
+  [
+   15.61,
+   8.03
+  ],
+  [
+   15.56,
+   8.23
+  ],
+  [
+   15.56,
+   8.46
+  ],
+  [
+   15.53,
+   8.67
+  ],
+  [
+   15.54,
+   8.89
+  ],
+  [
+   15.58,
+   9.09
+  ],
+  [
+   15.64,
+   9.29
+  ],
+  [
+   15.78,
+   9.47
+  ],
+  [
+   15.9,
+   9.6
+  ],
+  [
+   15.94,
+   9.65
+  ],
+  [
+   15.98,
+   9.64
+  ],
+  [
+   15.98,
+   9.65
+  ],
+  [
+   16.0,
+   9.66
+  ],
+  [
+   16.02,
+   9.67
+  ],
+  [
+   16.01,
+   9.67
+  ],
+  [
+   16.03,
+   9.7
+  ],
+  [
+   16.03,
+   9.71
+  ],
+  [
+   16.02,
+   9.71
+  ],
+  [
+   16.01,
+   9.75
+  ],
+  [
+   16.01,
+   9.74
+  ],
+  [
+   15.99,
+   9.75
+  ],
+  [
+   15.97,
+   9.76
+  ],
+  [
+   15.97,
+   9.75
+  ],
+  [
+   15.94,
+   9.75
+  ],
+  [
+   15.93,
+   9.74
+  ],
+  [
+   15.93,
+   9.74
+  ],
+  [
+   15.91,
+   9.71
+  ],
+  [
+   15.92,
+   9.71
+  ],
+  [
+   15.92,
+   9.69
+  ],
+  [
+   15.93,
+   9.66
+  ],
+  [
+   15.93,
+   9.67
+  ]
+ ]
+}

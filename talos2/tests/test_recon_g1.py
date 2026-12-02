@@ -33,7 +33,7 @@ def test_lidar_map_sees_corridor_walls_and_plans():
     d.qpos[:3] = [START[0], START[1], 0.79]
     d.qpos[3:7] = [1, 0, 0, 0]
     mujoco.mj_forward(b.model, d)
-    M = X.GridMap()
+    M = X.GridMap(b.plan.W, b.plan.H)
     M.scan(b.model, d, START[0], START[1], 0.0)
     occ = M.occupied()
     # mur sud du couloir (y = 5) vu a x = 1 m, et cellule du robot libre
@@ -88,3 +88,35 @@ def test_yolox_detects_rendered_plant_and_locates_it():
     assert dets, "plante non detectee"
     p, z = cam.locate(d, dep, dets[0][:4])
     assert np.hypot(*(p[:2] - plant.xy)) < 0.6 and 2.5 < z < 4.0
+
+
+@need_assets
+def test_random_houses_connected_and_doors_clear():
+    from talos2.recon_g1.housegen import _aabb_dist, random_plan
+    for seed in range(8):
+        P = random_plan(seed)
+        assert random_plan(seed).layout == P.layout                     # reproductible
+        doors = []
+        for (x0, y0, x1, y1, ds) in P.walls:
+            u = np.array([x1 - x0, y1 - y0]) / np.hypot(x1 - x0, y1 - y0)
+            doors += [np.array([x0, y0]) + u * d for d in ds]
+        names = list(P.rooms)
+
+        def rooms_at(p):
+            return [n for n in names if P.rooms[n][0] - 1e-6 <= p[0] <= P.rooms[n][2] + 1e-6
+                    and P.rooms[n][1] - 1e-6 <= p[1] <= P.rooms[n][3] + 1e-6]
+        adj = {n: set() for n in names}
+        for p in doors:
+            r = rooms_at(p)
+            for a in r:
+                adj[a] |= set(r) - {a}
+        seen, todo = set(), [P.room_of(*P.start[:2])]
+        while todo:
+            n = todo.pop()
+            if n not in seen:
+                seen.add(n)
+                todo += list(adj[n])
+        assert seen == set(names), f"maison {seed} : pieces non reliees {set(names) - seen}"
+        boxes = [(x - sx / 2, y - sy / 2, x + sx / 2, y + sy / 2) for (x, y, sx, sy, _h, _c) in P.supports.values()]
+        for p in doors:
+            assert all(_aabb_dist(p, b) >= 0.99 for b in boxes)

@@ -15,11 +15,10 @@ from scipy import ndimage
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 
-from .building import CAM_FOVY, CAM_H, CAM_W, G_COL, G_VIS, H, W
+from .building import CAM_FOVY, CAM_H, CAM_W, G_COL, G_VIS
 
 RES = 0.1
 ORIGIN = np.array([-1.0, -1.0])
-SHAPE = (180, 140)                 # x 18 m, y 14 m
 LAYERS = (0.2, 0.45, 0.7, 0.95, 1.3)
 N_RAYS, RANGE = 360, 8.0
 ROBOT_R = 0.42                     # gonflage des obstacles (demi-largeur G1 + marge)
@@ -37,14 +36,16 @@ def to_xy(ij):
 
 
 class GridMap:
-    def __init__(self):
-        self.hits = np.zeros(SHAPE, np.int32)
-        self.passes = np.zeros(SHAPE, np.int32)
-        self.seen = np.zeros(SHAPE, bool)
-        self.blocked = np.zeros(SHAPE, bool)        # zones de cibles abandonnees (robot bloque)
+    def __init__(self, W, H):
+        """Grille couvrant l'emprise W x H du batiment + 1 m de marge (18 x 14 m pour le plan fixe)."""
+        self.shape = SHAPE = (int(round((W + 2.0) / RES)), int(round((H + 2.0) / RES)))
+        self.hits = np.zeros(self.shape, np.int32)
+        self.passes = np.zeros(self.shape, np.int32)
+        self.seen = np.zeros(self.shape, bool)
+        self.blocked = np.zeros(self.shape, bool)        # zones de cibles abandonnees (robot bloque)
         # emprise de la mission : contour exterieur du batiment (connu de l'exterieur : vue aerienne, cadastre).
         # Seul ce contour est donne au robot ; ni les murs interieurs, ni les pieces, ni les objets.
-        ii, jj = np.meshgrid(np.arange(SHAPE[0]), np.arange(SHAPE[1]), indexing="ij")
+        ii, jj = np.meshgrid(np.arange(self.shape[0]), np.arange(self.shape[1]), indexing="ij")
         c = to_xy(np.stack([ii, jj], -1))
         self.fence = (c[..., 0] > 0.05) & (c[..., 0] < W - 0.05) & (c[..., 1] > 0.05) & (c[..., 1] < H - 0.05)
         self.ang = np.linspace(-np.pi, np.pi, N_RAYS, endpoint=False)
@@ -56,7 +57,7 @@ class GridMap:
         self.steps = np.arange(0.0, RANGE, RES / 2)
 
     def _inside(self, ij):
-        return (ij[..., 0] >= 0) & (ij[..., 0] < SHAPE[0]) & (ij[..., 1] >= 0) & (ij[..., 1] < SHAPE[1])
+        return (ij[..., 0] >= 0) & (ij[..., 0] < self.shape[0]) & (ij[..., 1] >= 0) & (ij[..., 1] < self.shape[1])
 
     def scan(self, m, d, x, y, yaw):
         """Integre un tour LiDAR (toutes les nappes) et la couverture camera."""
@@ -72,7 +73,7 @@ class GridMap:
             py = y + sa[:, None] * t
             ij = to_cell(np.stack([px, py], -1))
             ok = free & self._inside(ij)
-            flat = np.unique(np.ravel_multi_index((ij[ok][:, 0], ij[ok][:, 1]), SHAPE))
+            flat = np.unique(np.ravel_multi_index((ij[ok][:, 0], ij[ok][:, 1]), self.shape))
             self.passes.ravel()[flat] += 1
             hit = r < RANGE
             hij = to_cell(np.c_[x + ca * (r + 0.03), y + sa * (r + 0.03)])
@@ -107,7 +108,7 @@ class GridMap:
                 return None
             s = cand[np.argmin(np.sum((cand - s) ** 2, 1))]
         cost = 1.0 + 2.0 * np.clip((0.9 - clear) / 0.55, 0, 1)
-        idx = np.full(SHAPE, -1, np.int64)
+        idx = np.full(self.shape, -1, np.int64)
         cells = np.argwhere(trav)
         idx[trav] = np.arange(len(cells))
         rows, cols, w = [], [], []
@@ -127,7 +128,7 @@ class GridMap:
         n = len(cells)
         G = csr_matrix((np.concatenate(w), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n))
         dist, pred = dijkstra(G, indices=int(idx[tuple(s)]), return_predecessors=True)
-        D = np.full(SHAPE, np.inf)
+        D = np.full(self.shape, np.inf)
         D[trav] = dist
         return {"D": D, "pred": pred, "idx": idx, "cells": cells, "trav": trav}
 
@@ -177,7 +178,7 @@ class GridMap:
 
     def block_around(self, xy, radius=0.6):
         """Abandonne les cibles autour de xy (deja regardees au mieux, ou inaccessibles)."""
-        ii, jj = np.meshgrid(np.arange(SHAPE[0]), np.arange(SHAPE[1]), indexing="ij")
+        ii, jj = np.meshgrid(np.arange(self.shape[0]), np.arange(self.shape[1]), indexing="ij")
         c = to_xy(np.stack([ii, jj], -1))
         self.blocked |= np.hypot(c[..., 0] - xy[0], c[..., 1] - xy[1]) < radius
 

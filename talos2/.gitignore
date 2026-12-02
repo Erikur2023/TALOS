@@ -22,3 +22,4 @@ assets/presentation/**
 # Mobilier Poly Haven et poids YOLOX telecharges : python -m talos2.recon_g1.fetch
 assets/recon/**
 !assets/recon/CREDITS.md
+!assets/recon/fronts.json

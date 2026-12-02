@@ -2,6 +2,7 @@
 
   python -m talos2.recon_g1.mission --seeds 0 1 2            # sorties dans results/recon_g1/
   python -m talos2.recon_g1.mission --seeds 0 --detector yolox_m --tmax 900
+  python -m talos2.recon_g1.mission --houses --seeds 0 1 2 --tmax 1500 --out results/recon_g1_maisons   # maisons aleatoires
 
 Par graine : results/recon_g1/seed_<k>/camera_yolo.mp4 (camera + boites), carte.png (carte des detections),
 detections.json (objets par piece, verdicts, metriques), images/ (meilleure vue de chaque objet confirme).
@@ -21,7 +22,7 @@ import numpy as np
 
 from ..mujoco_g1.g1_policy import G1Walker, SIM_DT, gravity_orientation
 from . import explore as X
-from .building import G_COL, G_VIS, ROOMS, W, H, build, room_of
+from .building import G_COL, G_VIS, build
 from .perception import HeadCamera, YoloX, draw
 from .tracker import MIN_HITS, Tracker, evaluate
 
@@ -38,9 +39,10 @@ def yaw_of(q):
 
 
 class Mission:
-    def __init__(self, seed, detector="yolox_s", tmax=900.0, out_dir=None, video=True):
+    def __init__(self, seed, detector="yolox_s", tmax=900.0, out_dir=None, video=True, plan=None):
         self.seed, self.tmax = seed, tmax
-        self.b = build(seed)
+        self.b = build(seed, plan)
+        self.P = self.b.plan
         self.m = self.b.model
         self.d = mujoco.MjData(self.m)
         self.walker = G1Walker()
@@ -51,11 +53,11 @@ class Mission:
         mujoco.mj_forward(self.m, self.d)
         for _ in range(int(1.0 / SIM_DT)):                 # 1 s pour se stabiliser
             self.walker.step(self.m, self.d, [0, 0, 0])
-        self.map = X.GridMap()
+        self.map = X.GridMap(self.P.W, self.P.H)
         self.cam = HeadCamera(self.m)
         self.det = YoloX(detector)
         self.detector = detector
-        self.tracker = Tracker()
+        self.tracker = Tracker(self.P.room_of)
         self.out = out_dir or os.path.join(ROOT, "results", "recon_g1", f"seed_{seed}")
         os.makedirs(os.path.join(self.out, "images"), exist_ok=True)
         self.writer = None
@@ -99,7 +101,7 @@ class Mission:
         x, y, _ = self.pose
         img = draw(rgb, [(a, b_, c_, d_, s, c, (tr if tr is not None and tr.hits >= MIN_HITS else None))
                          for (a, b_, c_, d_, s, c, tr) in shown],
-                   f"t={t:6.1f}s  {room_of(x, y)}  objets confirmes : {len(self.tracker.confirmed())}  [{self.detector}]")
+                   f"t={t:6.1f}s  {self.P.room_of(x, y)}  objets confirmes : {len(self.tracker.confirmed())}  [{self.detector}]")
         if self.writer is not None:
             self.writer.append_data(img)
 
@@ -139,7 +141,7 @@ class Mission:
                         goal = ch[0]
                         n_goals += 1
                         events.append({"t": round(t, 1), "evenement": "cible", "x": round(float(goal[0]), 2),
-                                       "y": round(float(goal[1]), 2), "piece": room_of(*goal)})
+                                       "y": round(float(goal[1]), 2), "piece": self.P.room_of(*goal)})
                         stuck_ref, stuck_t = (x, y), t
                     path = M.path_to(g, goal)
             # --- commande ---
@@ -195,7 +197,7 @@ class Mission:
                 events.append({"t": round(t, 1), "evenement": "chute", "x": round(x, 2), "y": round(y, 2)})
                 break
             if verbose and k % 300 == 0:
-                print(f"  t={t:5.0f}s  ({x:5.2f},{y:5.2f}) {room_of(x, y):16s} etat={state:4s} cibles={n_goals} "
+                print(f"  t={t:5.0f}s  ({x:5.2f},{y:5.2f}) {self.P.room_of(x, y):16s} etat={state:4s} cibles={n_goals} "
                       f"objets={len(self.tracker.confirmed())}  [{time.time() - t_wall:.0f}s reel]", flush=True)
         if self.writer is not None:
             self.writer.close()
@@ -204,17 +206,18 @@ class Mission:
     def report(self, t, traj, events, fell, end_reason, bumps, n_stuck, n_goals, wall_s):
         conf = self.tracker.confirmed()
         metrics, rows = evaluate(conf, self.b.objects)
-        rooms_visited = sorted({room_of(x, y) for x, y in traj})
+        rooms_visited = sorted({self.P.room_of(x, y) for x, y in traj})
         cov = self.map.seen & self.map.free()
         inside = np.zeros_like(cov)
         ii, jj = np.nonzero(self.map.free())
         c = X.to_xy(np.c_[ii, jj])
-        inb = (c[:, 0] > 0) & (c[:, 0] < W) & (c[:, 1] > 0) & (c[:, 1] < H)
+        inb = (c[:, 0] > 0) & (c[:, 0] < self.P.W) & (c[:, 1] > 0) & (c[:, 1] < self.P.H)
         inside[ii[inb], jj[inb]] = True
         metrics.update({
             "graine": self.seed, "detecteur": self.detector, "duree_s": round(t, 1), "fin": end_reason,
             "chutes": int(fell), "contacts_murs_meubles": bumps, "blocages": n_stuck, "cibles_exploration": n_goals,
-            "pieces_visitees": [r for r in rooms_visited if r in ROOMS],
+            "pieces_visitees": [r for r in rooms_visited if r in self.P.rooms],
+            "pieces": len(self.P.rooms), "plan": self.P.name,
             "couverture_camera_sol": round(float((cov & inside).sum() / max(1, inside.sum())), 3),
             "distance_m": round(float(np.sum(np.hypot(*np.diff(np.array(traj), axis=0).T))) if len(traj) > 1 else 0.0, 1),
             "images_traitees": int(round(t / (CAM_EVERY * NAV_DT))), "temps_calcul_s": round(wall_s, 1),
@@ -247,14 +250,14 @@ class Mission:
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         M = self.map
-        img = np.full(X.SHAPE + (3,), 0.55)
+        img = np.full(M.shape + (3,), 0.55)
         img[M.free()] = (0.93, 0.93, 0.93)
         img[M.free() & M.seen] = (0.80, 0.92, 0.80)
         img[M.occupied()] = (0.15, 0.15, 0.15)
-        ext = [X.ORIGIN[0], X.ORIGIN[0] + X.SHAPE[0] * X.RES, X.ORIGIN[1], X.ORIGIN[1] + X.SHAPE[1] * X.RES]
+        ext = [X.ORIGIN[0], X.ORIGIN[0] + M.shape[0] * X.RES, X.ORIGIN[1], X.ORIGIN[1] + M.shape[1] * X.RES]
         fig, ax = plt.subplots(figsize=(12, 9.5))
         ax.imshow(np.transpose(img, (1, 0, 2)), origin="lower", extent=ext)
-        for name, (x0, y0, x1, y1) in ROOMS.items():
+        for name, (x0, y0, x1, y1) in self.P.rooms.items():
             ax.text((x0 + x1) / 2, y1 - 0.35 if name != "couloir" else (y0 + y1) / 2 + 0.55, name, ha="center",
                     fontsize=9, color="#335", style="italic")
         if traj:
@@ -270,7 +273,7 @@ class Mission:
         for v, c in colors.items():
             ax.plot([], [], "o", color=c, mec="k", label=v)
         ax.plot([], [], "s", mfc="none", mec="k", ls="none", label="objet pose (verite terrain)")
-        ax.set_xlim(-0.5, W + 0.5); ax.set_ylim(-0.5, H + 0.5); ax.set_aspect("equal")
+        ax.set_xlim(-0.5, self.P.W + 0.5); ax.set_ylim(-0.5, self.P.H + 0.5); ax.set_aspect("equal")
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.05), ncol=6, fontsize=8, frameon=False)
         ax.set_title(f"Carte des detections - graine {self.seed} - {self.detector} (vert clair : sol vu par la camera)")
         fig.tight_layout()
@@ -289,17 +292,19 @@ def summary(results, out_dir):
                         for r in results]}
     with open(os.path.join(out_dir, "resume.json"), "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=1)
+    houses = "--houses " if str(results[0]["metriques"].get("plan", "")).startswith("maison") else ""
     lines = ["# Reconnaissance de batiment G1 + YOLOX : resume", "",
-             f"Commande : `python -m talos2.recon_g1.mission --seeds {' '.join(map(str, s['graines']))} "
+             f"Commande : `python -m talos2.recon_g1.mission {houses}--seeds {' '.join(map(str, s['graines']))} "
              f"--detector {results[0]['metriques']['detecteur']}`", "",
-             "| graine | trouves / poses | faux positifs (classe, leurre, rien) | doublons | chutes | contacts | blocages | duree (s) | distance (m) | sol vu |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+             "| graine | plan | zones visitees | trouves / poses | faux positifs (classe, leurre, rien) | doublons | chutes | contacts | blocages | duree (s) | fin | sol vu |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         mm = r["metriques"]
         c = mm["faux_positifs_causes"]
-        lines.append(f"| {mm['graine']} | {mm['objets_trouves']} / {mm['objets_poses']} | {mm['faux_positifs']} "
+        lines.append(f"| {mm['graine']} | {mm.get('plan', 'plan fixe')} | {len(mm['pieces_visitees'])} / {mm.get('pieces', 7)} | "
+                     f"{mm['objets_trouves']} / {mm['objets_poses']} | {mm['faux_positifs']} "
                      f"({c['mauvaise classe']}, {c['leurre']}, {c['rien']}) | {mm['doublons']} | {mm['chutes']} | "
-                     f"{mm['contacts_murs_meubles']} | {mm['blocages']} | {mm['duree_s']} | {mm['distance_m']} | "
+                     f"{mm['contacts_murs_meubles']} | {mm['blocages']} | {mm['duree_s']} | {mm['fin']} | "
                      f"{mm['couverture_camera_sol']:.0%} |")
     lines += ["", f"Total : {tot['objets_trouves']} / {tot['objets_poses']} objets trouves "
                   f"(rappel {s['rappel_global']:.0%}), {tot['faux_positifs']} faux positifs "
@@ -316,12 +321,13 @@ def main():
     ap.add_argument("--tmax", type=float, default=900.0)
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "recon_g1"))
     ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--houses", action="store_true", help="maisons aleatoires (housegen.random_plan(graine)) au lieu du plan fixe")
     ap.add_argument("--summarize", action="store_true", help="refaire seulement le resume depuis <out>/seed_*/detections.json")
     a = ap.parse_args()
     if a.summarize:       # runs lances en parallele (une graine par processus) : on agrege leurs fichiers
         results = []
         for s in a.seeds:
-            with open(os.path.join(a.out, f"seed_{s}", "detections.json"), encoding="utf-8") as f:
+            with open(os.path.join(a.out, f"{'maison' if a.houses else 'seed'}_{s}", "detections.json"), encoding="utf-8") as f:
                 results.append(json.load(f))
         s = summary(results, a.out)
         print(json.dumps({k: s[k] for k in ("total", "rappel_global", "precision_globale")}, ensure_ascii=False))
@@ -329,7 +335,12 @@ def main():
     results = []
     for s in a.seeds:
         print(f"== graine {s} ({a.detector})", flush=True)
-        mis = Mission(s, a.detector, a.tmax, os.path.join(a.out, f"seed_{s}"), video=not a.no_video)
+        plan = None
+        if a.houses:
+            from .housegen import random_plan
+            plan = random_plan(s)
+        mis = Mission(s, a.detector, a.tmax, os.path.join(a.out, f"{'maison' if a.houses else 'seed'}_{s}"),
+                      video=not a.no_video, plan=plan)
         r = mis.run()
         mm = r["metriques"]
         print(f"   fin : {mm['fin']} a t={mm['duree_s']} s ; trouves {mm['objets_trouves']}/{mm['objets_poses']}, "

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .building import room_of
+from .building import room_of as fixed_room_of
 
 BIG = {"bed", "couch", "dining table", "bench"}
 MIN_HITS = 5            # images minimum pour confirmer un objet (regle sur la graine 0)
@@ -38,15 +38,17 @@ class Track:
     best_frame: int = -1
     first_t: float = 0.0
     depths: list = field(default_factory=list)
+    room_fn: object = None
 
     @property
     def room(self):
-        return room_of(*self.xy)
+        return (self.room_fn or fixed_room_of)(*self.xy)
 
 
 class Tracker:
-    def __init__(self):
+    def __init__(self, room_fn=None):
         self.tracks = []
+        self.room_fn = room_fn          # piece d'un point (plan du batiment, pour le rapport uniquement)
 
     def add(self, cls, p, score, depth, t, frame):
         best, bd = None, np.inf
@@ -56,7 +58,7 @@ class Tracker:
                 if dd < gate(cls) and dd < bd:
                     best, bd = tr, dd
         if best is None:
-            best = Track(cls, np.array(p[:2], float), float(p[2]), hits=0, first_t=t)
+            best = Track(cls, np.array(p[:2], float), float(p[2]), hits=0, first_t=t, room_fn=self.room_fn)
             self.tracks.append(best)
         w0, w1 = best.score_sum, score
         best.xy = (best.xy * w0 + np.asarray(p[:2]) * w1) / (w0 + w1)

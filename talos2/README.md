@@ -332,6 +332,12 @@ Seul le contour extérieur du bâtiment lui est donné (emprise de mission) : ni
   détections : vrai / faux positif / doublon, trajectoire, sol vu), `detections.json` (objets par pièce, verdicts,
   vérité terrain, événements), `images/` (meilleure vue de chaque objet). Résumé : `resume.md`, `resume.json`.
 - Réglages (MIN_HITS, MIN_SCORE, fusion, marge 0,42 m) choisis en regardant la graine 0 seulement.
+- **Maisons aléatoires** (`housegen.py` : emprise 9 × 11 à 20 × 13 m, 6 à 11 zones, couloir une fois sur deux ou
+  plus, portes garanties par un arbre couvrant, mobilier selon le type de pièce, face avant vers la pièce, aucun
+  meuble qui coupe un passage) : `python -m talos2.recon_g1.housegen --n 12` (vues de dessus + mosaïque) puis
+  `python -m talos2.recon_g1.mission --houses --seeds 0 … 11 --tmax 1500 --out results/recon_g1_maisons` :
+  **301 / 330 objets trouvés (91 %)**, 140 faux positifs, **0 chute**, 15 contacts ; une pièce ou plus non visitée
+  dans 3 maisons sur 12. Le plan fixe reste le défaut (relancé après la refonte : résultats identiques).
 - **YOLOX-M au lieu de YOLOX-S** (`--detector yolox_m --out results/recon_g1_yolox_m`, mêmes graines, mêmes
   trajectoires car la navigation ne dépend pas des détections) : **122 / 129 (95 %)**, graines 1–5 : 103 / 108 (95 %),
   63 faux positifs (précision 66 %), 0 chute ; ≈ 0,48 s par image sur CPU au lieu de ≈ 0,19 s. Les seuils du suivi
