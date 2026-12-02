@@ -291,6 +291,59 @@ OPÉRATION (carte et mission), ROBOT EN DIRECT (grande vue MuJoCo, 3D, tactique,
 ANALYSE MISSION (6 graphiques), BENCHMARKS (tous les comparatifs avec IC 95 %), ENTRAÎNEMENT (courbes, configuration,
 terrains, évaluation), DONNÉES. Moteurs de mission : simulateur rapide, **G1 humanoïde** ou **Go1 quadrupède** sous MuJoCo.
 
+## Projet 2 — Reconnaissance de bâtiment par le G1, détection YOLOX (`talos2/recon_g1/`)
+
+Le G1 entre dans un bâtiment inconnu de plain-pied (16 × 12 m : couloir, 6 pièces, portes de 1,2 m, mobilier),
+l'explore seul, et dresse la **carte des objets détectés** par sa caméra tête (classe COCO, position, pièce).
+Seul le contour extérieur du bâtiment lui est donné (emprise de mission) : ni le plan intérieur, ni les objets.
+
+- **Scène** (`building.py`) : murs, portes et plafond procéduraux (MjSpec) ; 22 objets Poly Haven CC0, dont 2 leurres
+  hors COCO (caisse militaire, boîte de munitions) ; une graine fait varier présence (p = 0,85), position (± 0,25 m)
+  et orientation (± 20°). G1 12 ddl Unitree + caméra `recon_cam` sur la tête (640 × 480, champ vertical 58°,
+  inclinée de 12°, ~ RealSense D435), rendue par `mujoco.Renderer` en RGB + profondeur.
+- **Marche** : politique Unitree `motion.pt` (`mujoco_g1/g1_policy.py`, inchangée), consignes vx ≤ 0,45 m/s, wz ≤ 0,6 rad/s.
+- **Exploration** (`explore.py`) : carte d'occupation 10 cm par un LiDAR à 5 nappes (`mj_multiRay`), frontières +
+  couverture caméra, Dijkstra (scipy) sur la carte gonflée de 0,42 m, poursuite pure, tour sur place à chaque cible.
+- **Détection** (`perception.py`) : YOLOX-S ONNX officiel (Apache-2.0) via onnxruntime, 2,5 images/s simulées ;
+  position = profondeur au 25e centile dans la boîte, rétroprojetée. **Fusion** (`tracker.py`) : un objet est confirmé
+  après ≥ 5 images de score moyen ≥ 0,45 ; au même endroit 3D, la classe la mieux étayée absorbe les autres.
+
+**Résultats** (`python -m talos2.recon_g1.mission --seeds 0 1 2 3 4 5`, fichiers `results/recon_g1/`) :
+
+| graine | trouvés / posés | faux positifs (mauvaise classe, leurre, rien) | doublons | chutes | contacts | durée (s) | sol vu par la caméra |
+|---|---|---|---|---|---|---|---|
+| 0 (réglage) | 16 / 21 | 10 (8, 2, 0) | 2 | 0 | 1 | 358 | 88 % |
+| 1 | 18 / 22 | 11 (8, 2, 1) | 4 | 0 | 1 | 384 | 90 % |
+| 2 | 17 / 21 | 13 (11, 1, 1) | 5 | 0 | 0 | 445 | 93 % |
+| 3 | 20 / 22 | 9 (6, 2, 1) | 2 | 0 | 0 | 360 | 89 % |
+| 4 | 19 / 22 | 6 (5, 0, 1) | 4 | 0 | 0 | 352 | 90 % |
+| 5 | 19 / 21 | 12 (8, 2, 2) | 4 | 0 | 0 | 398 | 89 % |
+
+- Graines 1–5 (non vues pendant le réglage) : **93 / 108 objets trouvés (86 %)**, 51 faux positifs (précision 65 %),
+  **0 chute**, 1 contact léger avec un meuble, les 7 zones visitées à chaque mission, erreur de position médiane
+  0,19–0,21 m. Toutes graines : 109 / 129 (84 %), 61 faux positifs.
+- Objets manqués (6 graines) : table basse `WoodenTable_01` 6/6 (vue comme « bench »), canapé `Sofa_01` 5/6,
+  petit téléviseur `television_02` 5/6 (vu surtout comme « laptop », comme l'ordinateur ancien posé à côté),
+  table nappée `dining_table` 3/12.
+- Faux positifs : surtout de **mauvaises classes sur de vrais meubles** (table nappée → « bed », table basse →
+  « bench ») et la caisse militaire → « suitcase » (9 faux positifs en 6 missions). C'est la limite d'un détecteur COCO
+  générique : pas de classe « caisse », « arme », « munitions ». Un affinage sur des images de la cible est nécessaire.
+- Sorties par graine : `camera_yolo.mp4` (caméra + boîtes, vert = objet confirmé ; hors git), `carte.png` (carte des
+  détections : vrai / faux positif / doublon, trajectoire, sol vu), `detections.json` (objets par pièce, verdicts,
+  vérité terrain, événements), `images/` (meilleure vue de chaque objet). Résumé : `resume.md`, `resume.json`.
+- Réglages (MIN_HITS, MIN_SCORE, fusion, marge 0,42 m) choisis en regardant la graine 0 seulement.
+- **YOLOX-M au lieu de YOLOX-S** (`--detector yolox_m --out results/recon_g1_yolox_m`, mêmes graines, mêmes
+  trajectoires car la navigation ne dépend pas des détections) : **122 / 129 (95 %)**, graines 1–5 : 103 / 108 (95 %),
+  63 faux positifs (précision 66 %), 0 chute ; ≈ 0,48 s par image sur CPU au lieu de ≈ 0,19 s. Les seuils du suivi
+  ont été réglés avec YOLOX-S. YOLOX-S reste le défaut (2,5 images/s tenables sur CPU) ; YOLOX-M est meilleur si
+  le calcul embarqué le permet.
+
+Limites : pose du robot = pose vraie du simulateur (en réel : SLAM LiDAR du G1) ; profondeur rendue sans bruit ;
+plain-pied sans escalier, portes ouvertes, sol plat ; pas de personne dans la scène (aucun modèle humain CC0 trouvé chez
+Poly Haven) ; le temps de calcul (≈ 0,2 s par image pour YOLOX-S sur CPU) n'est pas répercuté sur le temps simulé ;
+le G1 ne se relève pas après une chute (la mission s'arrête). Ancien travail « maison » de la racine (commit `bbe0eff^`) :
+non réutilisé, ses maillages (villa, appartement scanné, château) n'ont pas de licence vérifiable.
+
 ## Limites (à annoncer au jury)
 
 - **Relief atténué à 40 % sous MuJoCo** : la politique Unitree pré-entraînée ne franchit pas les pentes du terrain synthétique.
@@ -322,6 +375,8 @@ python -m talos2.mujoco_g1.run --seed 105 --relief 0.4 --delivery --viewer      
 python -m talos2.mujoco_g1.run --seed 105 --relief 0.4 --delivery --lidar3d         # sans affichage, LiDAR 3D
 python -m talos2.mujoco_g1.snapshots --seed 105              # images pour l'IHM
 python -m talos2.make_ihm --seeds 105 111                    # IHM -> ihm/talos_ihm.html
+python -m talos2.recon_g1.fetch                              # bâtiment : mobilier Poly Haven + poids YOLOX (vérifiés)
+python -m talos2.recon_g1.mission --seeds 0 1 2 3 4 5        # reconnaissance G1 + YOLOX -> results/recon_g1/
 ```
 
 L'IHM (`ihm/talos_ihm.html`, un seul fichier) montre carte de dessus, tracé, chemin planifié, temps restant, anomalies,
@@ -345,6 +400,7 @@ talos2/energy.py         bilan énergétique (modèle)
 talos2/sim.py            simulateur ponctuel en boucle fermée
 talos2/benchmark.py      benchmark sim ponctuel
 talos2/mujoco_g1/        pont MuJoCo : scène (MjSpec), politique G1, mission, LiDAR 3D, calibration, benchmark, images
+talos2/recon_g1/         projet 2 : bâtiment, caméra tête, YOLOX, exploration, carte des détections, métriques
 talos2/real_fetch.py     telechargement imagerie / MNT / OSM d'une zone reelle (cache data/real/)
 talos2/real_site.py      verite terrain reelle + cartes a niveaux d'information (sat / osm / dem)
 talos2/real_benchmark.py benchmark 2 zones x 12 departs x 5 niveaux
@@ -397,4 +453,20 @@ run_all.sh               reproduit tous les chiffres
   DeepMind), copiés dans `rl/models/`.
 - Chiffres constructeur : Unitree G1 (~35 kg, batterie 9 000 mAh 13S, ~2 h, charge des bras ~3 kg) ; Livox MID-360
   (champ vertical 59°).
+- **Reconnaissance de bâtiment G1 (`talos2/recon_g1/`)** :
+  - **YOLOX** (Megvii-BaseDetection, **Apache-2.0**, https://github.com/Megvii-BaseDetection/YOLOX) : poids ONNX
+    officiels `yolox_s.onnx` / `yolox_m.onnx` de la release `0.1.1rc0` (format ONNX, aucun pickle ; taille vérifiée
+    contre la release, graphe validé par `onnx.checker`, SHA-256 épinglé dans `recon_g1/fetch.py`) ; pré- et
+    post-traitement (`preproc`, `demo_postprocess`, NMS par classe) réécrits d'après `yolox/data/data_augment.py` et
+    `yolox/utils/demo_utils.py`. Poids entraînés sur **COCO 2017** (annotations CC BY 4.0, © COCO Consortium) ;
+    noms des 80 classes COCO repris tels quels.
+  - **Poly Haven** (https://polyhaven.com), **CC0** : mobilier et objets de la scène (fauteuils, chaises, canapés, lit,
+    tables, téléviseurs, plantes, vase, valise, ordinateur, bouteilles, micro-ondes, banc, horloge, caisse et boîte de
+    munitions). Téléchargés et convertis par `python -m talos2.recon_g1.fetch` dans `assets/recon/` (hors git) ; liste
+    et liens dans `assets/recon/CREDITS.md`. Convertisseur glTF → OBJ repris de `mujoco_g1/fetch_assets.py`.
+  - **ONNX Runtime** (Microsoft, MIT), **ONNX** (Apache-2.0), **OpenCV** (Apache-2.0), **SciPy** (BSD-3),
+    **imageio** + **imageio-ffmpeg** (BSD-2 ; binaire FFmpeg LGPL/GPL fourni par imageio-ffmpeg) pour la vidéo.
+  - Politique de marche et modèle G1 : `unitree_rl_gym` (voir ci-dessus).
+  - **Ultralytics YOLO** n'est **pas** utilisé (licence **AGPL-3.0** : toute diffusion, y compris en service réseau,
+    oblige à publier le code sous AGPL ; poids `.pt` = pickle). Il peut remplacer YOLOX si l'équipe accepte l'AGPL.
 - Le règlement impose de créditer tout élément tiers (une contribution non citée entraîne la disqualification).

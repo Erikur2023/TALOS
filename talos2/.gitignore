@@ -19,3 +19,6 @@ results/lab/**/*.seen
 # Modeles et textures Poly Haven telecharges (101 Mo) : python -m talos2.mujoco_g1.fetch_assets
 assets/presentation/**
 !assets/presentation/CREDITS.md
+# Mobilier Poly Haven et poids YOLOX telecharges : python -m talos2.recon_g1.fetch
+assets/recon/**
+!assets/recon/CREDITS.md

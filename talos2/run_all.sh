@@ -18,3 +18,7 @@ python -m talos2.real_fetch --site robotyne
 python -m talos2.real_benchmark --procs $P --out results/real
 python -m talos2.make_ihm --seeds 105 111
 python -m talos_app.datasets   # application C2 : donnees region
+# projet 2 : reconnaissance de batiment G1 + YOLOX (une graine par processus, puis resume)
+python -m talos2.recon_g1.fetch
+for s in 0 1 2 3 4 5; do python -m talos2.recon_g1.mission --seeds $s & done; wait
+python -m talos2.recon_g1.mission --summarize --seeds 0 1 2 3 4 5
