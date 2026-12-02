@@ -224,7 +224,7 @@ class QuadMission(G1Mission):
         d.qpos[:3] = [x0, y0, z + self.walker.home_z + 0.05]
         d.qpos[3:7] = [np.cos(self.yaw0 / 2), 0, 0, np.sin(self.yaw0 / 2)]
         self.walker.reset(d)
-        if os.environ.get("TALOS_FULLCOL", "1" if os.environ.get("TALOS_SCENE") == "real" else "0") == "1":
+        if os.environ.get("TALOS_FULLCOL", "1" if os.environ.get("TALOS_SCENE") in ("real", "sim", "presentation", "showcase") else "0") == "1":
             # collisions de tout le corps (ventre, cuisses, mollets) : le modele Playground « feetonly » ne fait toucher
             # le sol qu'aux pieds, si bien qu'un robot qui penche n'est retenu par rien et que le corps traverse le sol.
             body = [g for g in range(self.m.ngeom) if self.m.geom_group[g] == 5 and self.m.geom_conaffinity[g] == 0]

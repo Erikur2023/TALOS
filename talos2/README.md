@@ -368,6 +368,10 @@ run_all.sh               reproduit tous les chiffres
     réseaux d'actionneur du Go1 ; ses fichiers ont été lus comme tenseurs bruts, sans exécuter leur code.
 
 - Code de ce dossier : écrit pour le hackathon (numpy, scipy, matplotlib, mujoco, torch).
+- **Poly Haven** (https://polyhaven.com), **CC0 / domaine public** : modèles 3D et textures photoscannées de la scène
+  « présentation » (fougère, herbe, souches, rochers, caisses, barils, barrière). Téléchargés par
+  `python -m talos2.mujoco_g1.fetch_assets` dans `assets/presentation/` (hors git) ; liste et liens dans
+  `assets/presentation/CREDITS.md`.
 - **Unitree Robotics, BSD-3-Clause** (© 2016-2023 HangZhou YuShu TECHNOLOGY CO., LTD.), utilisés sans être copiés ici :
   - `unitree_rl_gym` : modèle `resources/robots/g1_description/g1_12dof.xml` + maillages, politique pré-entraînée
     `deploy/pre_train/g1/motion.pt`, boucle et gains de `deploy/deploy_mujoco/deploy_mujoco.py` + `configs/g1.yaml`

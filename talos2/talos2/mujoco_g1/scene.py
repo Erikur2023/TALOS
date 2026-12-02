@@ -30,16 +30,19 @@ def build(world, corridor_path, buffer_m=30.0, relief_scale=1.0, tree_height=5.0
         spec.option.timestep = 0.002
     else:
         spec = robot_spec
-    if os.environ.get("TALOS_SCENE", "simple") == "real":       # scene realiste (scenery.py) : sol texture, boue, rochers...
+    mode = os.environ.get("TALOS_SCENE", "simple").lower()
+    if mode in ("real", "sim", "presentation", "showcase"):
         from .scenery import dress
         crater = "anomalies" if type(world).__name__ == "RealWorld" else None
-        ids, stats = dress(spec, world, corridor_path, relief_scale, buffer_m, tree_height, crater_mode=crater,
-                           decor=os.environ.get("TALOS_DECOR", "1") == "1")
+        decor = (os.environ.get("TALOS_DECOR", "1") == "1") and (mode != "sim")
+        quality = os.environ.get("TALOS_QUALITY", "presentation" if decor else "sim").lower()
+        ids, stats = dress(spec, world, corridor_path, relief_scale, buffer_m, tree_height,
+                           crater_mode=crater, decor=decor, quality=quality)
         m = spec.compile()
         obst_geom = np.array([mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "obst_%d" % k) for k in ids], int)
         surf = stats.pop("_surface")
         info = {"obst_index": ids, "obst_geom": obst_geom, "relief_scale": relief_scale, "n_obst": len(ids), "spec": spec,
-                "scenery": stats, "surface": surf}
+                "scenery": stats, "surface": surf, "mode": mode, "quality": quality}
         return m, info
     # --- ciel / lumiere / materiaux ---
     spec.add_texture(name="sky", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
@@ -61,12 +64,16 @@ def build(world, corridor_path, buffer_m=30.0, relief_scale=1.0, tree_height=5.0
     # --- relief : hfield. Sommet j de la grille = centre de cellule (j+0.5) m, comme World.height_at ---
     n = world.n
     h = world.height * relief_scale
-    hmax = float(h.max()) + 1e-3
+    # MuJoCo ramene toujours les donnees du hfield a [0, 1] (min -> 0, max -> 1) : on encode donc h - hmin et on
+    # place le geom a z = hmin. Sans cela, une tuile reelle dont l'altitude descend sous 0 (ex. -0,73 m) donnait
+    # un sol physique decale de ~0,3 m par rapport a world.height_at : le Go2 tombait a la 1re seconde dans l'app.
+    hmin = float(h.min())
+    span = float(h.max()) - hmin + 1e-3
     hf = spec.add_hfield(name="terrain", nrow=n, ncol=n,
-                         size=[(n - 1) / 2 * world.res, (n - 1) / 2 * world.res, hmax, 1.0])
-    hf.userdata = (h / hmax).astype(np.float32).ravel().tolist()
+                         size=[(n - 1) / 2 * world.res, (n - 1) / 2 * world.res, span, 1.0])
+    hf.userdata = ((h - hmin) / span).astype(np.float32).ravel().tolist()
     spec.worldbody.add_geom(name="terrain", type=mujoco.mjtGeom.mjGEOM_HFIELD, hfieldname="terrain",
-                            pos=[n / 2 * world.res, n / 2 * world.res, 0], material="ground", group=G_GROUND,
+                            pos=[n / 2 * world.res, n / 2 * world.res, hmin], material="ground", group=G_GROUND,
                             friction=[0.9, 0.005, 0.0001])
 
     def hz(x, y):

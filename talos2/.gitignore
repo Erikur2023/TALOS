@@ -16,3 +16,6 @@ results/**/*.mp4
 # Verrou d'evaluation du banc d'essai
 results/lab/.evallock/
 results/lab/**/*.seen
+# Modeles et textures Poly Haven telecharges (101 Mo) : python -m talos2.mujoco_g1.fetch_assets
+assets/presentation/**
+!assets/presentation/CREDITS.md
