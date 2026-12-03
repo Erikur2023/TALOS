@@ -1,0 +1,55 @@
+{
+  "metriques": {
+    "plan": "maison de test",
+    "duree_s": 20,
+    "distance_m": 3,
+    "chutes": 0,
+    "pose": "vrai",
+    "objets_trouves": 2,
+    "objets_poses": 2,
+    "rappel": 1.0,
+    "precision": 1.0,
+    "faux_positifs": 0
+  },
+  "objets_par_piece": {
+    "nom secret du plan": [
+      {
+        "classe": "bouteille",
+        "x": 1.05,
+        "y": 2.05,
+        "image": "images/a.png",
+        "score_moyen": 0.8
+      },
+      {
+        "classe": "chaise",
+        "x": 6.05,
+        "y": 2.05,
+        "image": "images/b.png",
+        "score_moyen": 0.9
+      },
+      {
+        "classe": "objet perdu",
+        "x": 100,
+        "y": 100,
+        "score_moyen": 0.5
+      },
+      {
+        "classe": "sans photo",
+        "x": 1.25,
+        "y": 2.05,
+        "score_moyen": 0.3
+      }
+    ]
+  },
+  "trajectoire": [
+    [
+      1.0,
+      2.0
+    ],
+    [
+      2.0,
+      2.0
+    ]
+  ],
+  "evenements": []
+}

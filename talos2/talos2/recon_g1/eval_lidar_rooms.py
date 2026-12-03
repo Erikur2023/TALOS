@@ -44,13 +44,19 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--tmax", type=float, default=120.)
     p.add_argument("--interval", type=float, default=30.)
+    p.add_argument("--houses", action="store_true", help="utiliser une maison aleatoire")
+    p.add_argument("--pose", choices=['vrai', 'slam'], default='vrai')
     p.add_argument("--out", type=Path, default=Path("results/recon_g1_pieces/lidar_seed_0"))
     a = p.parse_args()
     if not np.isfinite(a.interval) or not np.isfinite(a.tmax) or a.interval <= 0 or a.tmax <= 0:
         p.error("les durees doivent etre positives et finies")
     a.out.mkdir(parents=True, exist_ok=True)
     verify_policy()
-    mission = Mission(a.seed, tmax=a.tmax, out_dir=str(a.out / "mission"), video=False)
+    plan = None
+    if a.houses:
+        from .housegen import random_plan
+        plan = random_plan(a.seed)
+    mission = Mission(a.seed, tmax=a.tmax, out_dir=str(a.out / "mission"), video=False, plan=plan, pose=a.pose)
     original_scan = mission.map.scan
     start_time = mission.d.time
     next_snapshot = a.interval
@@ -71,9 +77,9 @@ def main():
 
     mission.map.scan = scan_and_capture
     result = mission.run()
-    output = {"seed": a.seed, "tmax_s": a.tmax, "interval_s": a.interval,
+    output = {"seed": a.seed, "tmax_s": a.tmax, "interval_s": a.interval, "pose": a.pose, "houses": a.houses,
               "snapshots": snapshots, "mission_metrics": result["metriques"],
-              "limitations": "Pose vraie; plan fixe; correspondance sur cellules libres connues uniquement; "
+              "limitations": "Correspondance sur cellules libres connues uniquement; "
                              "les labels de pieces peuvent changer entre deux cartes."}
     (a.out / "evaluation.json").write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
 

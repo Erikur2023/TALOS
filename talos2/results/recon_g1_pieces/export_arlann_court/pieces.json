@@ -1,0 +1,138 @@
+{
+  "pieces": [
+    {
+      "id": 1,
+      "nom": "pièce 1",
+      "surface_m2": 11.35,
+      "centre": [
+        1.5251541850220267,
+        6.374933920704847
+      ],
+      "boite": [
+        0.0,
+        2.9000000000000004,
+        3.5,
+        8.600000000000001
+      ],
+      "objets": [],
+      "vue_pct": 11.1,
+      "detections_sans_image": []
+    },
+    {
+      "id": 2,
+      "nom": "pièce 2",
+      "surface_m2": 19.89,
+      "centre": [
+        4.408019105077929,
+        6.282126696832579
+      ],
+      "boite": [
+        2.9000000000000004,
+        0.9000000000000001,
+        6.1000000000000005,
+        12.0
+      ],
+      "objets": [],
+      "vue_pct": 58.0,
+      "detections_sans_image": []
+    },
+    {
+      "id": 3,
+      "nom": "pièce 3",
+      "surface_m2": 7.69,
+      "centre": [
+        6.854941482444734,
+        9.568205461638492
+      ],
+      "boite": [
+        5.300000000000001,
+        7.800000000000001,
+        8.9,
+        10.9
+      ],
+      "objets": [
+        "images/01_bureau_laptop.jpg",
+        "images/02_bureau_potted_plant.jpg"
+      ],
+      "vue_pct": 81.3,
+      "detections_sans_image": []
+    },
+    {
+      "id": 4,
+      "nom": "pièce 4",
+      "surface_m2": 2.47,
+      "centre": [
+        8.382388663967612,
+        8.523279352226721
+      ],
+      "boite": [
+        7.700000000000001,
+        7.1,
+        8.9,
+        9.8
+      ],
+      "objets": [
+        "images/00_bureau_chair.jpg"
+      ],
+      "vue_pct": 67.6,
+      "detections_sans_image": []
+    }
+  ],
+  "passages": [
+    {
+      "entre": [
+        1,
+        2
+      ],
+      "centre": [
+        3.416666666666667,
+        8.008333333333333
+      ],
+      "largeur_m": 1.2
+    },
+    {
+      "entre": [
+        2,
+        3
+      ],
+      "centre": [
+        5.260000000000001,
+        9.0
+      ],
+      "largeur_m": 1.0
+    },
+    {
+      "entre": [
+        3,
+        4
+      ],
+      "centre": [
+        7.709999999999999,
+        8.49
+      ],
+      "largeur_m": 1.5
+    },
+    {
+      "entre": [
+        3,
+        4
+      ],
+      "centre": [
+        8.395454545454546,
+        9.704545454545455
+      ],
+      "largeur_m": 1.1
+    }
+  ],
+  "couverture_pct": null,
+  "couverture_sol_connu_pct": 50.0,
+  "objets_non_attribues": [],
+  "methode": "rooms.segment_grid largeur 1,2 m ; fusion fragments adjacents < 2 m² ; fragments isolés < 2 m² non comptés ; affectation bord libre ≤ 0,3 m si non ambiguë",
+  "limites": [
+    "comptage des scans absent du format : aucun filtrage par nombre de scans",
+    "attribution près du bord sans garantie de visibilité à travers les obstacles",
+    "masque libre de référence absent",
+    "fragments isolés de moins de 2 m² non comptés : de petites pièces réelles peuvent être omises"
+  ],
+  "fragments_isoles_non_comptes": []
+}
