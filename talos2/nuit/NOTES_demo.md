@@ -18,3 +18,13 @@ Réplique : Quaternius, Ultimate Gun Pack (CC0), convertie par `python -m talos2
 - rendu présentation (couloir moins sombre, plinthes, cadres de porte) ;
 - rejeu photoréaliste Blender à partir de `poses.npz` ;
 - pitch deck.
+
+## 2. Rejeu photoréaliste Blender — FAIT (images), vidéo en cours
+- `python -m talos2.blender.export_scene` : exporte la scène de la démo (144 géométries, 106 maillages, 75 textures) et
+  les poses des 371 images (`results/blender_demo/`, 68 Mo, hors git).
+- `blender -b -P talos2/blender/render_blender.py -- --scene results/blender_demo --frames 60,170,300 --samples 64` :
+  reconstruit la scène dans Blender 5.3, anime chaque corps avec les poses MuJoCo (aucun recalcul physique), lumières
+  et caméra suiveuse, rendu Cycles sur CPU (le GPU est pris par l'entraînement d'Antigravity) : ~20 s par image à 64
+  échantillons en 1280 × 720. Images : `results/blender_images/`. Corrections : couleurs sRGB → linéaire, puissance
+  des lampes, faces coplanaires des murs (bandes noires).
+- Séquence (une image sur deux, 32 échantillons) puis vidéo `demo_blender.mp4` : dossier partagé `nuit/demo/`.
