@@ -47,3 +47,12 @@ de personne ; essais réels avec répliques inertes. `perception.py` n'est pas t
 | 0 | 0,096 | 0,155 |
 | 1 | 0,226 | 0,312 |
 | 2 | 0,321 | 0,427 |
+
+## Détecteur de poignée / porte (lancé le 3/12 à 11:20)
+But : remplacer la détection **simulée** de la béquille dans `poignee/mission_porte.py` (Mathis) par un vrai
+détecteur. Modèle séparé du détecteur principal (2 classes Open Images V7 : « Door handle », « Door »), même chaîne
+D-FINE-S, mêmes règles (aucun poids détecteur pré-entraîné).
+- Données : `python -m talos2.detection.openimages_subset --classes "Door handle,Door" --meta ../data/openimages/meta --out ../data/openimages_porte --train-cap 4000 --eval-cap 800`
+- `openimages_subset.py --classes`, `train_dfine.py --name` (nombre de classes lu dans `train.json`), `evaluate.py`
+  lit les noms de classes dans l'annotation : les trois scripts servent aux deux détecteurs.
+- Validation Open Images : seulement 30 images avec une poignée (la classe est rare) ; le test servira aussi.

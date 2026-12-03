@@ -86,6 +86,7 @@ def match(dets, gts, crowd, thr=0.5):
 
 def evaluate(model, ann: Path, img_dir: Path, score: float, limit: int | None = None):
     coco = json.loads(ann.read_text())
+    names = [c["name"] for c in sorted(coco["categories"], key=lambda c: c["id"])] or CLASSES
     by_img = defaultdict(list)
     for a in coco["annotations"]:
         by_img[a["image_id"]].append(a)
@@ -105,10 +106,10 @@ def evaluate(model, ann: Path, img_dir: Path, score: float, limit: int | None = 
         crowd = [((a["bbox"][0], a["bbox"][1], a["bbox"][0] + a["bbox"][2], a["bbox"][1] + a["bbox"][3]), a["category_id"])
                  for a in anns if a.get("iscrowd")]
         tp, fp, fn = match([((d[0], d[1], d[2], d[3]), d[4], d[5]) for d in dets if d[4] >= score], gts, crowd)
-        for k in range(len(CLASSES)):
+        for k in range(len(names)):
             TP[k] += tp[k]; FP[k] += fp[k]; FN[k] += fn[k]
     per = {}
-    for k, name in enumerate(CLASSES):
+    for k, name in enumerate(names):
         p = TP[k] / max(1, TP[k] + FP[k])
         r = TP[k] / max(1, TP[k] + FN[k])
         per[name] = {"precision": round(p, 3), "rappel": round(r, 3), "vrais": TP[k], "faux_positifs": FP[k],

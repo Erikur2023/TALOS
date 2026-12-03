@@ -13,7 +13,7 @@ __include__: [
 
 output_dir: OUTPUT_DIR
 
-num_classes: 11
+num_classes: NUM_CLASSES
 remap_mscoco_category: False
 
 DFINE:

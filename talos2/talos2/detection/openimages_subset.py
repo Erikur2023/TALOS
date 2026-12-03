@@ -135,15 +135,18 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=32)
     ap.add_argument("--splits", default="validation,test,train")
+    ap.add_argument("--classes", default=",".join(CLASSES), help="noms Open Images séparés par des virgules")
+    ap.add_argument("--meta", type=Path, default=None, help="dossier des CSV Open Images déjà téléchargés (défaut <out>/meta)")
     a = ap.parse_args(argv)
-    meta = a.out / "meta"
+    classes = [c.strip() for c in a.classes.split(",") if c.strip()]
+    meta = a.meta or a.out / "meta"
     meta.mkdir(parents=True, exist_ok=True)
 
     names = {}
     with open(fetch(META["classes"], meta / "classes.csv"), newline="", encoding="utf-8") as f:
         for mid, name in csv.reader(f):
             names[name] = mid
-    mids = {names[c]: k for k, c in enumerate(CLASSES)}
+    mids = {names[c]: k for k, c in enumerate(classes)}
 
     for split in a.splits.split(","):
         boxes = fetch(META[f"{split}_boxes"], meta / f"{split}_boxes.csv")
@@ -163,7 +166,7 @@ def main(argv=None) -> int:
                 if n % 500 == 0:
                     log(f"{split}: {n}/{len(sel)} images ({n / (time.time() - t0):.1f}/s)")
         coco = {"images": [], "annotations": [],
-                "categories": [{"id": k, "name": c} for k, c in enumerate(CLASSES)],
+                "categories": [{"id": k, "name": c} for k, c in enumerate(classes)],
                 "info": {"description": "Open Images V7 subset (TALOS)", "license": "annotations CC BY 4.0; images CC BY 2.0"}}
         aid = 0
         with open(a.out / f"manifest_{split}.csv", "w", newline="", encoding="utf-8") as mf:
@@ -184,7 +187,7 @@ def main(argv=None) -> int:
         (a.out / f"{split}.json").write_text(json.dumps(coco))
         per_cls = defaultdict(int)
         for an in coco["annotations"]:
-            per_cls[CLASSES[an["category_id"]]] += 1
+            per_cls[classes[an["category_id"]]] += 1
         log(f"{split}: {len(coco['images'])} images, {aid} boîtes, par classe {dict(per_cls)}, "
             f"{len(sel) - len(sizes)} échecs")
     return 0
