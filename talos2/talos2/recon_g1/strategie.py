@@ -25,10 +25,12 @@ from .rooms import segment_free
 class StrategiePieces:
     nom = "pieces"
 
-    def __init__(self, largeur_porte=1.2, min_cells=15, min_cells_recoins=4):
+    def __init__(self, largeur_porte=1.2, min_cells=15, min_cells_recoins=4, min_cells_seconde=30):
         self.largeur_porte = largeur_porte
         self.min_cells = min_cells
         self.min_cells_recoins = min_cells_recoins
+        self.min_cells_seconde = min_cells_seconde
+        self.deja_reprises = []    # centres des zones déjà reprises une fois (seconde chance)
         self.journal = []          # un élément par choix de cible (lu par la mission pour le rapport)
 
     def _piece_du_robot(self, labels, robot_xy):
@@ -70,6 +72,10 @@ class StrategiePieces:
             grappes.append((float(score[j]), cells[j], len(cells), piece))
         if not grappes:
             ch = M.choose_goal(g, robot_xy, min_cells=self.min_cells_recoins)     # dernier passage : les recoins
+            if ch is None and self._seconde_chance(M):
+                ch = M.choose_goal(g, robot_xy, min_cells=self.min_cells_recoins)
+                self.journal.append(dict(piece_robot=ici, choix="seconde chance" if ch else "fin", n_pieces=len(seg.rooms)))
+                return ch
             self.journal.append(dict(piece_robot=ici, choix="recoin" if ch else "fin", n_pieces=len(seg.rooms)))
             return ch
         meme = [gr for gr in grappes if ici > 0 and gr[3] == ici]
@@ -77,6 +83,37 @@ class StrategiePieces:
         self.journal.append(dict(piece_robot=ici, piece_cible=choix[3], choix="meme piece" if meme else "piece suivante",
                                  n_pieces=len(seg.rooms), n_cibles=len(grappes)))
         return to_xy(choix[1]), choix[2]
+
+
+def _cle(c):
+    return np.asarray(c, float)
+
+
+StrategiePieces._cle = staticmethod(_cle)
+
+
+def _seconde_chance(self, M) -> bool:
+    """Après un tour sur place, la mission « bloque » les cibles à 1,5 m autour, même si la caméra ne les a pas vues
+    (masquées par un meuble). Quand plus rien n'est à voir, on débloque UNE FOIS chaque grande zone de sol libre
+    jamais vue (>= 0,3 m²) ; elle redevient une cible. Chaque zone n'est reprise qu'une fois : la fouille finit."""
+    oubli = M.free() & ~M.seen & M.fence & M.blocked
+    lab, n = ndimage.label(oubli, structure=np.ones((3, 3)))
+    rendu = False
+    for k in range(1, n + 1):
+        cells = np.argwhere(lab == k)
+        if len(cells) < self.min_cells_seconde:
+            continue
+        c = cells.mean(0)
+        if any(np.hypot(*(c - d)) * RES < 1.0 for d in self.deja_reprises):
+            continue
+        self.deja_reprises.append(c)
+        zone = lab == k
+        M.blocked &= ~ndimage.binary_dilation(zone, iterations=8)
+        rendu = True
+    return rendu
+
+
+StrategiePieces._seconde_chance = _seconde_chance
 
 
 def creer(nom: str | None):

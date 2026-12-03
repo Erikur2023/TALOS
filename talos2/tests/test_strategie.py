@@ -50,3 +50,25 @@ def test_passe_a_la_piece_suivante_quand_la_sienne_est_finie():
 def test_creer():
     assert creer(None) is None and creer("proche") is None
     assert isinstance(creer("pieces"), StrategiePieces)
+
+
+def test_seconde_chance_une_seule_fois():
+    M = _carte_deux_pieces()
+    ii, jj = np.meshgrid(np.arange(M.shape[0]), np.arange(M.shape[1]), indexing="ij")
+    x = X.to_xy(np.stack([ii, jj], -1))[..., 0]
+    y = X.to_xy(np.stack([ii, jj], -1))[..., 1]
+    dedans = (x > 0.1) & (x < 7.9) & (y > 0.1) & (y < 3.9)
+    M.passes[dedans & (x >= 4.06)] = 5                    # B entièrement connue (plus de frontière)...
+    M.hits[~dedans & (x > -0.5) & (x < 8.5) & (y > -0.5) & (y < 4.5)] = 5
+    M.seen[M.free() & (x >= 4.0)] = True                   # ... et vue ; il ne reste que le recoin de A, bloqué
+    M.blocked[:] = False
+    M.blocked |= M.free() & ~M.seen                         # la mission a « bloqué » le recoin sans l'avoir vu
+    robot = (3.4, 2.0)
+    g = M.plan_graph(robot)
+    assert M.choose_goal(g, robot) is None                  # stratégie d'origine : fouille finie, recoin oublié
+    s = StrategiePieces()
+    ch = s.choose_goal(M, g, robot)
+    assert ch is not None and ch[0][0] < 2.0 and s.journal[-1]["choix"] == "seconde chance"
+    M.blocked |= M.free() & ~M.seen                         # re-bloqué sans être vu : pas de troisième essai
+    g = M.plan_graph(robot)
+    assert s.choose_goal(M, g, robot) is None
