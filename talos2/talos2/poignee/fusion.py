@@ -30,7 +30,6 @@ from .sequence import STANDOFF_X, STANDOFF_Y, OPEN_OK_DEG, Params, _handle_frame
 
 W, H = 9.0, 5.2
 MARGE_NAV = 0.55     # rayon de sécurité autour du robot pour la planification (demi-largeur G1 ~0,25 m + 0,30 m)
-X.ROBOT_R = MARGE_NAV
 DOOR = dict(door_x=4.5, hinge_y=3.0)
 OBJETS = [  # (modèle Poly Haven CC0, x, y, cap en degrés)
     ("Sofa_01", 1.6, 4.55, 180), ("potted_plant_01", 0.5, 0.5, 0), ("ArmChair_01", 2.6, 0.7, 90),
@@ -89,7 +88,8 @@ def yaw_of(q):
 
 class Demo:
     def __init__(self, out, detector="yolox_s", main="dex3", percu=False, graine=0):
-        self.out = out
+        X.ROBOT_R = MARGE_NAV    # marge de navigation de cette démo (réglée ici et pas à l'import : ne pas changer
+        self.out = out           # le réglage de la mission de reconnaissance quand on importe seulement ce module)
         os.makedirs(out, exist_ok=True)
         self.main = main
         self.porte = Porte(**DOOR)
