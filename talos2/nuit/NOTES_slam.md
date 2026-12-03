@@ -87,3 +87,19 @@ erreur transitoire (cause non vérifiée ; couloir long probable, cf. faiblesse 
 s'accumule.
 Maison 2 (`--seeds 2`, `results/slam_odometrie_maisons_2`) : 146 m, APE médiane 4,3 cm, max 8,7 cm, cap max 1,16°,
 erreur finale 1,1 cm (dérive 0,01 %). Sur les 3 maisons : APE médiane 1,6 / 9,0 / 4,3 cm.
+
+## Fouille complète, robot commandé par la pose SLAM (3 déc., plan d'équipe § 5.1)
+Commande, une graine par processus, 3 en parallèle :
+`python -m talos2.recon_g1.mission --houses --seeds N --pose slam --sorties-fouille --no-video --tmax 1500 --out results/fouille_test`.
+La carte, l'exploration et le placement des objets utilisent la pose KISS-ICP. La pose vraie ne sert qu'aux erreurs ci-dessous.
+
+| maison | fin | durée simulée | distance | objets trouvés | fausses alertes | chutes | contacts | APE médiane / max | erreur finale | cap max | calcul |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | maison entièrement fouillée | 248 s | 40 m | 17 / 17 | 9 | 0 | 4 | 1,4 / 5,7 cm | 2,6 cm | 0,97° | 21 min |
+| 1 | maison entièrement fouillée | 518 s | 91 m | 28 / 33 | 17 | 0 | 0 | 9,2 / 17,6 cm | 9,3 cm | 2,04° | 48 min |
+| 2 | maison entièrement fouillée | 779 s | 151 m | 36 / 40 | 16 | 0 | 0 | 4,4 / 9,6 cm | 1,7 cm | 0,99° | 69 min |
+
+Aucune graine ne dépasse le seuil de 30 cm fixé par le plan d'équipe. La maison 1 reste la plus difficile, comme
+avec l'odométrie seule (9 cm de médiane, même ordre). Les 3 dossiers contiennent `grille.npz` (de 110 x 130 à
+220 x 150 cases), `nuage_3d.npz` (de 231 000 à 586 000 points, z de −0,2 à 2,6 m) et `trajectoire.npz` (10 Hz).
+Calcul : environ 5 fois le temps simulé, avec 3 missions en parallèle sur 16 cœurs.
