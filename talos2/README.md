@@ -117,3 +117,9 @@ Le règlement impose de créditer tout élément tiers (sinon disqualification).
 - ONNX Runtime (MIT), ONNX (Apache-2.0), OpenCV (Apache-2.0), SciPy (BSD-3), NumPy (BSD-3), Matplotlib (PSF),
   Pillow (HPND), trimesh (MIT), imageio + imageio-ffmpeg (BSD-2 ; binaire FFmpeg LGPL/GPL).
 - **Ultralytics YOLO n'est pas utilisé** (AGPL-3.0).
+- **D-FINE** (Peterande, Apache-2.0, https://github.com/Peterande/D-FINE, commit 956d170) : détecteur D-FINE-S affiné
+  (`talos2/detection/`), backbone HGNetV2-B0 initialisé avec les poids ImageNet publiés par D-FINE ; aucun poids
+  COCO ni Objects365. Code D-FINE cloné à part, non redistribué.
+- **Open Images V7** (Google, annotations CC BY 4.0, images CC BY 2.0,
+  https://storage.googleapis.com/openimages/web/factsfigures_v7.html) : sous-ensemble de 11 classes pour l'affinage ;
+  auteur et licence de chaque image dans `manifest_*.csv` (dossier partagé `nuit/detection/`).
