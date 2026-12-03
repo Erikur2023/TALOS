@@ -107,12 +107,12 @@ def _handle_frame(m, d, porte, handle_angle=None):
     return org, R, Rd
 
 
-def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25, seed=0, trace=False, gros_plan=False):
+def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25, seed=0, trace=False, gros_plan=False, robot_cls=None):
     """Joue la séquence sur une porte. Retourne un dict de métriques (et écrit une vidéo si `video`)."""
     t0 = time.time()
     m, info = build(porte, visuel=video is not None)
     d = mujoco.MjData(m)
-    R = Robot(m)
+    R = (robot_cls or Robot)(m)
     rng = np.random.default_rng(seed)
     # Position d'arrêt devant la porte, relative à la béquille (fin de la navigation) + bruit de placement 2 cm
     y_grip = porte.hinge_y - porte.width + 0.065 + prm.gy
