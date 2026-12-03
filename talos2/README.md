@@ -108,6 +108,9 @@ Le règlement impose de créditer tout élément tiers (sinon disqualification).
   `deploy/pre_train/g1/motion.pt`, boucle et gains de `deploy_mujoco.py` + `configs/g1.yaml` (réécrits en classe dans
   `talos2/mujoco_g1/g1_policy.py`). Clonés à part, non redistribués.
 - **MuJoCo** (Google DeepMind, Apache-2.0) : simulation, rendu caméra, rayons LiDAR.
+- **MuJoCo Warp** (`mujoco-warp`, Google DeepMind et NVIDIA, Apache-2.0, https://github.com/google-deepmind/mujoco_warp)
+  et **NVIDIA Warp** (`warp-lang`, Apache-2.0) : simulation de la scène de porte en lot sur GPU pour l'entraînement
+  (`talos2/poignee/gpu`). **PyTorch** (BSD-3) : contrôleur et politiques GR00T exécutés en lot sur GPU.
 - **YOLOX** (Megvii-BaseDetection, Apache-2.0, https://github.com/Megvii-BaseDetection/YOLOX) : poids ONNX officiels
   `yolox_s` / `yolox_m` (release 0.1.1rc0, SHA-256 épinglé dans `recon_g1/fetch.py`) ; pré- et post-traitement réécrits
   d'après `yolox/data/data_augment.py` et `yolox/utils/demo_utils.py`. Poids entraînés sur **COCO 2017** (annotations
