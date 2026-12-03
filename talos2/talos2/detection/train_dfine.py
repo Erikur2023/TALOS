@@ -37,7 +37,7 @@ def main(argv=None) -> int:
         cfg = cfg.replace(k, v)
     dst = dfine / "configs" / "dfine" / "custom" / "talos_s.yml"
     dst.write_text(cfg, encoding="utf-8")
-    cmd = [sys.executable, "train.py", "-c", str(dst), "--use-amp", "--seed", str(a.seed)]
+    cmd = [sys.executable, str(HERE / "_dfine_entry.py"), "train.py", "-c", str(dst), "--use-amp", "--seed", str(a.seed)]
     if a.resume:
         cmd += ["-r", str(a.resume.resolve())]
     print(" ".join(cmd), flush=True)
