@@ -28,3 +28,17 @@ def test_niveau_alerte():
     assert niveau("Knife", 0.85) == "alerte"
     assert niveau("Laptop", 0.9) == "objet"
     assert niveau("Rifle", 0.3) == "ignore"
+
+
+def test_detecter_poignees_interface():
+    import os
+    import numpy as np
+    import pytest
+    from talos2.detection import porte
+    if not any(c and os.path.exists(c) for c in porte._CANDIDATS):
+        pytest.skip("modèle porte absent")
+    rgb = np.full((480, 640, 3), 128, np.uint8)
+    out = porte.detecter_poignees(rgb)
+    assert isinstance(out, list)
+    for b in out:
+        assert b["classe"] in ("door", "door_handle") and len(b["boite"]) == 4 and 0 <= b["score"] <= 1

@@ -147,3 +147,27 @@ Conclusion honnête :
   au-delà de 1,5 m, fausses poignées à 1 m (rosace / cylindre). On ne la branche pas.
 - Sans robot masqué (caméra extérieure), le détecteur prend la tête et les bras du G1 pour des poignées : à ne
   jamais utiliser sur une vue où le robot apparaît.
+
+## `detecter_poignees(rgb)` pour le PC 1 (3/12, 15:00) — `talos2/detection/porte.py`
+Interface demandée dans la boîte aux lettres : `detecter_poignees(rgb HxWx3 uint8) -> [{"boite": (x0, y0, x1, y1),
+"classe": "door" | "door_handle", "score": float}]`, seuils porte 0,5 / poignée 0,3, 2e passe de recherche de
+poignée dans un recadrage de la porte (`recadrer=True`). Modèle : `TALOS_PORTE_ONNX` ou
+`~/Documents/TALOS/data/modeles/dfine_s_porte_oi2.onnx` ou le partage `nuit\detection\`.
+
+Mesure sur la **caméra tête de `mission_porte.py`** (`_tete` : pelvis + 0,44 m, inclinée de 25° vers le bas,
+fovy 75°, 640x480), portes `Porte.tirer_varie` (graines 100–119), robot face à la porte ±0,15 rad, décalage
+latéral ±0,4 m, mains Dex3-1 (les fichiers Dex5 ne sont pas sur ce PC, la caméra est la même) :
+
+| distance | poignée trouvée, image entière | avec recadrage | fausses poignées | porte ≥ 0,5 |
+|---|---|---|---|---|
+| 1,0 m | 4 / 20 | 4 / 20 | 0 | 1 / 20 |
+| 1,5 m | 2 / 20 | 2 / 20 | 0 | 8 / 20 |
+| 2,0 m | 0 / 20 | 0 / 20 | 0 | 14 / 20 |
+| 3,0 m | 0 / 20 | 1 / 20 | 1 | 18 / 20 |
+
+Lecture : **la poignée apprise ne sert à rien sur cette caméra** (béquilles fines, sombres sur portes claires,
+très différentes des photos Open Images ; le recadrage n'aide pas). **La porte est utile de 2 à 3 m** (32/40) pour
+orienter la recherche ; à 1 m elle remplit l'image et sort du cadre (1/20). Recommandation au PC 1 : utiliser la
+boîte « door » (≥ 2 m) comme zone de recherche / direction, jamais la boîte « door_handle ». Pour aller plus loin :
+images de synthèse des portes `tirer_varie` étiquetées automatiquement (projection du levier, déjà écrite pour ce
+test) et réentraînement — non fait.
