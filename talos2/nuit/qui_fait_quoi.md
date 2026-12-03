@@ -1,4 +1,4 @@
-# Qui fait quoi — état au 3 déc. 2026, ~13:00
+# Qui fait quoi — état au 3 déc. 2026, ~11:15
 
 Source : branches `origin/*`, PR GitHub, notes `talos2/nuit/`. Le dossier partagé (`\\100.92.119.114\talos_shared`)
 n'était pas lisible depuis le PC d'Arlann à cette heure (accès refusé depuis le redémarrage) : `yurri.md` et
@@ -13,7 +13,7 @@ n'était pas lisible depuis le PC d'Arlann à cette heure (accès refusé depuis
 | Yurii (Codex) | `codex/nuit` | `recon_g1/rooms.py` : segmentation de la grille en **pièces et passages** (7/7 pièces plan fixe, bon nombre de pièces sur 12 maisons, cartes idéales seulement) ; rapport HTML `ihm/generate.py` | pas de PR |
 | Yurii (Codex) | `codex/yurii` | copie de `demo/nuit` + « Test Dex5 and filter close detections » (10:22) | pas de PR |
 | Arlann (Claude) | `slam/nuit`, PR #4 | LiDAR 3D simulé (MID-360) + odométrie KISS-ICP, `mission --pose slam` (APE ~2 cm, 0 chute) | brouillon, campagne en cours |
-| Arlann (Claude) | `detection/nuit`, PR #5 | détecteur D-FINE-S sur Open Images V7 (11 classes, sans poids Objects365), éval P/R, ONNX | entraînement fin ~12:15–13:00 |
+| Arlann (Claude) | `detection/nuit`, PR #5 | détecteur D-FINE-S sur Open Images V7 (11 classes, sans poids Objects365), éval P/R, ONNX | entraînement fin prévue ~12:15 |
 | Arlann (Claude) | `poignee/arlann`, PR #6 | script d'évaluation de la poignée seulement (vers `demo/nuit`) | à prendre ou fermer par Mathis |
 
 ## Ce qui manque (constaté dans le code)
@@ -28,7 +28,7 @@ n'était pas lisible depuis le PC d'Arlann à cette heure (accès refusé depuis
 - **Intégration** : 6 branches divergentes, aucune n'est dans `main` ; la démo finale doit réunir reco + SLAM +
   détecteur + porte.
 
-## Répartition proposée (à partir de 13:00)
+## Répartition proposée (à partir de 11:30)
 
 | Qui | Sujet | Brief | Fichiers à soi |
 |---|---|---|---|
