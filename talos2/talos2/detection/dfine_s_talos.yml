@@ -70,7 +70,7 @@ lr_warmup_scheduler:
 
 train_dataloader:
   total_batch_size: BATCH
-  num_workers: 6
+  num_workers: WORKERS
   dataset:
     img_folder: IMG_DIR
     ann_file: TRAIN_JSON

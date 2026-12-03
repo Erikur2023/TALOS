@@ -25,13 +25,14 @@ def main(argv=None) -> int:
     ap.add_argument("--epochs", type=int, default=24)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=3, help="processus DataLoader (~2 Go de mémoire engagée chacun sous Windows)")
     ap.add_argument("--resume", type=Path, default=None)
     a = ap.parse_args(argv)
     dfine, data, out = a.dfine.resolve(), a.data.resolve(), a.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     stop_aug = max(1, a.epochs - 2)                  # 2 dernières époques sans augmentation forte (comme D-FINE)
     cfg = (HERE / "dfine_s_talos.yml").read_text(encoding="utf-8")
-    for k, v in {"OUTPUT_DIR": out.as_posix(), "EPOCHS": str(a.epochs), "BATCH": str(a.batch), "LR_DROP": str(int(a.epochs * 0.8)),
+    for k, v in {"OUTPUT_DIR": out.as_posix(), "EPOCHS": str(a.epochs), "BATCH": str(a.batch), "WORKERS": str(a.workers), "LR_DROP": str(int(a.epochs * 0.8)),
                  "STOP_AUG": str(stop_aug), "IMG_DIR": (data / "images").as_posix(),
                  "TRAIN_JSON": (data / "train.json").as_posix(), "VAL_JSON": (data / "validation.json").as_posix()}.items():
         cfg = cfg.replace(k, v)
