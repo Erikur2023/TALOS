@@ -24,8 +24,10 @@ from .controle import Robot
 from .scene import Porte, build, THICK
 
 OPEN_OK_DEG = 30.0
+BLOQUE_S = 1.5        # poussée sans que la porte bouge (< 2°) pendant 1,5 s après déverrouillage tenté : fermée à clé
 STANDOFF_X = 0.40     # distance nominale pelvis -> face de la porte (m)
 STANDOFF_Y = 0.16     # décalage latéral nominal pelvis -> point de prise (m) (épaule droite devant la béquille)
+CROISE_Y = 0.20       # béquille à gauche, main droite croisée : béquille 20 cm à gauche du bassin (test_main.py)
 
 # Paume vers le bas, doigts vers +x (porte), axe index-majeur le long de la béquille (+y)
 R_TOP = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])
@@ -101,14 +103,15 @@ def _handle_frame(m, d, porte, handle_angle=None):
     hb = m.body("handle").id
     door = m.body("door_leaf").id
     Rd = d.xmat[door].reshape(3, 3)
-    org = d.xpos[hb] + Rd @ np.array([-0.05, 0.0, 0.0])   # milieu de la barre en x
+    org = d.xpos[hb] + Rd @ np.array([-porte.lever_gap, 0.0, 0.0])   # milieu de la barre en x
     a = d.qpos[m.joint("handle_hinge").qposadr[0]] if handle_angle is None else handle_angle
-    R = Rd @ rotx(-a)            # béquille abaissée : rotation autour de -x
+    sg = 1.0 if porte.cote == "droite" else -1.0
+    R = Rd @ rotx(-sg * a)       # béquille abaissée : rotation autour de -x (+x pour une porte en miroir)
     return org, R, Rd
 
 
 def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25, seed=0, trace=False, gros_plan=False, robot_cls=None,
-            etat=None, hook=None, release=True, scene_kw=None):
+            etat=None, hook=None, release=True, scene_kw=None, detecte_cle=False):
     """Joue la séquence sur une porte. Retourne un dict de métriques (et écrit une vidéo si `video`)."""
     t0 = time.time()
     rng = np.random.default_rng(seed)
@@ -119,9 +122,15 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
     else:                        # démo fusionnée : robot déjà devant la porte (m, info, d, R), pas de remise à zéro
         m, info, d, R = etat
     # Position d'arrêt devant la porte, relative à la béquille (fin de la navigation) + bruit de placement 2 cm
-    y_grip = porte.hinge_y - porte.width + 0.065 + prm.gy
+    sg = 1.0 if porte.cote == "droite" else -1.0
+    if sg > 0:
+        y_grip = porte.hinge_y - porte.width + 0.065 + prm.gy
+        off_y = STANDOFF_Y
+    else:                        # porte en miroir : béquille au bord gauche, barre vers la droite ; main droite croisée
+        y_grip = porte.hinge_y - 0.065 - prm.gy
+        off_y = -CROISE_Y
     xy = (porte.door_x - STANDOFF_X + prm.stand_x + rng.normal(0, 0.02),
-          y_grip + STANDOFF_Y + prm.stand_y + rng.normal(0, 0.02))
+          y_grip + off_y + prm.stand_y + rng.normal(0, 0.02))
     if etat is None:
         R.reset(m, d, xy=xy, yaw=float(rng.normal(0, 0.02)))
     hq, dq_, lq = info["handle_q"], info["door_q"], info["latch_q"]
@@ -146,7 +155,7 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
     n = int(round(T / 0.02))
     bounds = np.cumsum([0] + [p[1] for p in phases])
     Rg = R_TOP @ roty(prm.pitch) @ rotz(prm.yaw)          # orientation de prise dans le repère béquille
-    g_local = np.array([prm.gx, prm.gy, prm.gz])
+    g_local = np.array([prm.gx, sg * prm.gy, prm.gz])
     res = dict(fell=False, max_handle_deg=0.0, max_door_deg=0.0, unlatched=False, max_tilt_deg=0.0,
                ik_err_max=0.0, t_unlatch=None)
     palm_start = None
@@ -185,14 +194,20 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
                 R.grip = prm.grip
                 org, Rh2, _ = _handle_frame(m, d, porte, handle_angle=prm.press * s)
                 target = (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over * s])), Rh2 @ Rg)
+        elif name == "push" and res.get("abandon"):
+            R.grip = 0.0                 # porte jugée fermée à clé : on lâche, on reste sur place
+            R.cmd[:] = 0.0
+            R.set_right_arm(R.arm_tgt[7:] * 0.97 + 0.03 * np.array([0.05, -0.15, 0.0, 1.3, 0, 0, 0]))
         elif name == "push":
             R.grip = prm.grip
+            if detecte_cle and a * phases[ph][1] > BLOQUE_S and np.degrees(d.qpos[dq_]) < 2.0:
+                res["abandon"] = "fermee a cle"   # mesuré par le robot : angle de porte (le robot sent la porte bouger)
             R.cmd[0] = prm.vx * min(1.0, a * 3)
             # repère porte à angle (courant + avance), béquille tenue à `press`
             ang = d.qpos[dq_] + prm.lead * min(1.0, a * 4)
             door = m.body("door_leaf").id
             hinge = d.xpos[door]
-            Rz = rotz(ang - d.qpos[dq_])
+            Rz = rotz(sg * (ang - d.qpos[dq_]))
             org, Rh2, _ = _handle_frame(m, d, porte, handle_angle=prm.press)
             p = hinge + Rz @ (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over])) - hinge)
             target = (p, Rz @ Rh2 @ Rg)
@@ -227,6 +242,7 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
             frames.append(rend.render().copy())
     res["final_door_deg"] = round(float(np.degrees(d.qpos[dq_])), 1)
     res["success"] = bool(not res["fell"] and res["max_door_deg"] >= OPEN_OK_DEG)
+    res["abandon"] = res.get("abandon")
     res["max_handle_deg"] = round(res["max_handle_deg"], 1)
     res["max_door_deg"] = round(res["max_door_deg"], 1)
     res["max_tilt_deg"] = round(res["max_tilt_deg"], 1)
