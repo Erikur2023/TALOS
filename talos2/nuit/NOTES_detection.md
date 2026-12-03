@@ -120,3 +120,30 @@ regroupées) ou couteau ≥ 0,8 ; **« à vérifier »** entre 0,5 et ces seuils
 alarme). Limite honnête : le couteau à 0,8 ne garde que 30 % de rappel ; la vraie protection contre les manqués
 est le niveau « à vérifier », et ces seuils ne sont validés que sur nos rendus MuJoCo, pas sur des images réelles
 d'intérieur.
+
+## Détecteur poignée / porte : résultats (3/12, 14:20)
+Fin d'entraînement 13:49 (12 époques, 1 h 38), meilleur point époque 10 (validation mAP 50:95 0,230).
+ONNX `dfine_s_porte_oi2.onnx` (hors git), SHA-256 `ba3b00120dc80dd02d349b95b26a0f171e7984d8885e19bceb3e6f9d73093054`.
+
+**Open Images test** (600 images, `results/detection/porte/`) : mAP 50:95 0,256, mAP 50 0,363.
+Poignée : P 0,48 / R 0,33 au seuil 0,5 (P 0,13 / R 0,46 à 0,3). Porte : P 0,58 / R 0,38 à 0,5 (0,23 / 0,61 à 0,3).
+
+**Sur la porte simulée de Mathis** (`poignee/scene.py` de `demo/nuit`, 20 portes tirées au hasard, caméra libre à
+1–3 m face à la porte, ±25°, robot masqué car la caméra tête ne le voit pas ; boîte vraie = projection du levier ;
+`results/detection/porte/scene_mathis.json`) :
+
+| distance | poignée trouvée (score ≥ 0,3) | ≥ 0,5 | fausse poignée ≥ 0,3 | porte ≥ 0,5 |
+|---|---|---|---|---|
+| 1,0 m | 18 / 20 | 3 / 20 | 7 / 20 | 18 / 20 |
+| 1,5 m | 8 / 20 | 0 / 20 | 0 / 20 | 20 / 20 |
+| 2,0 m | 2 / 20 | 0 / 20 | 0 / 20 | 20 / 20 |
+| 3,0 m | 0 / 20 | 0 / 20 | 0 / 20 | 20 / 20 |
+
+Conclusion honnête :
+- **La porte est reconnue de façon fiable de 1 à 3 m** (58/60 au-delà de 1 m) : utile pour la phase « recherche de
+  la porte » (le robot tourne sur place) avant la mesure géométrique.
+- **La poignée n'est pas assez bien détectée** pour remplacer la détection par capteurs que Mathis a mise en place
+  à 11:23 (`poignee/perception_porte.py`, caméra profondeur + LiDAR, sans apprentissage) : scores faibles, rien
+  au-delà de 1,5 m, fausses poignées à 1 m (rosace / cylindre). On ne la branche pas.
+- Sans robot masqué (caméra extérieure), le détecteur prend la tête et les bras du G1 pour des poignées : à ne
+  jamais utiliser sur une vue où le robot apparaît.
