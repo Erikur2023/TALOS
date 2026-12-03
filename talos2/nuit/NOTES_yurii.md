@@ -1,5 +1,54 @@
 # Yurii — mesures de marche et segmentation LiDAR
 
+## Point d'integration « Fouille cette maison »
+
+- `python -m talos2.recon_g1.pieces DOSSIER/seed_N` lit `grille.npz` et
+  `detections.json` et produit `pieces.json` et `pieces.png`. Il utilise le
+  repere et la resolution fournis, segmente avec la largeur calibree de 1,2 m
+  et fusionne les fragments de moins de 2 m² avec un voisin adjacent. Les
+  fragments isoles de moins de 2 m² ne sont pas comptes comme pieces ; leur
+  surface et leur centre sont inscrits dans `fragments_isoles_non_comptes`.
+  Cela peut omettre de petites pieces reelles : c'est signale dans le rapport.
+  La largeur, la fusion et ce filtre sont des heuristiques.
+- Les positions decident de l'attribution des objets ; le champ `piece` issu
+  du plan n'est pas utilise. Un objet sur obstacle est rapproche d'un bord
+  libre a 0,3 m au plus, sauf egalite ambiguë. Cette approximation ne garantit
+  pas la visibilite a travers les obstacles. Les objets non attribues et sans
+  image sont conserves. La trajectoire SLAM n'est jamais remplacee par la vraie.
+- Le format fourni ne comporte ni nombre de scans par cellule ni masque libre
+  vraie. Le filtrage par nombre de scans ne peut donc pas etre effectue ;
+  `couverture_pct` est `null` si le masque optionnel `reference_libre` n'est
+  pas fourni dans la grille. Une surface seule ne permet pas d'exclure les
+  cellules vues hors maison. Une mesure de couverture du sol **connu** est indiquee.
+  Elle ne doit pas etre interpretee comme couverture de toute la maison.
+- `python ihm/generate.py DOSSIER/seed_N -o DOSSIER/rapport.html` produit les
+  six sections, incorpore les images, relie le PLY disponible et indique les
+  ressources manquantes. L'alerte d'un objet est « non renseignée » si absente.
+- Faux dossier : `tests/data/fouille_exemple/seed_0/` ; tests des interfaces,
+  affectation spatiale, absence de photo, grille invalide et pose SLAM.
+  Sur les cartes LiDAR partielles du plan fixe deja enregistrees (120 s),
+  4 regions pour la graine 0 et 7 pour la graine 1, pour 5 pieces de reference
+  partiellement connues dans les deux cas. La fragmentation reste importante.
+- Maison 0, pose SLAM, mission limitee a 120 s : 7 regions apres filtrage pour
+  6 pieces dans le plan (2 petits fragments isoles non comptes), 1 objet non
+  attribue et 0 chute. Ceci ne remplace pas une mission complete ni les essais
+  sur les maisons 1 et 2. Commande :
+  `python -m talos2.recon_g1.eval_lidar_rooms --houses --pose slam --seed 0 --tmax 120 --interval 120 --out DOSSIER`.
+  La capture `carte_01.npz` a ete enveloppee en `grille.npz` avec
+  `resolution=0.1`, `origine=[-1,-1]`, `pose="slam"` et les memes masques
+  `free`, `occupied`, `seen`, puis traitee avec `pieces`.
+- Producteur d'Arlann `daf43c9` teste dans un worktree separe :
+  `python -m talos2.recon_g1.mission --houses --seeds 0 --pose slam --sorties-fouille --no-video --tmax 20 --out DOSSIER`
+  puis `pieces DOSSIER/maison_0` et `ihm/generate.py` fonctionnent. Resultat :
+  4 regions sur une carte tres partielle, 0 chute ; export conserve dans
+  `results/recon_g1_pieces/export_arlann_court/`. Le nom reel du sous-dossier
+  est `maison_0` et non `seed_0` avec `--houses`. La carte 3D, fournie par
+  Mathis, manque encore et est indiquee comme telle. Le critere de nombre de
+  pieces ±1 sur les maisons 0, 1, 2 et les missions completes reste a verifier.
+- Verification : `python -m pytest -q` : 27 tests reussis. Une exception
+  `pyreadline3` a ete affichee a la fermeture sous Windows apres la fin des
+  tests, sans echec ni code de retour non nul.
+
 ## Portee et reproductibilite
 
 Branche `marche/yurii`, base `slam/nuit` fusionnee avec `codex/nuit`. Les

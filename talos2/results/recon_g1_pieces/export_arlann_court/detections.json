@@ -1,0 +1,659 @@
+{
+ "fin": "tmax",
+ "metriques": {
+  "objets_poses": 17,
+  "objets_trouves": 3,
+  "rappel": 0.176,
+  "faux_positifs": 0,
+  "faux_positifs_causes": {
+   "mauvaise classe": 0,
+   "leurre": 0,
+   "rien": 0
+  },
+  "doublons": 0,
+  "supports_ignores": 0,
+  "precision": 1.0,
+  "erreur_position_mediane_m": 0.17,
+  "par_piece": {
+   "salon": {
+    "poses": 5,
+    "trouves": 0,
+    "manques": [
+     "couch (sofa_03)",
+     "dining table (WoodenTable_01)",
+     "tv (Television_01)",
+     "chair (ArmChair_01)",
+     "potted plant (potted_plant_02)"
+    ]
+   },
+   "chambre": {
+    "poses": 3,
+    "trouves": 0,
+    "manques": [
+     "bed (GothicBed_01)",
+     "potted plant (potted_plant_04)",
+     "suitcase (vintage_suitcase)"
+    ]
+   },
+   "reserve": {
+    "poses": 2,
+    "trouves": 0,
+    "manques": [
+     "bench (painted_wooden_bench)",
+     "suitcase (vintage_suitcase)"
+    ]
+   },
+   "cuisine": {
+    "poses": 2,
+    "trouves": 0,
+    "manques": [
+     "microwave (vintage_microwave)",
+     "chair (dining_chair_02)"
+    ]
+   },
+   "bureau": {
+    "poses": 5,
+    "trouves": 3,
+    "manques": [
+     "tv (television_02)",
+     "clock (wall_clock)"
+    ]
+   }
+  },
+  "graine": 0,
+  "detecteur": "yolox_s",
+  "duree_s": 20.0,
+  "fin": "temps max",
+  "chutes": 0,
+  "contacts_murs_meubles": 0,
+  "blocages": 0,
+  "cibles_exploration": 2,
+  "pieces_visitees": [
+   "couloir"
+  ],
+  "pieces": 6,
+  "plan": "maison 0",
+  "couverture_camera_sol": 0.48,
+  "distance_m": 2.2,
+  "images_traitees": 50,
+  "temps_calcul_s": 27.3,
+  "pose": "slam",
+  "odometrie": {
+   "ape_mediane_m": 0.024,
+   "ape_rmse_m": 0.028,
+   "ape_max_m": 0.057,
+   "erreur_cap_mediane_deg": 0.13,
+   "erreur_cap_max_deg": 0.62,
+   "distance_m": 2.8,
+   "erreur_finale_m": 0.025,
+   "derive_finale_pct": 0.91,
+   "rpe_5m_pct_moyenne": null,
+   "images": 200,
+   "icp_ms_par_image": 67.1
+  }
+ },
+ "objets_par_piece": {
+  "bureau": [
+   {
+    "classe": "chair",
+    "x": 8.22,
+    "y": 9.48,
+    "piece": "bureau",
+    "images": 7,
+    "score_moyen": 0.93,
+    "verdict": "vrai",
+    "objet": "plastic_monobloc_chair_01",
+    "erreur_m": 0.04,
+    "image": "images/00_bureau_chair.jpg"
+   },
+   {
+    "classe": "laptop",
+    "x": 7.5,
+    "y": 10.69,
+    "piece": "bureau",
+    "images": 6,
+    "score_moyen": 0.9,
+    "verdict": "vrai",
+    "objet": "classic_laptop",
+    "erreur_m": 0.17,
+    "image": "images/01_bureau_laptop.jpg"
+   },
+   {
+    "classe": "potted plant",
+    "x": 5.8,
+    "y": 10.36,
+    "piece": "bureau",
+    "images": 6,
+    "score_moyen": 0.87,
+    "verdict": "vrai",
+    "objet": "potted_plant_02",
+    "erreur_m": 0.23,
+    "image": "images/02_bureau_potted_plant.jpg"
+   }
+  ]
+ },
+ "hypotheses_absorbees": [],
+ "verite_terrain": [
+  {
+   "objet": "chevet_0",
+   "classe": null,
+   "piece": "chambre",
+   "x": 0.32,
+   "y": 2.48,
+   "type": "support"
+  },
+  {
+   "objet": "comptoir_1",
+   "classe": null,
+   "piece": "cuisine",
+   "x": 8.61,
+   "y": 5.77,
+   "type": "support"
+  },
+  {
+   "objet": "bureau_meuble_2",
+   "classe": null,
+   "piece": "bureau",
+   "x": 7.7,
+   "y": 10.56,
+   "type": "support"
+  },
+  {
+   "objet": "sofa_03",
+   "classe": "couch",
+   "piece": "salon",
+   "x": 1.57,
+   "y": 10.45,
+   "type": "cible"
+  },
+  {
+   "objet": "WoodenTable_01",
+   "classe": "dining table",
+   "piece": "salon",
+   "x": 0.42,
+   "y": 8.16,
+   "type": "cible"
+  },
+  {
+   "objet": "Television_01",
+   "classe": "tv",
+   "piece": "salon",
+   "x": 0.42,
+   "y": 8.16,
+   "type": "cible"
+  },
+  {
+   "objet": "ArmChair_01",
+   "classe": "chair",
+   "piece": "salon",
+   "x": 2.07,
+   "y": 7.86,
+   "type": "cible"
+  },
+  {
+   "objet": "potted_plant_02",
+   "classe": "potted plant",
+   "piece": "salon",
+   "x": 3.08,
+   "y": 5.44,
+   "type": "cible"
+  },
+  {
+   "objet": "GothicBed_01",
+   "classe": "bed",
+   "piece": "chambre",
+   "x": 2.32,
+   "y": 1.11,
+   "type": "cible"
+  },
+  {
+   "objet": "potted_plant_04",
+   "classe": "potted plant",
+   "piece": "chambre",
+   "x": 0.32,
+   "y": 2.48,
+   "type": "cible"
+  },
+  {
+   "objet": "vintage_suitcase",
+   "classe": "suitcase",
+   "piece": "chambre",
+   "x": 0.21,
+   "y": 1.06,
+   "type": "cible"
+  },
+  {
+   "objet": "old_military_crate",
+   "classe": null,
+   "piece": "reserve",
+   "x": 8.42,
+   "y": 1.69,
+   "type": "leurre"
+  },
+  {
+   "objet": "ammo_box",
+   "classe": null,
+   "piece": "reserve",
+   "x": 8.42,
+   "y": 1.69,
+   "type": "leurre"
+  },
+  {
+   "objet": "painted_wooden_bench",
+   "classe": "bench",
+   "piece": "reserve",
+   "x": 8.66,
+   "y": 3.82,
+   "type": "cible"
+  },
+  {
+   "objet": "vintage_suitcase",
+   "classe": "suitcase",
+   "piece": "reserve",
+   "x": 7.12,
+   "y": 0.21,
+   "type": "cible"
+  },
+  {
+   "objet": "vintage_microwave",
+   "classe": "microwave",
+   "piece": "cuisine",
+   "x": 8.61,
+   "y": 5.77,
+   "type": "cible"
+  },
+  {
+   "objet": "dining_chair_02",
+   "classe": "chair",
+   "piece": "cuisine",
+   "x": 6.92,
+   "y": 6.33,
+   "type": "cible"
+  },
+  {
+   "objet": "classic_laptop",
+   "classe": "laptop",
+   "piece": "bureau",
+   "x": 7.39,
+   "y": 10.56,
+   "type": "cible"
+  },
+  {
+   "objet": "television_02",
+   "classe": "tv",
+   "piece": "bureau",
+   "x": 8.01,
+   "y": 10.56,
+   "type": "cible"
+  },
+  {
+   "objet": "plastic_monobloc_chair_01",
+   "classe": "chair",
+   "piece": "bureau",
+   "x": 8.26,
+   "y": 9.47,
+   "type": "cible"
+  },
+  {
+   "objet": "potted_plant_02",
+   "classe": "potted plant",
+   "piece": "bureau",
+   "x": 5.74,
+   "y": 10.58,
+   "type": "cible"
+  },
+  {
+   "objet": "wall_clock",
+   "classe": "clock",
+   "piece": "bureau",
+   "x": 7.97,
+   "y": 10.88,
+   "type": "cible"
+  }
+ ],
+ "evenements": [
+  {
+   "t": 0.0,
+   "evenement": "cible",
+   "x": 4.35,
+   "y": 10.15,
+   "piece": "couloir"
+  },
+  {
+   "t": 11.3,
+   "evenement": "tour termine",
+   "tour_deg": 360
+  },
+  {
+   "t": 11.4,
+   "evenement": "cible",
+   "x": 5.35,
+   "y": 8.95,
+   "piece": "bureau"
+  }
+ ],
+ "trajectoire": [
+  [
+   4.35,
+   10.09
+  ],
+  [
+   4.35,
+   10.08
+  ],
+  [
+   4.34,
+   10.07
+  ],
+  [
+   4.32,
+   10.05
+  ],
+  [
+   4.33,
+   10.05
+  ],
+  [
+   4.33,
+   10.01
+  ],
+  [
+   4.34,
+   10.01
+  ],
+  [
+   4.34,
+   10.01
+  ],
+  [
+   4.37,
+   9.98
+  ],
+  [
+   4.37,
+   9.99
+  ],
+  [
+   4.39,
+   9.99
+  ],
+  [
+   4.42,
+   9.99
+  ],
+  [
+   4.41,
+   10.0
+  ],
+  [
+   4.44,
+   10.02
+  ],
+  [
+   4.44,
+   10.03
+  ],
+  [
+   4.43,
+   10.03
+  ],
+  [
+   4.44,
+   10.07
+  ],
+  [
+   4.43,
+   10.06
+  ],
+  [
+   4.42,
+   10.08
+  ],
+  [
+   4.4,
+   10.1
+  ],
+  [
+   4.4,
+   10.09
+  ],
+  [
+   4.37,
+   10.1
+  ],
+  [
+   4.36,
+   10.09
+  ],
+  [
+   4.38,
+   10.0
+  ],
+  [
+   4.38,
+   9.8
+  ],
+  [
+   4.42,
+   9.59
+  ],
+  [
+   4.46,
+   9.39
+  ],
+  [
+   4.53,
+   9.2
+  ],
+  [
+   4.66,
+   9.08
+  ],
+  [
+   4.78,
+   8.96
+  ],
+  [
+   4.95,
+   8.9
+  ],
+  [
+   5.07,
+   8.89
+  ],
+  [
+   5.11,
+   8.84
+  ],
+  [
+   5.12,
+   8.84
+  ],
+  [
+   5.14,
+   8.83
+  ],
+  [
+   5.16,
+   8.82
+  ],
+  [
+   5.16,
+   8.83
+  ],
+  [
+   5.19,
+   8.83
+  ],
+  [
+   5.2,
+   8.84
+  ],
+  [
+   5.19,
+   8.84
+  ]
+ ],
+ "trajectoire_estimee": [
+  [
+   4.3733,
+   10.1154
+  ],
+  [
+   4.3325,
+   10.1056
+  ],
+  [
+   4.3337,
+   10.0904
+  ],
+  [
+   4.3108,
+   10.0897
+  ],
+  [
+   4.3025,
+   10.0551
+  ],
+  [
+   4.3218,
+   10.0557
+  ],
+  [
+   4.316,
+   10.0294
+  ],
+  [
+   4.3111,
+   10.0054
+  ],
+  [
+   4.3217,
+   10.0344
+  ],
+  [
+   4.3474,
+   9.9958
+  ],
+  [
+   4.3764,
+   10.008
+  ],
+  [
+   4.3493,
+   10.0073
+  ],
+  [
+   4.4121,
+   9.9982
+  ],
+  [
+   4.3878,
+   10.0111
+  ],
+  [
+   4.4312,
+   10.0276
+  ],
+  [
+   4.4042,
+   10.0666
+  ],
+  [
+   4.4069,
+   10.0441
+  ],
+  [
+   4.4151,
+   10.0872
+  ],
+  [
+   4.3965,
+   10.0931
+  ],
+  [
+   4.3863,
+   10.0904
+  ],
+  [
+   4.388,
+   10.1219
+  ],
+  [
+   4.3605,
+   10.1055
+  ],
+  [
+   4.3499,
+   10.1083
+  ],
+  [
+   4.2997,
+   10.0981
+  ],
+  [
+   4.3755,
+   9.983
+  ],
+  [
+   4.3533,
+   9.7615
+  ],
+  [
+   4.4008,
+   9.5518
+  ],
+  [
+   4.4626,
+   9.3504
+  ],
+  [
+   4.5344,
+   9.1594
+  ],
+  [
+   4.6619,
+   9.0492
+  ],
+  [
+   4.8066,
+   8.9501
+  ],
+  [
+   4.9747,
+   8.8835
+  ],
+  [
+   5.0622,
+   8.8863
+  ],
+  [
+   5.1007,
+   8.8399
+  ],
+  [
+   5.1073,
+   8.8308
+  ],
+  [
+   5.1114,
+   8.8331
+  ],
+  [
+   5.1539,
+   8.8228
+  ],
+  [
+   5.1517,
+   8.8398
+  ],
+  [
+   5.1674,
+   8.8413
+  ],
+  [
+   5.1852,
+   8.8445
+  ]
+ ]
+}

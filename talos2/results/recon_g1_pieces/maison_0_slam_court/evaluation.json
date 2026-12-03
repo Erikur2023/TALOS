@@ -1,0 +1,105 @@
+{
+  "seed": 0,
+  "tmax_s": 120.0,
+  "interval_s": 120.0,
+  "pose": "slam",
+  "houses": true,
+  "snapshots": [
+    {
+      "reference_rooms_with_known_free": 6,
+      "segmented_regions": 10,
+      "candidate_passages": 11,
+      "known_free_cells_in_reference": 7941,
+      "matched_fraction_known_free": 0.9025311673592746,
+      "camera_seen_fraction_known_free": 0.8361667296310288,
+      "time_s": 120.0
+    }
+  ],
+  "mission_metrics": {
+    "objets_poses": 17,
+    "objets_trouves": 10,
+    "rappel": 0.588,
+    "faux_positifs": 3,
+    "faux_positifs_causes": {
+      "mauvaise classe": 2,
+      "leurre": 1,
+      "rien": 0
+    },
+    "doublons": 1,
+    "supports_ignores": 0,
+    "precision": 0.769,
+    "erreur_position_mediane_m": 0.25,
+    "par_piece": {
+      "salon": {
+        "poses": 5,
+        "trouves": 2,
+        "manques": [
+          "dining table (WoodenTable_01)",
+          "tv (Television_01)",
+          "potted plant (potted_plant_02)"
+        ]
+      },
+      "chambre": {
+        "poses": 3,
+        "trouves": 1,
+        "manques": [
+          "bed (GothicBed_01)",
+          "suitcase (vintage_suitcase)"
+        ]
+      },
+      "reserve": {
+        "poses": 2,
+        "trouves": 1,
+        "manques": [
+          "bench (painted_wooden_bench)"
+        ]
+      },
+      "cuisine": {
+        "poses": 2,
+        "trouves": 2,
+        "manques": []
+      },
+      "bureau": {
+        "poses": 5,
+        "trouves": 4,
+        "manques": [
+          "tv (television_02)"
+        ]
+      }
+    },
+    "graine": 0,
+    "detecteur": "yolox_s",
+    "duree_s": 120.1,
+    "fin": "temps max",
+    "chutes": 0,
+    "contacts_murs_meubles": 1,
+    "blocages": 0,
+    "cibles_exploration": 15,
+    "pieces_visitees": [
+      "couloir",
+      "cuisine",
+      "reserve"
+    ],
+    "pieces": 6,
+    "plan": "maison 0",
+    "couverture_camera_sol": 0.836,
+    "distance_m": 18.6,
+    "images_traitees": 300,
+    "temps_calcul_s": 322.3,
+    "pose": "slam",
+    "odometrie": {
+      "ape_mediane_m": 0.013,
+      "ape_rmse_m": 0.018,
+      "ape_max_m": 0.057,
+      "erreur_cap_mediane_deg": 0.13,
+      "erreur_cap_max_deg": 0.62,
+      "distance_m": 21.3,
+      "erreur_finale_m": 0.013,
+      "derive_finale_pct": 0.06,
+      "rpe_5m_pct_moyenne": 0.27,
+      "images": 1201,
+      "icp_ms_par_image": 197.1
+    }
+  },
+  "limitations": "Correspondance sur cellules libres connues uniquement; les labels de pieces peuvent changer entre deux cartes."
+}
