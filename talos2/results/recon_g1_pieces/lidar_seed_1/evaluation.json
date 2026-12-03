@@ -1,0 +1,136 @@
+{
+  "seed": 1,
+  "tmax_s": 120.0,
+  "interval_s": 30.0,
+  "snapshots": [
+    {
+      "reference_rooms_with_known_free": 5,
+      "segmented_regions": 5,
+      "candidate_passages": 5,
+      "known_free_cells_in_reference": 7324,
+      "matched_fraction_known_free": 0.9141179683233206,
+      "camera_seen_fraction_known_free": 0.5151556526488258,
+      "time_s": 30.0
+    },
+    {
+      "reference_rooms_with_known_free": 5,
+      "segmented_regions": 8,
+      "candidate_passages": 11,
+      "known_free_cells_in_reference": 8193,
+      "matched_fraction_known_free": 0.8509703405346027,
+      "camera_seen_fraction_known_free": 0.523739777859148,
+      "time_s": 60.0
+    },
+    {
+      "reference_rooms_with_known_free": 5,
+      "segmented_regions": 8,
+      "candidate_passages": 12,
+      "known_free_cells_in_reference": 9124,
+      "matched_fraction_known_free": 0.7950460324419114,
+      "camera_seen_fraction_known_free": 0.6183691363437089,
+      "time_s": 90.0
+    },
+    {
+      "reference_rooms_with_known_free": 5,
+      "segmented_regions": 11,
+      "candidate_passages": 13,
+      "known_free_cells_in_reference": 9201,
+      "matched_fraction_known_free": 0.8421910661884577,
+      "camera_seen_fraction_known_free": 0.6234104988588197,
+      "time_s": 120.0
+    }
+  ],
+  "mission_metrics": {
+    "objets_poses": 22,
+    "objets_trouves": 8,
+    "rappel": 0.364,
+    "faux_positifs": 5,
+    "faux_positifs_causes": {
+      "mauvaise classe": 5,
+      "leurre": 0,
+      "rien": 0
+    },
+    "doublons": 2,
+    "supports_ignores": 0,
+    "precision": 0.615,
+    "erreur_position_mediane_m": 0.2,
+    "par_piece": {
+      "salon": {
+        "poses": 5,
+        "trouves": 3,
+        "manques": [
+          "couch (Sofa_01)",
+          "dining table (WoodenTable_01)"
+        ]
+      },
+      "cuisine": {
+        "poses": 5,
+        "trouves": 5,
+        "manques": []
+      },
+      "bureau": {
+        "poses": 5,
+        "trouves": 0,
+        "manques": [
+          "laptop (classic_laptop)",
+          "tv (television_02)",
+          "chair (plastic_monobloc_chair_01)",
+          "potted plant (potted_plant_02)",
+          "clock (wall_clock)"
+        ]
+      },
+      "chambre": {
+        "poses": 3,
+        "trouves": 0,
+        "manques": [
+          "bed (GothicBed_01)",
+          "potted plant (potted_plant_04)",
+          "suitcase (vintage_suitcase)"
+        ]
+      },
+      "reserve": {
+        "poses": 1,
+        "trouves": 0,
+        "manques": [
+          "bench (painted_wooden_bench)"
+        ]
+      },
+      "salle de reunion": {
+        "poses": 2,
+        "trouves": 0,
+        "manques": [
+          "dining table (dining_table)",
+          "couch (sofa_03)"
+        ]
+      },
+      "couloir": {
+        "poses": 1,
+        "trouves": 0,
+        "manques": [
+          "potted plant (potted_plant_02)"
+        ]
+      }
+    },
+    "graine": 1,
+    "detecteur": "yolox_s",
+    "duree_s": 120.1,
+    "fin": "temps max",
+    "chutes": 0,
+    "contacts_murs_meubles": 0,
+    "blocages": 0,
+    "cibles_exploration": 18,
+    "pieces_visitees": [
+      "couloir",
+      "cuisine",
+      "salon"
+    ],
+    "pieces": 7,
+    "plan": "plan fixe",
+    "couverture_camera_sol": 0.623,
+    "distance_m": 19.5,
+    "images_traitees": 300,
+    "temps_calcul_s": 86.5,
+    "pose": "vrai"
+  },
+  "limitations": "Pose vraie; plan fixe; correspondance sur cellules libres connues uniquement; les labels de pieces peuvent changer entre deux cartes."
+}

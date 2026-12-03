@@ -120,3 +120,69 @@ def test_random_houses_connected_and_doors_clear():
         boxes = [(x - sx / 2, y - sy / 2, x + sx / 2, y + sy / 2) for (x, y, sx, sy, _h, _c) in P.supports.values()]
         for p in doors:
             assert all(_aabb_dist(p, b) >= 0.99 for b in boxes)
+
+
+# --- slam/nuit (Claude, PC Arlann) : LiDAR 3D simule et odometrie LiDAR ---------------------------------------------
+def _standing(seed=0):
+    import mujoco
+    from talos2.recon_g1.building import build
+    b = build(seed)
+    d = mujoco.MjData(b.model)
+    x0, y0, yaw0 = b.start
+    d.qpos[:3] = [x0, y0, 0.78]
+    d.qpos[3:7] = [np.cos(yaw0 / 2), 0, 0, np.sin(yaw0 / 2)]
+    mujoco.mj_forward(b.model, d)
+    return b, d
+
+
+@need_assets
+def test_lidar3d_point_count_and_robot_excluded():
+    from talos2.recon_g1.lidar3d_sim import N_POINTS, Lidar3D
+    b, d = _standing(0)
+    lid = Lidar3D(b.model, seed=0)
+    pts, (R, p) = lid.scan(b.model, d, return_truth=True)
+    # 3 % de pertes + rayons sortant par la porte d'entree ouverte sans rien toucher (pas de plafond dehors)
+    assert 0.75 * N_POINTS < len(pts) <= N_POINTS
+    w = pts @ R.T + p
+    near = np.hypot(w[:, 0] - d.qpos[0], w[:, 1] - d.qpos[1]) < 0.35
+    assert not np.any(near & (w[:, 2] > 0.06))              # aucun point sur le corps du robot
+    assert np.any(np.abs(w[:, 2]) < 0.06)                   # le sol est vu
+    assert not np.allclose(lid.directions(), Lidar3D(b.model).directions())   # motif non repetitif (image suivante)
+
+
+@need_assets
+def test_lidar_odometry_error_bounded_on_short_path():
+    import mujoco
+    from talos2.recon_g1.lidar3d_sim import Lidar3D
+    from talos2.recon_g1.slam import LidarOdometry, pose_errors
+    b, d = _standing(0)
+    lid = Lidar3D(b.model, seed=1)
+    odo = LidarOdometry(*lid.sensor_pose(d))
+    x0, y0, _ = b.start
+    true, est = [], []
+    for k in range(60):                                     # 2,4 m tout droit puis un quart de tour (cinematique)
+        yaw = 0.0 if k < 40 else (k - 40) * np.pi / 40
+        d.qpos[0] = x0 + 0.06 * min(k, 40)
+        d.qpos[3:7] = [np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]
+        mujoco.mj_forward(b.model, d)
+        odo.update(lid.scan(b.model, d))
+        true.append((d.qpos[0], d.qpos[1], yaw))
+        est.append(odo.pose2d)
+    e = pose_errors(np.array(true), np.array(est))
+    assert e["ape_max_m"] < 0.15 and e["erreur_cap_max_deg"] < 3.0, e
+
+
+def test_pose_errors_zero_and_drift():
+    from talos2.recon_g1.slam import pose_errors
+    t = np.c_[np.linspace(0, 10, 101), np.zeros(101), np.zeros(101)]
+    assert pose_errors(t, t)["ape_max_m"] == 0.0
+    e = t.copy()
+    e[:, 0] *= 1.01                                         # 1 % d'erreur d'echelle -> 1 % de derive finale
+    assert abs(pose_errors(t, e)["derive_finale_pct"] - 1.0) < 1e-6
+
+
+def test_body_to_world_keeps_height_and_moves_with_estimate():
+    from talos2.recon_g1.mission import body_to_world
+    p = body_to_world([2.0, 1.0, 0.7], (1.0, 1.0, 0.0), (1.0, 1.5, np.pi / 2))
+    assert np.allclose(p, [1.0, 2.5, 0.7])                  # 1 m devant le robot, cap estime +90 deg
+    assert np.allclose(body_to_world([3.0, 4.0], (0.0, 0.0, 0.3), (0.0, 0.0, 0.3)), [3.0, 4.0])
