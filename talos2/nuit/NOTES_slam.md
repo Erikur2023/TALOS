@@ -53,3 +53,35 @@ Commande : `python -m talos2.recon_g1.mission --pose slam --seeds <k> --no-video
 Graines 1, 2, 3, 5 : non terminées. Deux tentatives tuées par manque de mémoire (15 Go de RAM partagés avec
 l'entraînement D-FINE et l'optimisation de la poignée) ; à relancer quand le GPU/CPU sera libre. Temps ICP mesuré
 sous forte charge (390–500 ms/image) : non représentatif du temps réel.
+
+## Campagne `--pose slam` (plan fixe) — complète à 11:42
+Mêmes commandes que ci-dessus (3 processus de 2 graines) ; résumé : `results/recon_g1_slam/resume.md`.
+
+| graine | trouvés / posés : pose vraie (README) → slam | faux positifs vrai → slam | contacts vrai → slam | chutes | APE médiane / max | dérive finale | distance |
+|---|---|---|---|---|---|---|---|
+| 0 (réglage) | 16 / 21 → 17 / 21 | 10 → 14 | 1 → 4 | 0 | 1,9 / 4,5 cm | 0,03 % | 74 m |
+| 1 | 18 / 22 → 18 / 22 | 11 → 11 | 1 → 0 | 0 | 1,5 / 4,5 cm | 0,03 % | 80 m |
+| 2 | 17 / 21 → 17 / 21 | 13 → 9 | 0 → 2 | 0 | 2,8 / 5,7 cm | 0,04 % | 86 m |
+| 3 | 20 / 22 → 20 / 22 | 9 → 11 | 0 → 0 | 0 | 3,3 / 6,4 cm | 0,01 % | 86 m |
+| 4 | 19 / 22 → 19 / 22 | 6 → 8 | 0 → 1 | 0 | 2,5 / 5,3 cm | 0,04 % | 74 m |
+| 5 | 19 / 21 → 20 / 21 | 12 → 13 | 0 → 2 | 0 | 3,1 / 5,9 cm | 0,04 % | 81 m |
+| **total** | **109 / 129 → 111 / 129** | **61 → 66** | **2 → 9** | **0** | | | |
+
+(Distances : champ `distance_m` des métriques ; le tableau de 04:00 arrondissait autrement.)
+
+Lecture : sans la pose du simulateur, le robot trouve autant d'objets (+2, dans le bruit) et ne tombe pas. Le coût
+visible est **plus de contacts avec les murs (2 → 9)** : quelques centimètres d'erreur suffisent à frôler un
+chambranle avec les marges actuelles. Piste : marge de navigation +5 cm en mode slam. Les faux positifs (+5) restent
+dans la variation d'une graine à l'autre.
+
+## Odométrie seule dans les maisons générées (pose vraie pour la commande)
+`python -m talos2.recon_g1.slam --houses --seeds 0 1 --tmax 1500 --out results/slam_odometrie_maisons_0_1`
+
+| maison | distance | APE médiane / max | cap médian / max | dérive finale | RPE 5 m |
+|---|---|---|---|---|---|
+| 0 | 42 m | 1,6 / 5,7 cm | 0,11 / 0,87° | 0,06 % | 0,25 % |
+| 1 | 102 m | **9,0 / 16,4 cm** | 0,34 / 2,19° | 0,06 % | 0,25 % |
+
+Maison 1 : l'erreur absolue monte à ~9 cm sur un trajet 2,5 fois plus long, mais l'erreur finale reste à 6 cm :
+erreur transitoire (cause non vérifiée ; couloir long probable, cf. faiblesse connue), pas une dérive qui
+s'accumule. Maison 2 en cours (`results/slam_odometrie_maisons_2`).

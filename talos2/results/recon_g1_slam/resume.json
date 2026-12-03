@@ -1,0 +1,140 @@
+{
+ "graines": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "total": {
+  "objets_poses": 129,
+  "objets_trouves": 111,
+  "faux_positifs": 66,
+  "chutes": 0
+ },
+ "rappel_global": 0.86,
+ "precision_globale": 0.627,
+ "par_graine": [
+  {
+   "objets_poses": 21,
+   "objets_trouves": 17,
+   "faux_positifs": 14,
+   "doublons": 2,
+   "chutes": 0,
+   "contacts_murs_meubles": 4,
+   "blocages": 0,
+   "duree_s": 354.3,
+   "distance_m": 73.8,
+   "couverture_camera_sol": 0.883,
+   "graine": 0,
+   "detecteur": "yolox_s",
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "faux_positifs_causes": {
+    "mauvaise classe": 11,
+    "leurre": 2,
+    "rien": 1
+   }
+  },
+  {
+   "objets_poses": 22,
+   "objets_trouves": 18,
+   "faux_positifs": 11,
+   "doublons": 5,
+   "chutes": 0,
+   "contacts_murs_meubles": 0,
+   "blocages": 0,
+   "duree_s": 402.3,
+   "distance_m": 79.7,
+   "couverture_camera_sol": 0.905,
+   "graine": 1,
+   "detecteur": "yolox_s",
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "faux_positifs_causes": {
+    "mauvaise classe": 8,
+    "leurre": 2,
+    "rien": 1
+   }
+  },
+  {
+   "objets_poses": 21,
+   "objets_trouves": 17,
+   "faux_positifs": 9,
+   "doublons": 6,
+   "chutes": 0,
+   "contacts_murs_meubles": 2,
+   "blocages": 0,
+   "duree_s": 433.8,
+   "distance_m": 85.8,
+   "couverture_camera_sol": 0.925,
+   "graine": 2,
+   "detecteur": "yolox_s",
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "faux_positifs_causes": {
+    "mauvaise classe": 8,
+    "leurre": 0,
+    "rien": 1
+   }
+  },
+  {
+   "objets_poses": 22,
+   "objets_trouves": 20,
+   "faux_positifs": 11,
+   "doublons": 3,
+   "chutes": 0,
+   "contacts_murs_meubles": 0,
+   "blocages": 0,
+   "duree_s": 412.2,
+   "distance_m": 85.9,
+   "couverture_camera_sol": 0.895,
+   "graine": 3,
+   "detecteur": "yolox_s",
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "faux_positifs_causes": {
+    "mauvaise classe": 7,
+    "leurre": 2,
+    "rien": 2
+   }
+  },
+  {
+   "objets_poses": 22,
+   "objets_trouves": 19,
+   "faux_positifs": 8,
+   "doublons": 4,
+   "chutes": 0,
+   "contacts_murs_meubles": 1,
+   "blocages": 0,
+   "duree_s": 342.0,
+   "distance_m": 73.5,
+   "couverture_camera_sol": 0.903,
+   "graine": 4,
+   "detecteur": "yolox_s",
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "faux_positifs_causes": {
+    "mauvaise classe": 7,
+    "leurre": 0,
+    "rien": 1
+   }
+  },
+  {
+   "objets_poses": 21,
+   "objets_trouves": 20,
+   "faux_positifs": 13,
+   "doublons": 4,
+   "chutes": 0,
+   "contacts_murs_meubles": 2,
+   "blocages": 0,
+   "duree_s": 419.3,
+   "distance_m": 81.2,
+   "couverture_camera_sol": 0.888,
+   "graine": 5,
+   "detecteur": "yolox_s",
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "faux_positifs_causes": {
+    "mauvaise classe": 9,
+    "leurre": 2,
+    "rien": 2
+   }
+  }
+ ]
+}
