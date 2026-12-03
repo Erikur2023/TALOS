@@ -123,6 +123,7 @@ class Mission:
         self.detector = detector
         self.odo, self.lidar3d = None, None
         self.odo_log = {"t": [], "vrai": [], "estime": []}
+        self.qpos_log = {"t": [], "qpos": [], "n_obj": []} if os.environ.get("TALOS_QPOS_LOG") == "1" else None
         self.sorties = sorties_fouille
         from .strategie import creer          # --strategie pieces (Mathis, recon_g1/strategie.py) ; None = d'origine
         self.strategie = creer(strategie)
@@ -190,6 +191,13 @@ class Mission:
         np.savez_compressed(os.path.join(self.out, "trajectoire.npz"), t=np.asarray(tl["t"], float),
                             est=np.asarray(tl["est"], float).reshape(-1, 3),
                             vrai=np.asarray(tl["vrai"], float).reshape(-1, 3))
+        if self.qpos_log is not None and self.qpos_log["qpos"]:      # rejeu : posture complete + noms des articulations
+            m = self.m
+            names = [m.joint(j).name for j in range(m.njnt)]
+            adr = np.asarray(m.jnt_qposadr, int)
+            np.savez_compressed(os.path.join(self.out, "qpos.npz"), t=np.asarray(self.qpos_log["t"], float),
+                                qpos=np.stack(self.qpos_log["qpos"]), n_obj=np.asarray(self.qpos_log["n_obj"], int),
+                                joint_names=np.asarray(names), joint_qposadr=adr)
 
     def fallen(self):
         g = gravity_orientation(self.d.qpos[3:7])
@@ -326,6 +334,10 @@ class Mission:
             touching_prev = tc
             if k % 5 == 0:                             # trajectoire VRAIE (metriques : distance, pieces, couverture)
                 traj.append((round(xt, 2), round(yt, 2)))
+            if self.qpos_log is not None and k % 2 == 0:    # posture complete (rejeu video, TALOS_QPOS_LOG=1)
+                self.qpos_log["t"].append(t)
+                self.qpos_log["qpos"].append(self.d.qpos.astype(np.float32).copy())
+                self.qpos_log["n_obj"].append(len(self.tracker.confirmed()))
             if self.fallen():
                 fell, end_reason = True, "chute"
                 events.append({"t": round(t, 1), "evenement": "chute", "x": round(x, 2), "y": round(y, 2)})
