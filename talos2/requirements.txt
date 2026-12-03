@@ -11,3 +11,4 @@ onnxruntime
 imageio
 imageio-ffmpeg
 trimesh
+kiss-icp

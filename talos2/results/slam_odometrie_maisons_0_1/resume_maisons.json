@@ -1,0 +1,44 @@
+{
+ "commande": "python -m talos2.recon_g1.slam --houses --seeds 0 1 --tmax 1500 --out results/slam_odometrie_maisons_0_1",
+ "voxel_m": 0.1,
+ "par_graine": [
+  {
+   "ape_mediane_m": 0.016,
+   "ape_rmse_m": 0.018,
+   "ape_max_m": 0.057,
+   "erreur_cap_mediane_deg": 0.11,
+   "erreur_cap_max_deg": 0.87,
+   "distance_m": 41.9,
+   "erreur_finale_m": 0.025,
+   "derive_finale_pct": 0.06,
+   "rpe_5m_pct_moyenne": 0.25,
+   "images": 2254,
+   "graine": 0,
+   "plan": "maison 0",
+   "duree_s": 225.3,
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "chutes": 0,
+   "icp_ms_par_image": 444.5
+  },
+  {
+   "ape_mediane_m": 0.09,
+   "ape_rmse_m": 0.098,
+   "ape_max_m": 0.164,
+   "erreur_cap_mediane_deg": 0.34,
+   "erreur_cap_max_deg": 2.19,
+   "distance_m": 101.9,
+   "erreur_finale_m": 0.063,
+   "derive_finale_pct": 0.06,
+   "rpe_5m_pct_moyenne": 0.25,
+   "images": 5171,
+   "graine": 1,
+   "plan": "maison 1",
+   "duree_s": 517.0,
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "chutes": 0,
+   "icp_ms_par_image": 526.5
+  }
+ ],
+ "ape_mediane_m_mediane": 0.053,
+ "derive_finale_pct_mediane": 0.06
+}

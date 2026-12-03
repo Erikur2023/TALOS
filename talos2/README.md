@@ -117,3 +117,5 @@ Le règlement impose de créditer tout élément tiers (sinon disqualification).
 - ONNX Runtime (MIT), ONNX (Apache-2.0), OpenCV (Apache-2.0), SciPy (BSD-3), NumPy (BSD-3), Matplotlib (PSF),
   Pillow (HPND), trimesh (MIT), imageio + imageio-ffmpeg (BSD-2 ; binaire FFmpeg LGPL/GPL).
 - **Ultralytics YOLO n'est pas utilisé** (AGPL-3.0).
+- **KISS-ICP** (PRBonn, MIT, https://github.com/PRBonn/kiss-icp, `pip install kiss-icp`, v1.3.0) : odométrie LiDAR de
+  `recon_g1/slam.py` (option `--pose slam`). FAST-LIO2 (GPL-2.0) non utilisé.
