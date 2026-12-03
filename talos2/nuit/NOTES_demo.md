@@ -40,3 +40,19 @@ Réplique : Quaternius, Ultimate Gun Pack (CC0), convertie par `python -m talos2
 - Évaluation sur 100 portes jamais vues (graines >= 10 000 000) : **95/100 ouvertes, 0 chute**
   (`results/poignee/evaluation_100.json`). Le repli « codé en dur » n'est pas nécessaire.
 - Vidéos : `results/poignee/poignee_vue.mp4`, `poignee_gros_plan.mp4` (copiées dans `talos_shared\nuit\poignee\`).
+
+## 3 déc. : poignée Dex5-1, mission complète, détection par capteurs — état honnête
+- **Main Dex5-1** (fichier officiel Unitree, BSD-3) montée sur le G1, réentraînée (CEM). Portes variées (forme et
+  frottement de béquille, écart béquille/porte, ressorts, couleurs) : 7 à 8/10 portes inédites ouvertes, 0 chute.
+- **Porte fermée à clé** : détectée (vantail immobile 1,5 s malgré la poussée) et abandonnée : 5/5, 0 faux abandon
+  sur 5 portes normales (béquille à droite).
+- **Béquille à gauche, bras droit croisé** : test statique correct (`test_main.py`), mais en dynamique **0 %**. Piste
+  abandonnée ; la main gauche reste à faire.
+- **Détection de la béquille par les capteurs** (`perception_porte.py`) : caméra de profondeur de la tête + LiDAR,
+  sans apprentissage, sans vérité terrain. Banc 20 portes à 1–3 m : 18/20 vues, côté juste 18/18, axe à 1,1 cm
+  (médiane). La commande d'ouverture (`sequence.episode(percu=...)`) et la mission n'utilisent plus que cette détection.
+- **Mission « sortir par la porte »** (`python -m talos2.poignee.mission_porte --graine 3 --video ...`) : recherche,
+  détection (2,6 à 3,9 m, axe à ~1 cm), approche (placement ~1 cm), ouverture. **Limite** : porte ouverte à ~29° puis
+  robot bloqué dans le passage ; à corriger (main libre qui tient le vantail).
+- **GPU (MuJoCo Warp)** : portage fait (`poignee/gpu/`), 542 contre 193 épisodes/min, mais CPU et GPU divergent sur
+  9 portes sur 20 : non utilisé.
