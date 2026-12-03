@@ -33,3 +33,17 @@ de personne ; essais réels avec répliques inertes. `perception.py` n'est pas t
 ## Évaluation
 `python -m talos2.detection.evaluate --onnx <modele.onnx> --ann ../data/openimages/test.json --img ../data/openimages/images`
 (précision / rappel par classe, IoU 0,5, seuil 0,5 ; mAP COCO en complément). À venir.
+
+## Déroulé de l'entraînement (incidents compris)
+- 01:57 essai à 24 époques arrêté (trop long). Lot 16 : erreur cuDNN (mémoire) → lot 8.
+- 02:21 relance à 11 époques ; fin d'époque 0 : la validation plante (pycocotools réel au lieu de faster-coco-eval)
+  → `_dfine_entry.py`. Époque 0 : mAP 0,096 / AP50 0,155 (validation Open Images, 1 044 images).
+- 02:55 un worker du DataLoader tué par manque de mémoire (Windows, erreur 1455) → entraînement figé jusqu'à 03:44.
+- 03:48 reprise depuis l'époque 0, 3 workers, **9 époques au total** (baisse du taux à l'époque 7, 2 dernières sans
+  augmentation forte), 0,57 s/itération (~17 min/époque).
+
+| époque | mAP 50:95 (val) | AP50 (val) |
+|---|---|---|
+| 0 | 0,096 | 0,155 |
+| 1 | 0,226 | 0,312 |
+| 2 | 0,321 | 0,427 |
