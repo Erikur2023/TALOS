@@ -100,7 +100,7 @@ class VoxelCloud:
 
 class Mission:
     def __init__(self, seed, detector="yolox_s", tmax=900.0, out_dir=None, video=True, plan=None, pose="vrai",
-                 voxel=None, detect=True, sorties_fouille=False):
+                 voxel=None, detect=True, sorties_fouille=False, strategie=None):
         """pose : "vrai" (pose du simulateur, defaut), "slam" (odometrie LiDAR KISS-ICP pour carte, exploration et
         placement des objets), "eval" (pose vraie pour tout, odometrie calculee en parallele pour la mesurer)."""
         assert pose in ("vrai", "slam", "eval")
@@ -124,6 +124,8 @@ class Mission:
         self.odo, self.lidar3d = None, None
         self.odo_log = {"t": [], "vrai": [], "estime": []}
         self.sorties = sorties_fouille
+        from .strategie import creer          # --strategie pieces (Mathis, recon_g1/strategie.py) ; None = d'origine
+        self.strategie = creer(strategie)
         self.nuage = VoxelCloud() if sorties_fouille else None
         self.traj_log = {"t": [], "est": [], "vrai": []}
         if pose != "vrai" or sorties_fouille:
@@ -265,7 +267,8 @@ class Mission:
                     T = M.targets(g)
                     keep = goal is not None and T[tuple(X.to_cell(goal))]
                     if not keep:
-                        ch = M.choose_goal(g, (x, y))
+                        ch = (self.strategie.choose_goal(M, g, (x, y)) if self.strategie is not None
+                              else M.choose_goal(g, (x, y)))
                         if ch is None:
                             end_reason = "exploration terminee (plus de cible atteignable)"
                             break
@@ -374,6 +377,12 @@ class Mission:
                "type": "support" if o.ignore else ("leurre" if o.cls is None else "cible")} for o in self.b.objects]
         absorbed = [{"classe": a.cls, "absorbee_par": h.cls, "x": round(float(a.xy[0]), 2), "y": round(float(a.xy[1]), 2),
                      "images": a.hits} for a, h in getattr(self.tracker, "absorbed", [])]
+        if self.strategie is not None:
+            j = self.strategie.journal
+            metrics["strategie"] = dict(nom=self.strategie.nom, choix=len(j),
+                                        meme_piece=sum(e["choix"] == "meme piece" for e in j),
+                                        piece_suivante=sum(e["choix"] == "piece suivante" for e in j),
+                                        recoins=sum(e["choix"] == "recoin" for e in j))
         out = {"fin": FIN_FOUILLE.get(end_reason, end_reason), "metriques": metrics, "objets_par_piece": by_room, "hypotheses_absorbees": absorbed, "verite_terrain": gt, "evenements": events,
                "trajectoire": traj}
         if self.odo is not None:
@@ -469,6 +478,9 @@ def main():
     ap.add_argument("--pose", default="vrai", choices=["vrai", "slam", "eval"],
                     help="vrai : pose du simulateur (defaut) ; slam : odometrie LiDAR KISS-ICP (slam.py) ; "
                          "eval : pose vraie + odometrie mesuree en parallele")
+    ap.add_argument("--strategie", default="proche", choices=["proche", "pieces"],
+                    help="choix des cibles : proche (d'origine) ou pieces (finir la piece en cours, puis la suivante, "
+                         "puis les recoins ; recon_g1/strategie.py)")
     ap.add_argument("--sorties-fouille", action="store_true",
                     help="ecrire aussi grille.npz, nuage_3d.npz, trajectoire.npz par graine (commande talos2.fouille)")
     a = ap.parse_args()
@@ -489,7 +501,7 @@ def main():
             plan = random_plan(s)
         mis = Mission(s, a.detector, a.tmax, os.path.join(a.out, f"{'maison' if a.houses else 'seed'}_{s}"),
                       video=not a.no_video, plan=plan, pose=a.pose,
-                      sorties_fouille=a.sorties_fouille)
+                      sorties_fouille=a.sorties_fouille, strategie=a.strategie)
         r = mis.run()
         mm = r["metriques"]
         print(f"   fin : {mm['fin']} a t={mm['duree_s']} s ; trouves {mm['objets_trouves']}/{mm['objets_poses']}, "

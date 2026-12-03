@@ -117,11 +117,11 @@ def _ajouter_video(rapport: str, src: str) -> str:
 
 
 def fouiller(maison: int, out: str, tmax: float = 1500.0, detecteur: str = "yolox_s", pose: str = "slam",
-             video: bool = True) -> dict:
+             video: bool = True, strategie: str = "proche") -> dict:
     out = os.path.abspath(out)
     os.makedirs(out, exist_ok=True)
     seed_dir = os.path.join(out, f"maison_{maison}")          # dossier écrit par la mission avec --houses
-    res = dict(maison=maison, pose=pose, detecteur=detecteur, tmax_s=tmax, etapes={}, fichiers={})
+    res = dict(maison=maison, pose=pose, detecteur=detecteur, tmax_s=tmax, strategie=strategie, etapes={}, fichiers={})
     t0 = time.time()
 
     # 1. mission de fouille ------------------------------------------------------------------------------------
@@ -134,6 +134,12 @@ def fouiller(maison: int, out: str, tmax: float = 1500.0, detecteur: str = "yolo
         else:
             res["etapes"]["localisation"] = "option --pose absente de la mission : pose du simulateur utilisee"
             pose = res["pose"] = "vrai"
+    if strategie != "proche":
+        if "--strategie" in aide:
+            args += ["--strategie", strategie]
+        else:
+            res["etapes"]["strategie"] = "option --strategie absente de la mission : strategie d'origine utilisee"
+            res["strategie"] = "proche"
     if "--sorties-fouille" in aide:
         args.append("--sorties-fouille")
     else:
@@ -223,9 +229,11 @@ def main(argv=None):
     ap.add_argument("--pose", default="slam", choices=["slam", "vrai"],
                     help="slam : localisation LiDAR sans pose du simulateur (défaut)")
     ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--strategie", default="proche", choices=["proche", "pieces"],
+                    help="proche : cible la plus proche (d'origine) ; pieces : finir la pièce, puis la suivante, puis les recoins")
     a = ap.parse_args(argv)
     out = a.out or os.path.join(RACINE, "results", "fouille", f"maison_{a.maison}")
-    res = fouiller(a.maison, out, a.tmax, a.detecteur, a.pose, video=not a.no_video)
+    res = fouiller(a.maison, out, a.tmax, a.detecteur, a.pose, video=not a.no_video, strategie=a.strategie)
     _log("terminé")
     print(json.dumps({k: res[k] for k in ("maison", "pose", "etapes", "fin")}, ensure_ascii=False, indent=1))
     if "rapport.html" in res["fichiers"]:
