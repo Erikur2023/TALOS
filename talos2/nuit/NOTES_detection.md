@@ -56,3 +56,6 @@ D-FINE-S, mêmes règles (aucun poids détecteur pré-entraîné).
 - `openimages_subset.py --classes`, `train_dfine.py --name` (nombre de classes lu dans `train.json`), `evaluate.py`
   lit les noms de classes dans l'annotation : les trois scripts servent aux deux détecteurs.
 - Validation Open Images : seulement 30 images avec une poignée (la classe est rare) ; le test servira aussi.
+- Sous-ensemble obtenu (11:48, 0 échec) : train 4 277 images (Door 5 637 boîtes, **Door handle 751**), validation
+  225 (287 / 36), test 600 (787 / 131). La poignée est rare dans Open Images (568 images d'entraînement en tout) :
+  attendre un rappel poignée modeste ; c'est le chiffre à regarder, pas le mAP global dominé par « Door ».
