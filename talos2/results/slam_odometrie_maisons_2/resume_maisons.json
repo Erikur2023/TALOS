@@ -1,0 +1,26 @@
+{
+ "commande": "python -m talos2.recon_g1.slam --houses --seeds 2 --tmax 1500 --out results/slam_odometrie_maisons_2",
+ "voxel_m": 0.1,
+ "par_graine": [
+  {
+   "ape_mediane_m": 0.043,
+   "ape_rmse_m": 0.048,
+   "ape_max_m": 0.087,
+   "erreur_cap_mediane_deg": 0.21,
+   "erreur_cap_max_deg": 1.16,
+   "distance_m": 146.1,
+   "erreur_finale_m": 0.011,
+   "derive_finale_pct": 0.01,
+   "rpe_5m_pct_moyenne": 0.17,
+   "images": 6851,
+   "graine": 2,
+   "plan": "maison 2",
+   "duree_s": 685.0,
+   "fin": "exploration terminee (plus de cible atteignable)",
+   "chutes": 0,
+   "icp_ms_par_image": 540.6
+  }
+ ],
+ "ape_mediane_m_mediane": 0.043,
+ "derive_finale_pct_mediane": 0.01
+}
