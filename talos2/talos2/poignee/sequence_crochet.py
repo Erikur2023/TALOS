@@ -42,6 +42,22 @@ class ParamsCrochet:
     forme: str = "n"           # crochet : "n" (posé par-dessus) ou "C" (captif, enfilé horizontalement)
     v_enfile: float = 0.02     # vitesse d'enfilage du crochet en C (m/s)
     rapide: bool = False       # réglage : crochet déjà posé au repos sur la béquille, robot déjà au point de traction
+    genou: bool = False        # à l'abri : se met À GENOUX (GR00T coupé), puis tire en se penchant en arrière
+    penche_h: float = 0.45     # ouverture des hanches pour se pencher (rad)
+    ga_h: float = -1.40        # mise à genoux, étape 1 (pointe des pieds) : hanche, genou, cheville (rad), durée (s)
+    ga_k: float = 2.60
+    ga_a: float = 0.40
+    ga_t: float = 2.5
+    gb_h: float = -0.25        # étape 2 (genoux au sol, buste redressé)
+    gb_k: float = 1.75
+    gb_a: float = 0.45
+    gb_t: float = 2.5
+    accroupi_g: float = 0.55   # hauteur GR00T avant de couper (m)
+    t_penche: float = 2.5      # durée du penché (s)
+    dur: bool = False          # traction « en dur » : GR00T coupé, pieds plantés, le robot s'assoit en arrière (poids)
+    t_dur: float = 3.0         # durée de la descente en posture de traction (s)
+    bras_dos: bool = False     # avec bras_tendu : reste DOS à la porte, bras tendu vers l'arrière, avance (comme un
+                               # homme qui tire une charge) ; face à la porte, le robot n'arrive pas à reculer
     bras_tendu: bool = False   # corde au bras : à l'abri, se tourne face à la porte, tend le bras DANS L'AXE de la
                                # corde (la tension passe le long du bras, pas par les couples) et recule
 
@@ -251,8 +267,8 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         R.cmd[:] = 0
         for _ in range(25):
             pas("a l'abri")
-        if prm.bras_tendu:            # face à la porte, bras tendu vers le point d'où vient la corde
-            for _ in range(int(6 / 0.02)):
+        if prm.bras_tendu:            # face à la porte (ou dos), bras tendu vers le point d'où vient la corde
+            for _ in range(0 if prm.bras_dos else int(6 / 0.02)):
                 yaw = _yaw(d.qpos[3:7])
                 e = (0.0 - yaw + np.pi) % (2 * np.pi) - np.pi
                 if abs(e) < 0.05:
@@ -274,6 +290,85 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             for _ in range(50):
                 pas("accroupi")
         R.bobine_bloquee(m, d)
+        if prm.genou:                 # à genoux : accroupi (GR00T), genoux au sol (GR00T coupé), penché en arrière
+            def bras():
+                cible = (m.body_pos[m.body("renvoi").id] if prm.renvoi else d.qpos[R.crochet_q:R.crochet_q + 3])
+                epaule = d.xpos[m.body("right_shoulder_pitch_link").id]
+                u = (cible - epaule) / np.linalg.norm(cible - epaule)
+                qb, _ = R.ik(m, d, epaule + 0.50 * u, d.site_xmat[R.palm].reshape(3, 3), w_rot=0.0)
+                R.set_right_arm(qb)
+            R.bobine_libre(m)
+            R.c = dict(R.c)
+            R.c["height_cmd"] = prm.accroupi_g
+            for _ in range(75):
+                R.cmd[:] = 0
+                pas("s'accroupit")
+            q15 = d.qpos[R.qadr[:15]].copy()
+            R.a_genoux = True
+            # 1) pointe des pieds, genoux vers l'avant et vers le sol, buste penché en avant (comme un humain)
+            qa = R.posture_genoux(q15, 1.0, hanche=prm.ga_h, genou=prm.ga_k, cheville=prm.ga_a)
+            na = max(1, int(prm.ga_t / 0.02))
+            for k in range(na):
+                R.dur = q15 + (qa - q15) * (k + 1) / na
+                pas("se met a genoux")
+            # 2) genoux au sol : redresse le buste
+            qb = R.posture_genoux(q15, 1.0, hanche=prm.gb_h, genou=prm.gb_k, cheville=prm.gb_a)
+            nb = max(1, int(prm.gb_t / 0.02))
+            for k in range(nb):
+                R.dur = qa + (qb - qa) * (k + 1) / nb
+                pas("se met a genoux")
+            qg = R.dur.copy()
+            for _ in range(50):
+                bras()
+                pas("a genoux")
+            R.bobine_bloquee(m, d)
+            n = int(prm.t_penche / 0.02)
+            for k in range(n):
+                R.dur = R.penche(qg, (k + 1) / n, prm.penche_h)
+                bras()
+                f = R.tension_corde(m, d)
+                res["tension_max_N"] = max(res["tension_max_N"], f)
+                if f > prm.seuil:
+                    break
+                pas("tire a genoux (penche en arriere)")
+            for _ in range(25):
+                bras()
+                pas("tire a genoux (penche en arriere)")
+            R.bobine_libre(m)
+            qp = R.dur.copy()
+            for k in range(50):
+                R.dur = qp + (qg - qp) * (k + 1) / 50
+                pas("se redresse (a genoux)")
+            for _ in range(75):
+                pas("attente a genoux")
+            raise _Traction()
+        if prm.dur:                   # traction en dur : on coupe GR00T, posture « assis en arrière »
+            q15 = d.qpos[R.qadr[:15]].copy()
+            n = int(prm.t_dur / 0.02)
+            for k in range(n):
+                R.cmd[:] = 0
+                R.dur = R.posture_traction(q15, (k + 1) / n)
+                if prm.bras_tendu:
+                    cible = (m.body_pos[m.body("renvoi").id] if prm.renvoi else d.qpos[R.crochet_q:R.crochet_q + 3])
+                    epaule = d.xpos[m.body("right_shoulder_pitch_link").id]
+                    u = (cible - epaule) / np.linalg.norm(cible - epaule)
+                    qb, _ = R.ik(m, d, epaule + 0.50 * u, d.site_xmat[R.palm].reshape(3, 3), w_rot=0.0)
+                    R.set_right_arm(qb)
+                f = R.tension_corde(m, d)
+                res["tension_max_N"] = max(res["tension_max_N"], f)
+                if f > prm.seuil:
+                    break
+                pas("traction (en dur)")
+            for _ in range(25):
+                pas("traction (en dur)")
+            R.bobine_libre(m)
+            for k in range(n):                     # retour lent debout, puis GR00T réactivé
+                R.dur = R.posture_traction(q15, 1.0 - (k + 1) / n)
+                pas("retour debout")
+            R.dur = None
+            for _ in range(50):
+                pas("attente")
+            raise _Traction()
         dep = d.qpos[:2].copy()
         lache, t_lache = False, None
         for _ in range(int(8 / 0.02)):
@@ -282,7 +377,13 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             if not lache and (np.hypot(*(d.qpos[:2] - dep)) > prm.course or f > prm.seuil):
                 lache, t_lache = True, t[0]            # corde lâchée, le robot continue de marcher 1 s
                 R.bobine_libre(m)
-            v = -prm.v_traction * 0.8 if prm.bras_tendu else prm.v_traction     # bras tendu : recule face à la porte
+            if prm.bras_tendu:            # bras réaligné EN PERMANENCE sur la corde : la tension passe dans l'axe du bras
+                cible = (m.body_pos[m.body("renvoi").id] if prm.renvoi else d.qpos[R.crochet_q:R.crochet_q + 3])
+                epaule = d.xpos[m.body("right_shoulder_pitch_link").id]
+                u = (cible - epaule) / np.linalg.norm(cible - epaule)
+                qb, _ = R.ik(m, d, epaule + 0.50 * u, d.site_xmat[R.palm].reshape(3, 3), w_rot=0.0)
+                R.set_right_arm(qb)
+            v = -prm.v_traction * 0.8 if (prm.bras_tendu and not prm.bras_dos) else prm.v_traction
             marche = (not lache) or (t[0] - t_lache < 1.0)
             R.cmd[:] = [v * (1.0 if not lache else 0.6) if marche else 0.0, 0.0, 0.0]
             pas("traction" if not lache else "attente")
@@ -290,6 +391,8 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         for _ in range(50):
             pas("attente")
         res["phase_fin"] = "termine"
+    except _Traction:
+        res["phase_fin"] = "termine (traction en dur)"
     except StopIteration as e:
         if res["phase_fin"] is None:
             res["phase_fin"] = f"arret : {e}"

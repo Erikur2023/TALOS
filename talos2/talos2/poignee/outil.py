@@ -40,7 +40,8 @@ def _quat(R):
 
 
 ATTACHES = {"cheville": ("left_ankle_roll_link", [0.0, 0.0, -0.03]),
-            "outil": ("right_wrist_yaw_link", [0.06, 0.0, 0.0]),          # la corde est tenue par l'outil (bras)
+            "outil": ("right_wrist_yaw_link", [0.0, 0.0, 0.0]),           # corde au CENTRE du poignet : aucun bras
+                                                                           # de levier sur le poignet (5 N.m max)
             "ceinture": ("pelvis", [-0.05, 0.0, -0.05])}                   # à hauteur de la main bras baissé
 
 
@@ -153,6 +154,52 @@ class RobotOutil(RobotV3):
         d.qpos[self.crochet_q + 3:self.crochet_q + 7] = _quat(R)
         d.qvel[self.crochet_d:self.crochet_d + 6] = 0
         mujoco.mj_forward(m, d)
+
+    dur = None        # posture des 15 articulations jambes + taille imposée « en dur » (GR00T coupé) ou None
+
+    def _policy(self, d):
+        if self.dur is not None:      # traction « en dur » : pieds plantés, posture calculée, pas de politique de marche
+            self.target15 = self.dur.copy()
+            return
+        super()._policy(d)
+
+    def posture_traction(self, q15, s):
+        """Posture « assis en arrière » à la fraction s (0..1) : genoux fléchis, bassin reculé, buste droit, pieds à
+        plat (hanche -d, genou +2d, cheville -d), légère bascule arrière par les chevilles."""
+        q = q15.copy()
+        dflex, recul = 0.45 * s, 0.10 * s
+        for h, k, a in ((0, 3, 4), (6, 9, 10)):
+            q[h] -= dflex
+            q[k] += 2 * dflex
+            q[a] -= dflex - recul
+        return q
+
+    a_genoux = False
+
+    def posture_genoux(self, q15, s, hanche=-0.15, genou=2.0, cheville=-0.7):
+        """Interpolation (s 0..1) de q15 vers la posture à genoux (cuisses presque verticales, tibias au sol)."""
+        q = q15.copy()
+        for h, k, a in ((0, 3, 4), (6, 9, 10)):
+            q[h] += (hanche - q15[h]) * s
+            q[k] += (genou - q15[k]) * s
+            q[a] += (cheville - q15[a]) * s
+        q[12:15] += (0.0 - q15[12:15]) * s
+        return q
+
+    def penche(self, qg, s, hanche=0.45, taille=0.0):
+        """À genoux, se pencher en arrière (s 0..1) : hanches qui s'ouvrent (buste vers l'arrière)."""
+        q = qg.copy()
+        q[0] += hanche * s
+        q[6] += hanche * s
+        q[14] += taille * s
+        return q
+
+    def fallen(self, d):
+        if not self.a_genoux:
+            return super().fallen(d)
+        from .controle import grav_body
+        g = grav_body(d.qpos[3:7])
+        return bool(d.qpos[2] < 0.22 or g[2] > -0.6)          # à genoux : bassin bas normal, on juge l'inclinaison
 
     def step(self, m, d):
         # verrou : grip 1 -> languette fermée (0 rad), grip 0 -> ouverte (1,1 rad) ; la liaison suit le verrou
