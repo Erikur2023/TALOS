@@ -24,3 +24,5 @@ assets/recon/**
 !assets/recon/CREDITS.md
 !assets/recon/fronts.json
 results/blender_demo/
+# Rendus de presentation (images lourdes : dossier partage)
+results/presentation/

@@ -25,4 +25,9 @@ Modeles 3D **CC0 (domaine public)** de **Poly Haven** (https://polyhaven.com), c
 - `old_military_crate` : https://polyhaven.com/a/old_military_crate
 - `ammo_box` : https://polyhaven.com/a/ammo_box
 
+Textures CC0 Poly Haven (rendu presentation) :
+- `laminate_floor_02` (sol des pieces) : https://polyhaven.com/a/laminate_floor_02
+- `floor_tiles_06` (sol du couloir) : https://polyhaven.com/a/floor_tiles_06
+- `plastered_wall_04` (murs) : https://polyhaven.com/a/plastered_wall_04
+
 Detecteur : YOLOX (Megvii, Apache-2.0), https://github.com/Megvii-BaseDetection/YOLOX, poids ONNX officiels de la release 0.1.1rc0, entraines sur COCO 2017 (annotations CC BY 4.0).

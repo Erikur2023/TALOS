@@ -188,3 +188,15 @@ puis la commande enchaîne : pièces (`recon_g1.pieces`), carte 3D (`talos2.cart
 et rapport HTML autonome (`ihm/generate.py`). Sorties : `rapport.html`, `fouille.json` (étapes et fichiers),
 `maison_3/` (tout ce que la mission écrit). Une étape dont la brique n'est pas encore disponible est sautée et notée.
 Aucun composant tiers supplémentaire (`carte3d.py` : NumPy + OpenCV, déjà crédités).
+
+## Rendus de présentation (images du pitch)
+
+```bash
+python -m talos2.fouille --maison 2 --out results/fouille/maison_2       # données réelles d'une fouille
+python -m talos2.presentation.plans                                       # plans dans la maison (MuJoCo)
+python -m talos2.presentation.nuage                                       # nuage LiDAR 3D + trajet SLAM
+python -m talos2.presentation.carte_tactique                              # carte tactique (scénario illustratif)
+```
+Vraies scènes MuJoCo et vraies sorties de fouille ; seuls éclairage, cadrage, étalonnage et décor de zone de combat
+(sans collision) sont ajoutés. Détails, options et crédits : `talos2/presentation/README.md`. Aucun composant tiers
+nouveau (police Bahnschrift utilisée seulement si installée, non redistribuée).
