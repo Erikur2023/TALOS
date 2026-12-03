@@ -112,6 +112,11 @@ Le règlement impose de créditer tout élément tiers (sinon disqualification).
   `yolox_s` / `yolox_m` (release 0.1.1rc0, SHA-256 épinglé dans `recon_g1/fetch.py`) ; pré- et post-traitement réécrits
   d'après `yolox/data/data_augment.py` et `yolox/utils/demo_utils.py`. Poids entraînés sur **COCO 2017** (annotations
   CC BY 4.0).
+- **NVIDIA GR00T-WholeBodyControl** (https://github.com/NVlabs/GR00T-WholeBodyControl ; code Apache-2.0, poids
+  NVIDIA Open Model License) : politiques ONNX « Balance » et « Walk » des jambes et de la taille, configuration
+  `g1_gear_wbc.yaml` (module `talos2/poignee`). Cloné à part dans `$TALOS_EXT`, non redistribué.
+- **unitree_rl_gym, modèle `g1_29dof_with_hand.xml`** (Unitree, BSD-3) : G1 29 ddl avec mains Dex3-1 (module poignée).
+- **mjlab** (BSD-3) : semelles en capsules (7 par pied) reprises pour le contact des pieds (module poignée).
 - **Poly Haven** (https://polyhaven.com), **CC0** : mobilier, objets et textures des scènes ; liste et liens dans
   `assets/recon/CREDITS.md`.
 - ONNX Runtime (MIT), ONNX (Apache-2.0), OpenCV (Apache-2.0), SciPy (BSD-3), NumPy (BSD-3), Matplotlib (PSF),
