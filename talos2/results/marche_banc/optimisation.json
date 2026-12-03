@@ -1,0 +1,93 @@
+{
+  "policy_sha256": "cf668f75b90d1abf73d2b87612a6e76bccc61ff7e083b63582d3f6aaa3c1759d",
+  "train_seed": 0,
+  "validation_seeds": [
+    1,
+    2
+  ],
+  "variants": [
+    null,
+    {
+      "vmax": 0.45,
+      "gain": 1.8,
+      "power": 1.0
+    },
+    {
+      "vmax": 0.55,
+      "gain": 1.8,
+      "power": 1.0
+    },
+    {
+      "vmax": 0.45,
+      "gain": 2.4,
+      "power": 2.0
+    }
+  ],
+  "training": [
+    {
+      "seed": 0,
+      "success": true,
+      "reason": "arrivee",
+      "time_s": 10.7,
+      "distance_m": 4.194
+    },
+    {
+      "seed": 0,
+      "success": true,
+      "reason": "arrivee",
+      "time_s": 10.7,
+      "distance_m": 4.284
+    },
+    {
+      "seed": 0,
+      "success": true,
+      "reason": "arrivee",
+      "time_s": 9.4,
+      "distance_m": 4.346
+    },
+    {
+      "seed": 0,
+      "success": true,
+      "reason": "arrivee",
+      "time_s": 10.7,
+      "distance_m": 4.196
+    }
+  ],
+  "selected_index": 2,
+  "validation": {
+    "0": [
+      {
+        "seed": 1,
+        "success": true,
+        "reason": "arrivee",
+        "time_s": 10.7,
+        "distance_m": 4.192
+      },
+      {
+        "seed": 2,
+        "success": true,
+        "reason": "arrivee",
+        "time_s": 10.7,
+        "distance_m": 4.207
+      }
+    ],
+    "2": [
+      {
+        "seed": 1,
+        "success": true,
+        "reason": "arrivee",
+        "time_s": 9.4,
+        "distance_m": 4.343
+      },
+      {
+        "seed": 2,
+        "success": true,
+        "reason": "arrivee",
+        "time_s": 9.4,
+        "distance_m": 4.362
+      }
+    ]
+  },
+  "faster_on_validation_path": true,
+  "limitations": "Un trajet, murs sans mobilier, pose vraie; aucune integration a la mission."
+}

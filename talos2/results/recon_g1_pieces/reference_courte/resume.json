@@ -1,0 +1,35 @@
+{
+ "graines": [
+  0
+ ],
+ "total": {
+  "objets_poses": 21,
+  "objets_trouves": 11,
+  "faux_positifs": 3,
+  "chutes": 0
+ },
+ "rappel_global": 0.524,
+ "precision_globale": 0.786,
+ "par_graine": [
+  {
+   "objets_poses": 21,
+   "objets_trouves": 11,
+   "faux_positifs": 3,
+   "doublons": 1,
+   "chutes": 0,
+   "contacts_murs_meubles": 1,
+   "blocages": 0,
+   "duree_s": 120.1,
+   "distance_m": 23.4,
+   "couverture_camera_sol": 0.682,
+   "graine": 0,
+   "detecteur": "yolox_s",
+   "fin": "temps max",
+   "faux_positifs_causes": {
+    "mauvaise classe": 3,
+    "leurre": 0,
+    "rien": 0
+   }
+  }
+ ]
+}
