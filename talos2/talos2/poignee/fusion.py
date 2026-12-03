@@ -38,6 +38,11 @@ OBJETS = [  # (modèle Poly Haven CC0, x, y, cap en degrés)
 ]
 
 
+def detection_distance_ok(loc):
+    """Exclut profondeur invalide, main proche et objets au-delà de 5,5 m."""
+    return loc is not None and np.isfinite(loc[1]) and 0.5 <= loc[1] < 5.5
+
+
 def room_of(x, y):
     return "salon" if x < DOOR["door_x"] else "chambre"
 
@@ -134,7 +139,9 @@ class Demo:
             shown = []
             for (x0, y0, x1, y1, s, c) in self.det(rgb):
                 loc = self.cam.locate(d, dep, (x0, y0, x1, y1))
-                tr = self.tracker.add(c, loc[0], s, loc[1], self.t, k) if loc is not None and loc[1] < 5.5 else None
+                if not detection_distance_ok(loc):
+                    continue
+                tr = self.tracker.add(c, loc[0], s, loc[1], self.t, k)
                 shown.append((x0, y0, x1, y1, s, c, tr if tr is not None and tr.hits >= MIN_HITS else None))
             self.last_img = draw(rgb, shown, f"camera tete  YOLOX  objets confirmes : {len(self.tracker.confirmed())}")
         if k % 4 == 0:
