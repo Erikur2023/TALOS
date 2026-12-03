@@ -18,3 +18,13 @@ def test_iou_and_greedy_matching():
             ((50, 50, 60, 60), 0.6, 2)]      # mauvaise classe -> faux positif (classe 2), manque (classe 1)
     tp, fp, fn = match(dets, gts, crowd)
     assert tp[1] == 1 and fp[1] == 1 and fn[1] == 1 and fp[2] == 1 and fp[5] == 0
+
+
+def test_niveau_alerte():
+    from talos2.detection.alerte import niveau
+    assert niveau("Handgun", 0.65) == "alerte"
+    assert niveau("Weapon", 0.55) == "a_verifier"
+    assert niveau("Knife", 0.75) == "a_verifier"
+    assert niveau("Knife", 0.85) == "alerte"
+    assert niveau("Laptop", 0.9) == "objet"
+    assert niveau("Rifle", 0.3) == "ignore"

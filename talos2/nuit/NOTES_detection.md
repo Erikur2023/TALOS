@@ -94,3 +94,29 @@ munitions ; vus comme « Suitcase »). Mais 57 fausses alertes arme sur 53 image
 (score 0,50–0,86, aucun couteau dans les scènes), Weapon 9 (≤ 0,61), Handgun 3 (≤ 0,55), Rifle/Shotgun 0.
 Seuils par classe (armes à feu ≥ 0,65, couteau ≥ 0,90) suppriment ces alertes sur ces rendus, mais ils seraient
 choisis sur les mêmes images : à valider sur d'autres graines avant de les annoncer.
+
+## Seuils d'alerte armes (validés sur d'autres maisons, 3/12 ~13:15)
+Réglage sur les graines 1–5 ci-dessus, **validation sur les graines 6–15** (867 images, jamais regardées avant ;
+`results/detection/rendus_maisons_validation.json`, détections gardées dès 0,3) :
+
+| seuils armes à feu / couteau | fausses alertes arme (maisons 6–15) | images touchées |
+|---|---|---|
+| 0,5 / 0,5 | 89 (Knife 68, Weapon 19, Handgun 2) | 86 (9,9 %) |
+| **0,6 / 0,8** | **0** | 0 |
+| 0,65 / 0,9 | 0 | 0 |
+
+Score max sur ces maisons sans arme : arme à feu 0,58, couteau 0,76 (marge faible pour le couteau). Leurres
+militaires : 0 alerte (54 vues). Coût sur les vraies armes, Open Images test (`results/detection/seuils/`),
+précision / rappel :
+
+| classe | 0,5 | 0,6 | 0,65 | 0,8 | 0,9 |
+|---|---|---|---|---|---|
+| Handgun | 0,44 / 0,77 | 0,60 / 0,73 | 0,68 / 0,63 | 0,85 / 0,28 | 1,00 / 0,06 |
+| Rifle | 0,62 / 0,50 | 0,71 / 0,35 | 0,80 / 0,29 | 0,97 / 0,07 | — / 0 |
+| Knife | 0,52 / 0,69 | 0,67 / 0,59 | 0,75 / 0,55 | 0,86 / 0,30 | 0,94 / 0,07 |
+
+Retenu (`talos2/detection/alerte.py`) : **alerte** si arme à feu ≥ 0,6 (classes Handgun/Rifle/Shotgun/Weapon
+regroupées) ou couteau ≥ 0,8 ; **« à vérifier »** entre 0,5 et ces seuils (image montrée à l'opérateur, sans
+alarme). Limite honnête : le couteau à 0,8 ne garde que 30 % de rappel ; la vraie protection contre les manqués
+est le niveau « à vérifier », et ces seuils ne sont validés que sur nos rendus MuJoCo, pas sur des images réelles
+d'intérieur.

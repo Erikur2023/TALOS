@@ -1,0 +1,101 @@
+{
+ "images": 2095,
+ "seuil_score": 0.8,
+ "iou": 0.5,
+ "par_classe": {
+  "Handgun": {
+   "precision": 0.852,
+   "rappel": 0.28,
+   "vrais": 23,
+   "faux_positifs": 4,
+   "manques": 59,
+   "objets": 82
+  },
+  "Rifle": {
+   "precision": 0.967,
+   "rappel": 0.074,
+   "vrais": 29,
+   "faux_positifs": 1,
+   "manques": 363,
+   "objets": 392
+  },
+  "Shotgun": {
+   "precision": 0.0,
+   "rappel": 0.0,
+   "vrais": 0,
+   "faux_positifs": 0,
+   "manques": 165,
+   "objets": 165
+  },
+  "Weapon": {
+   "precision": 0.0,
+   "rappel": 0.0,
+   "vrais": 0,
+   "faux_positifs": 0,
+   "manques": 992,
+   "objets": 992
+  },
+  "Knife": {
+   "precision": 0.861,
+   "rappel": 0.296,
+   "vrais": 68,
+   "faux_positifs": 11,
+   "manques": 162,
+   "objets": 230
+  },
+  "Person": {
+   "precision": 0.0,
+   "rappel": 0.0,
+   "vrais": 0,
+   "faux_positifs": 0,
+   "manques": 1544,
+   "objets": 1544
+  },
+  "Helmet": {
+   "precision": 0.917,
+   "rappel": 0.194,
+   "vrais": 189,
+   "faux_positifs": 17,
+   "manques": 786,
+   "objets": 975
+  },
+  "Backpack": {
+   "precision": 0.786,
+   "rappel": 0.244,
+   "vrais": 22,
+   "faux_positifs": 6,
+   "manques": 68,
+   "objets": 90
+  },
+  "Suitcase": {
+   "precision": 0.75,
+   "rappel": 0.037,
+   "vrais": 3,
+   "faux_positifs": 1,
+   "manques": 77,
+   "objets": 80
+  },
+  "Mobile phone": {
+   "precision": 0.912,
+   "rappel": 0.708,
+   "vrais": 323,
+   "faux_positifs": 31,
+   "manques": 133,
+   "objets": 456
+  },
+  "Laptop": {
+   "precision": 0.942,
+   "rappel": 0.557,
+   "vrais": 131,
+   "faux_positifs": 8,
+   "manques": 104,
+   "objets": 235
+  }
+ },
+ "latence_ms_mediane": 164.2,
+ "coco_mAP_50_95": 0.426,
+ "coco_mAP_50": 0.556,
+ "onnx": "dfine_s_talos_oi11.onnx",
+ "onnx_sha256": "e9ac8d046f348e429b0595d19a99d3c37749975f886b69d1407ba8d73b475219",
+ "annotations": "test.json"
+}
