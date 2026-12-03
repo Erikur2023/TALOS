@@ -20,7 +20,7 @@ import numpy as np
 from .scene import Porte
 from .sequence_crochet import ParamsCrochet, episode_crochet
 
-BORNES = dict(gy=(0.05, 0.11), dist_traction=(1.2, 2.4), course=(0.5, 1.6), seuil=(120.0, 280.0),
+BORNES = dict(gy=(0.05, 0.11), dist_traction=(1.2, 2.4), course=(0.5, 2.4), seuil=(120.0, 350.0),
               v_traction=(0.15, 0.35), accroupi=(0.55, 0.74))
 NOMS = list(BORNES)
 LO = np.array([BORNES[n][0] for n in NOMS])
@@ -66,7 +66,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     os.makedirs(OUT, exist_ok=True)
     rng = np.random.default_rng(0)
-    p0 = ParamsCrochet(gy=0.08, dist_traction=1.6)          # meilleur réglage à la main (3/6)
+    p0 = ParamsCrochet(gy=0.084, dist_traction=1.5, course=1.6, seuil=220.0)   # corde élastique : plus de course
     mu = (np.array([getattr(p0, n) for n in NOMS]) - LO) / (HI - LO)
     sig = np.full(len(NOMS), a.sigma0)
     best = dict(score=-1e9)

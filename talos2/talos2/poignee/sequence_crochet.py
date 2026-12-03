@@ -205,10 +205,15 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             res["f_pose_max_N"] = max(res["f_pose_max_N"], f)
             res["bequille_pendant_pose_deg"] = max(res["bequille_pendant_pose_deg"],
                                                    abs(float(np.degrees(d.qpos[hq] - h_avant))))
+        # retrait : d'abord loin du crochet (25 cm vers soi, 5 cm plus haut), puis sur le côté, ENSUITE bras baissé
+        # (baisser le bras directement balayait le crochet avec l'avant-bras : 15 poses ratées sur 50)
         p = d.site_xpos[R.palm].copy()
-        bras_vers(p + Rh @ np.array([-0.12, 0.0, 0.10]), R_site, 0.8, "retrait du bras")
-        R.set_right_arm(np.array([0.05, -0.15, 0.0, 1.3, 0.0, 0.0, 0.0]))
-        for _ in range(25):
+        bras_vers(p + Rh @ np.array([-0.25, 0.0, 0.05]), R_site, 1.2, "retrait du bras")
+        bras_vers(p + Rh @ np.array([-0.30, -sg * 0.20, -0.10]), R_site, 1.0, "retrait du bras")
+        q0 = R.arm_tgt[7:].copy()
+        bas = np.array([0.05, -0.15, 0.0, 1.3, 0.0, 0.0, 0.0])
+        for k in range(50):
+            R.set_right_arm(q0 + (bas - q0) * (k + 1) / 50)
             pas("retrait du bras")
         cpos = d.qpos[R.crochet_q:R.crochet_q + 3]
         res["crochet_sur_bequille"] = bool(np.linalg.norm(cpos - point) < 0.05 and cpos[2] > point[2] - 0.06)
@@ -270,15 +275,16 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
                 pas("accroupi")
         R.bobine_bloquee(m, d)
         dep = d.qpos[:2].copy()
-        lache = False
+        lache, t_lache = False, None
         for _ in range(int(8 / 0.02)):
             f = R.tension_corde(m, d)
             res["tension_max_N"] = max(res["tension_max_N"], f)
             if not lache and (np.hypot(*(d.qpos[:2] - dep)) > prm.course or f > prm.seuil):
-                lache = True
+                lache, t_lache = True, t[0]            # corde lâchée, le robot continue de marcher 1 s
                 R.bobine_libre(m)
             v = -prm.v_traction * 0.8 if prm.bras_tendu else prm.v_traction     # bras tendu : recule face à la porte
-            R.cmd[:] = [v if not lache else 0.0, 0.0, 0.0]
+            marche = (not lache) or (t[0] - t_lache < 1.0)
+            R.cmd[:] = [v * (1.0 if not lache else 0.6) if marche else 0.0, 0.0, 0.0]
             pas("traction" if not lache else "attente")
         R.cmd[:] = 0
         for _ in range(50):

@@ -20,9 +20,11 @@ SEED0 = 40_000_000
 
 
 def _job(a):
-    prm, g = a
+    prm, g, sans_fp = a
     p = Porte.tirer_varie(np.random.default_rng(g))
     p.sens, p.cote, p.a_cle = "tirer", "droite", False
+    if sans_fp:
+        p.closer_k = 0.0                       # porte intérieure : pas de ferme-porte
     try:
         r = episode_crochet(p, ParamsCrochet(**prm), seed=g)
     except Exception as e:
@@ -37,13 +39,14 @@ def main(argv=None):
     ap.add_argument("--portes", type=int, default=50)
     ap.add_argument("--procs", type=int, default=15)
     ap.add_argument("--out", default=os.path.join("results", "poignee", "evaluation_crochet"))
+    ap.add_argument("--sans-ferme-porte", action="store_true", help="portes intérieures (closer_k = 0)")
     a = ap.parse_args(argv)
     prm = json.load(open(a.params, encoding="utf-8"))["params"] if a.params else {}
     prm["rapide"] = False
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
     with Pool(a.procs) as pool:
-        rows = pool.map(_job, [(prm, SEED0 + i) for i in range(a.portes)], chunksize=1)
+        rows = pool.map(_job, [(prm, SEED0 + i, a.sans_ferme_porte) for i in range(a.portes)], chunksize=1)
     n = len(rows)
     ok_pose = [r for r in rows if r.get("pose_ok")]
     ouv = [r for r in rows if r.get("succes")]

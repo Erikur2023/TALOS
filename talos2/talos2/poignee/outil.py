@@ -110,7 +110,10 @@ def robot_spec(attache="cheville", renvoi=False, forme="n"):
         r.add_site(name="renvoi_s", size=[0.012, 0, 0], rgba=[0.2, 0.7, 0.3, 1])
         r.add_geom(type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[0.03, 0.02, 0], rgba=[0.2, 0.6, 0.3, 1],
                    contype=0, conaffinity=0, euler=[1.5708, 0, 0])
-    t = s.add_tendon(name="corde", limited=True, range=[0.0, 30.0], width=0.003, rgba=[0.85, 0.6, 0.1, 1])
+    # corde légèrement élastique (une corde de nylon s'allonge de quelques %) : limite « molle » qui amortit les
+    # à-coups des pas ; une corde parfaitement raide à la cheville faisait trébucher le robot
+    t = s.add_tendon(name="corde", limited=True, range=[0.0, 30.0], width=0.003, rgba=[0.85, 0.6, 0.1, 1],
+                     solref_limit=[0.015, 1.0])
     t.wrap_site("oeillet")
     if renvoi:
         t.wrap_site("renvoi_s")
