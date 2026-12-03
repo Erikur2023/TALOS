@@ -1,0 +1,7853 @@
+{
+ "resume": {
+  "images": 503,
+  "fausses_alertes_arme": 57,
+  "images_avec_fausse_alerte_arme": 53,
+  "fausses_alertes_arme_sur_leurres": 0,
+  "vues_leurres": 33,
+  "par_classe": {
+   "Laptop": {
+    "trouves": 20,
+    "vues": 25,
+    "rappel": 0.8
+   },
+   "Suitcase": {
+    "trouves": 14,
+    "vues": 17,
+    "rappel": 0.824
+   }
+  },
+  "fausses_alertes_arme_par_image": 0.1133,
+  "onnx_sha256": "e9ac8d046f348e429b0595d19a99d3c37749975f886b69d1407ba8d73b475219",
+  "graines": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "maisons_aleatoires": true,
+  "seuil_score": 0.5
+ },
+ "vues": [
+  {
+   "graine": 1,
+   "vue": 0,
+   "pose": [
+    13.01,
+    12.09,
+    0.1
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.84
+    ],
+    [
+     "Suitcase",
+     0.68
+    ],
+    [
+     "Suitcase",
+     0.59
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 1,
+   "vue": 1,
+   "pose": [
+    14.3,
+    13.72,
+    -0.89
+   ],
+   "detections": [],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 1,
+   "vue": 2,
+   "pose": [
+    14.93,
+    10.79,
+    1.26
+   ],
+   "detections": [],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 1,
+   "vue": 3,
+   "pose": [
+    13.43,
+    10.91,
+    0.62
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.77
+    ],
+    [
+     "Suitcase",
+     0.68
+    ],
+    [
+     "Suitcase",
+     0.65
+    ],
+    [
+     "Suitcase",
+     0.54
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 1,
+   "vue": 4,
+   "pose": [
+    14.69,
+    10.77,
+    1.13
+   ],
+   "detections": [],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 1,
+   "vue": 5,
+   "pose": [
+    13.73,
+    12.5,
+    -0.1
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.56
+    ],
+    [
+     "Suitcase",
+     0.5
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 1,
+   "vue": 6,
+   "pose": [
+    12.62,
+    10.77,
+    1.59
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.8
+    ],
+    [
+     "Suitcase",
+     0.61
+    ],
+    [
+     "Suitcase",
+     0.54
+    ],
+    [
+     "Suitcase",
+     0.51
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 1,
+   "vue": 7,
+   "pose": [
+    12.02,
+    11.25,
+    1.33
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.79
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 1,
+   "vue": 8,
+   "pose": [
+    12.08,
+    11.9,
+    1.26
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.71
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 1,
+   "vue": 9,
+   "pose": [
+    3.23,
+    2.2,
+    -0.27
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.91
+    ],
+    [
+     "Laptop",
+     0.72
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 1,
+   "vue": 10,
+   "pose": [
+    2.98,
+    0.0,
+    0.68
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.83
+    ],
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 11,
+   "pose": [
+    3.26,
+    0.83,
+    0.45
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.88
+    ],
+    [
+     "Laptop",
+     0.71
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 1,
+   "vue": 12,
+   "pose": [
+    3.25,
+    11.83,
+    -0.14
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.81
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 1,
+   "vue": 13,
+   "pose": [
+    3.29,
+    10.96,
+    0.28
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.84
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 1,
+   "vue": 14,
+   "pose": [
+    4.45,
+    13.15,
+    -1.09
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.78
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 15,
+   "pose": [
+    14.62,
+    3.0,
+    0.71
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.83
+    ],
+    [
+     "Suitcase",
+     0.6
+    ],
+    [
+     "Suitcase",
+     0.54
+    ],
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 16,
+   "pose": [
+    13.75,
+    5.03,
+    -0.47
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.74
+    ],
+    [
+     "Mobile phone",
+     0.64
+    ],
+    [
+     "Suitcase",
+     0.63
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 1,
+   "vue": 17,
+   "pose": [
+    13.52,
+    4.49,
+    -0.21
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.79
+    ],
+    [
+     "Mobile phone",
+     0.69
+    ],
+    [
+     "Suitcase",
+     0.57
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 1,
+   "vue": 18,
+   "pose": [
+    7.25,
+    9.5,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 19,
+   "pose": [
+    7.25,
+    9.5,
+    0.79
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.59
+    ],
+    [
+     "Suitcase",
+     0.58
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 20,
+   "pose": [
+    7.25,
+    9.5,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.72
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 21,
+   "pose": [
+    7.25,
+    9.5,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 22,
+   "pose": [
+    7.25,
+    9.5,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 23,
+   "pose": [
+    7.25,
+    9.5,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 24,
+   "pose": [
+    7.25,
+    9.5,
+    4.71
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 25,
+   "pose": [
+    7.25,
+    9.5,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 26,
+   "pose": [
+    12.5,
+    8.25,
+    0.0
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.63
+    ],
+    [
+     "Mobile phone",
+     0.62
+    ],
+    [
+     "Laptop",
+     0.61
+    ],
+    [
+     "Mobile phone",
+     0.57
+    ],
+    [
+     "Laptop",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 27,
+   "pose": [
+    12.5,
+    8.25,
+    0.79
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 28,
+   "pose": [
+    12.5,
+    8.25,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.85
+    ],
+    [
+     "Mobile phone",
+     0.64
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 29,
+   "pose": [
+    12.5,
+    8.25,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 30,
+   "pose": [
+    12.5,
+    8.25,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 31,
+   "pose": [
+    12.5,
+    8.25,
+    3.93
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.77
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 32,
+   "pose": [
+    12.5,
+    8.25,
+    4.71
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 33,
+   "pose": [
+    12.5,
+    8.25,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 34,
+   "pose": [
+    12.5,
+    12.25,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.78
+    ],
+    [
+     "Suitcase",
+     0.67
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 35,
+   "pose": [
+    12.5,
+    12.25,
+    0.79
+   ],
+   "detections": [
+    [
+     "Handgun",
+     0.55
+    ],
+    [
+     "Laptop",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 36,
+   "pose": [
+    12.5,
+    12.25,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 37,
+   "pose": [
+    12.5,
+    12.25,
+    2.36
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.64
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 38,
+   "pose": [
+    12.5,
+    12.25,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 39,
+   "pose": [
+    12.5,
+    12.25,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 40,
+   "pose": [
+    12.5,
+    12.25,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.75
+    ],
+    [
+     "Mobile phone",
+     0.59
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 41,
+   "pose": [
+    12.5,
+    12.25,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ],
+    [
+     "Mobile phone",
+     0.58
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 42,
+   "pose": [
+    2.75,
+    5.5,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.67
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 43,
+   "pose": [
+    2.75,
+    5.5,
+    0.79
+   ],
+   "detections": [
+    [
+     "Backpack",
+     0.64
+    ],
+    [
+     "Suitcase",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 44,
+   "pose": [
+    2.75,
+    5.5,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.82
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 45,
+   "pose": [
+    2.75,
+    5.5,
+    2.36
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.86
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 46,
+   "pose": [
+    2.75,
+    5.5,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 47,
+   "pose": [
+    2.75,
+    5.5,
+    3.93
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.73
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 48,
+   "pose": [
+    2.75,
+    5.5,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.81
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 49,
+   "pose": [
+    2.75,
+    5.5,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 50,
+   "pose": [
+    2.75,
+    1.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.9
+    ],
+    [
+     "Laptop",
+     0.63
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 51,
+   "pose": [
+    2.75,
+    1.75,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.85
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 52,
+   "pose": [
+    2.75,
+    1.75,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 53,
+   "pose": [
+    2.75,
+    1.75,
+    2.36
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.65
+    ],
+    [
+     "Knife",
+     0.63
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 54,
+   "pose": [
+    2.75,
+    1.75,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 55,
+   "pose": [
+    2.75,
+    1.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 56,
+   "pose": [
+    2.75,
+    1.75,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.58
+    ],
+    [
+     "Mobile phone",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 57,
+   "pose": [
+    2.75,
+    1.75,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.63
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 58,
+   "pose": [
+    2.75,
+    12.25,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 59,
+   "pose": [
+    2.75,
+    12.25,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 60,
+   "pose": [
+    2.75,
+    12.25,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 61,
+   "pose": [
+    2.75,
+    12.25,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 62,
+   "pose": [
+    2.75,
+    12.25,
+    3.14
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 63,
+   "pose": [
+    2.75,
+    12.25,
+    3.93
+   ],
+   "detections": [
+    [
+     "Handgun",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 64,
+   "pose": [
+    2.75,
+    12.25,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 65,
+   "pose": [
+    2.75,
+    12.25,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 66,
+   "pose": [
+    10.5,
+    3.0,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 67,
+   "pose": [
+    10.5,
+    3.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 68,
+   "pose": [
+    10.5,
+    3.0,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.58
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 69,
+   "pose": [
+    10.5,
+    3.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.7
+    ],
+    [
+     "Backpack",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 70,
+   "pose": [
+    10.5,
+    3.0,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 71,
+   "pose": [
+    10.5,
+    3.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 72,
+   "pose": [
+    10.5,
+    3.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 73,
+   "pose": [
+    10.5,
+    3.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.66
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 74,
+   "pose": [
+    7.25,
+    2.5,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 75,
+   "pose": [
+    7.25,
+    2.5,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 76,
+   "pose": [
+    7.25,
+    2.5,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 77,
+   "pose": [
+    7.25,
+    2.5,
+    2.36
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.72
+    ],
+    [
+     "Knife",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 78,
+   "pose": [
+    7.25,
+    2.5,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.72
+    ],
+    [
+     "Knife",
+     0.59
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 79,
+   "pose": [
+    7.25,
+    2.5,
+    3.93
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 80,
+   "pose": [
+    7.25,
+    2.5,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 81,
+   "pose": [
+    7.25,
+    2.5,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 82,
+   "pose": [
+    2.75,
+    9.0,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 83,
+   "pose": [
+    2.75,
+    9.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.8
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 84,
+   "pose": [
+    2.75,
+    9.0,
+    1.57
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 85,
+   "pose": [
+    2.75,
+    9.0,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 86,
+   "pose": [
+    2.75,
+    9.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.74
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 87,
+   "pose": [
+    2.75,
+    9.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 88,
+   "pose": [
+    2.75,
+    9.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.7
+    ],
+    [
+     "Mobile phone",
+     0.66
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 89,
+   "pose": [
+    2.75,
+    9.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 90,
+   "pose": [
+    14.0,
+    1.5,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.68
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 91,
+   "pose": [
+    14.0,
+    1.5,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 92,
+   "pose": [
+    14.0,
+    1.5,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 93,
+   "pose": [
+    14.0,
+    1.5,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 94,
+   "pose": [
+    14.0,
+    1.5,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 95,
+   "pose": [
+    14.0,
+    1.5,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 96,
+   "pose": [
+    14.0,
+    1.5,
+    4.71
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 97,
+   "pose": [
+    14.0,
+    1.5,
+    5.5
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.79
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 98,
+   "pose": [
+    14.0,
+    4.5,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.81
+    ],
+    [
+     "Suitcase",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 99,
+   "pose": [
+    14.0,
+    4.5,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 100,
+   "pose": [
+    14.0,
+    4.5,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 101,
+   "pose": [
+    14.0,
+    4.5,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.68
+    ],
+    [
+     "Knife",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 102,
+   "pose": [
+    14.0,
+    4.5,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 103,
+   "pose": [
+    14.0,
+    4.5,
+    3.93
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.57
+    ],
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 1,
+   "vue": 104,
+   "pose": [
+    14.0,
+    4.5,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 1,
+   "vue": 105,
+   "pose": [
+    14.0,
+    4.5,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.79
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 0,
+   "pose": [
+    13.11,
+    10.8,
+    2.24
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.8
+    ],
+    [
+     "Suitcase",
+     0.7
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 2,
+   "vue": 1,
+   "pose": [
+    10.51,
+    11.21,
+    0.75
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.5
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 2,
+   "vue": 2,
+   "pose": [
+    13.48,
+    10.06,
+    2.19
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.75
+    ],
+    [
+     "Suitcase",
+     0.69
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 2,
+   "vue": 3,
+   "pose": [
+    9.77,
+    12.55,
+    -0.06
+   ],
+   "detections": [],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 2,
+   "vue": 4,
+   "pose": [
+    9.93,
+    12.04,
+    0.2
+   ],
+   "detections": [],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 2,
+   "vue": 5,
+   "pose": [
+    10.84,
+    11.01,
+    0.97
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.73
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 2,
+   "vue": 6,
+   "pose": [
+    8.62,
+    12.38,
+    -1.52
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.58
+    ],
+    [
+     "Knife",
+     0.54
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": false
+  },
+  {
+   "graine": 2,
+   "vue": 7,
+   "pose": [
+    10.05,
+    11.4,
+    -2.55
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.81
+    ],
+    [
+     "Suitcase",
+     0.73
+    ],
+    [
+     "Suitcase",
+     0.65
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 8,
+   "pose": [
+    8.58,
+    8.97,
+    1.48
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.62
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": false
+  },
+  {
+   "graine": 2,
+   "vue": 9,
+   "pose": [
+    1.72,
+    2.39,
+    -1.59
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.92
+    ],
+    [
+     "Laptop",
+     0.87
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 10,
+   "pose": [
+    2.94,
+    2.95,
+    -2.03
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.85
+    ],
+    [
+     "Laptop",
+     0.62
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 11,
+   "pose": [
+    2.13,
+    2.1,
+    -1.83
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.92
+    ],
+    [
+     "Laptop",
+     0.83
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 12,
+   "pose": [
+    5.71,
+    1.51,
+    -2.28
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.85
+    ],
+    [
+     "Suitcase",
+     0.66
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 13,
+   "pose": [
+    4.21,
+    2.16,
+    -1.38
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.67
+    ],
+    [
+     "Suitcase",
+     0.64
+    ],
+    [
+     "Suitcase",
+     0.6
+    ],
+    [
+     "Suitcase",
+     0.56
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 14,
+   "pose": [
+    3.93,
+    2.69,
+    -1.31
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.79
+    ],
+    [
+     "Mobile phone",
+     0.73
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 15,
+   "pose": [
+    16.33,
+    10.54,
+    1.97
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.88
+    ],
+    [
+     "Laptop",
+     0.62
+    ],
+    [
+     "Laptop",
+     0.58
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 16,
+   "pose": [
+    16.23,
+    11.19,
+    2.06
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.9
+    ],
+    [
+     "Laptop",
+     0.7
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 17,
+   "pose": [
+    16.89,
+    11.86,
+    2.68
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": false
+  },
+  {
+   "graine": 2,
+   "vue": 18,
+   "pose": [
+    9.83,
+    2.15,
+    -2.38
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.86
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": false
+  },
+  {
+   "graine": 2,
+   "vue": 19,
+   "pose": [
+    9.16,
+    2.03,
+    -2.19
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.88
+    ],
+    [
+     "Laptop",
+     0.86
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 20,
+   "pose": [
+    8.02,
+    1.96,
+    -1.56
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.92
+    ],
+    [
+     "Laptop",
+     0.51
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 21,
+   "pose": [
+    18.93,
+    2.72,
+    -2.1
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.87
+    ],
+    [
+     "Laptop",
+     0.77
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 2,
+   "vue": 22,
+   "pose": [
+    19.23,
+    0.0,
+    2.88
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.64
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 23,
+   "pose": [
+    19.25,
+    1.34,
+    -2.65
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.81
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": false
+  },
+  {
+   "graine": 2,
+   "vue": 24,
+   "pose": [
+    13.5,
+    3.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.55
+    ],
+    [
+     "Suitcase",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 25,
+   "pose": [
+    13.5,
+    3.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 26,
+   "pose": [
+    13.5,
+    3.0,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.64
+    ],
+    [
+     "Backpack",
+     0.59
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 27,
+   "pose": [
+    13.5,
+    3.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.72
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 28,
+   "pose": [
+    13.5,
+    3.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.67
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 29,
+   "pose": [
+    13.5,
+    3.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.8
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 30,
+   "pose": [
+    13.5,
+    3.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.73
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 31,
+   "pose": [
+    13.5,
+    3.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.7
+    ],
+    [
+     "Suitcase",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 32,
+   "pose": [
+    6.0,
+    10.4,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.72
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 33,
+   "pose": [
+    6.0,
+    10.4,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 34,
+   "pose": [
+    6.0,
+    10.4,
+    1.57
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.85
+    ],
+    [
+     "Mobile phone",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 35,
+   "pose": [
+    6.0,
+    10.4,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.57
+    ],
+    [
+     "Handgun",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 36,
+   "pose": [
+    6.0,
+    10.4,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 37,
+   "pose": [
+    6.0,
+    10.4,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 38,
+   "pose": [
+    6.0,
+    10.4,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 39,
+   "pose": [
+    6.0,
+    10.4,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 40,
+   "pose": [
+    11.0,
+    10.4,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.82
+    ],
+    [
+     "Mobile phone",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 41,
+   "pose": [
+    11.0,
+    10.4,
+    0.79
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 42,
+   "pose": [
+    11.0,
+    10.4,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.79
+    ],
+    [
+     "Suitcase",
+     0.61
+    ],
+    [
+     "Suitcase",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 43,
+   "pose": [
+    11.0,
+    10.4,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ],
+    [
+     "Laptop",
+     0.6
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 44,
+   "pose": [
+    11.0,
+    10.4,
+    3.14
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.78
+    ],
+    [
+     "Suitcase",
+     0.55
+    ],
+    [
+     "Mobile phone",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 45,
+   "pose": [
+    11.0,
+    10.4,
+    3.93
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.65
+    ],
+    [
+     "Suitcase",
+     0.63
+    ],
+    [
+     "Mobile phone",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 46,
+   "pose": [
+    11.0,
+    10.4,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.63
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 47,
+   "pose": [
+    11.0,
+    10.4,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.67
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 48,
+   "pose": [
+    1.75,
+    3.0,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 49,
+   "pose": [
+    1.75,
+    3.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 50,
+   "pose": [
+    1.75,
+    3.0,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 51,
+   "pose": [
+    1.75,
+    3.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 52,
+   "pose": [
+    1.75,
+    3.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.59
+    ],
+    [
+     "Laptop",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 53,
+   "pose": [
+    1.75,
+    3.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.56
+    ],
+    [
+     "Knife",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 54,
+   "pose": [
+    1.75,
+    3.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.9
+    ],
+    [
+     "Laptop",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 55,
+   "pose": [
+    1.75,
+    3.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.79
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 56,
+   "pose": [
+    5.25,
+    3.0,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 57,
+   "pose": [
+    5.25,
+    3.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.76
+    ],
+    [
+     "Laptop",
+     0.58
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 58,
+   "pose": [
+    5.25,
+    3.0,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 59,
+   "pose": [
+    5.25,
+    3.0,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 60,
+   "pose": [
+    5.25,
+    3.0,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 61,
+   "pose": [
+    5.25,
+    3.0,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 62,
+   "pose": [
+    5.25,
+    3.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 63,
+   "pose": [
+    5.25,
+    3.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 64,
+   "pose": [
+    1.75,
+    10.4,
+    0.0
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 65,
+   "pose": [
+    1.75,
+    10.4,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.8
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 66,
+   "pose": [
+    1.75,
+    10.4,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.66
+    ],
+    [
+     "Mobile phone",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 67,
+   "pose": [
+    1.75,
+    10.4,
+    2.36
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 68,
+   "pose": [
+    1.75,
+    10.4,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 69,
+   "pose": [
+    1.75,
+    10.4,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 70,
+   "pose": [
+    1.75,
+    10.4,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.66
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 71,
+   "pose": [
+    1.75,
+    10.4,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 72,
+   "pose": [
+    15.25,
+    10.4,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.59
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 73,
+   "pose": [
+    15.25,
+    10.4,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.84
+    ],
+    [
+     "Laptop",
+     0.57
+    ],
+    [
+     "Laptop",
+     0.57
+    ],
+    [
+     "Laptop",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 74,
+   "pose": [
+    15.25,
+    10.4,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.92
+    ],
+    [
+     "Laptop",
+     0.73
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 75,
+   "pose": [
+    15.25,
+    10.4,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 76,
+   "pose": [
+    15.25,
+    10.4,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.75
+    ],
+    [
+     "Mobile phone",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 77,
+   "pose": [
+    15.25,
+    10.4,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.79
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 78,
+   "pose": [
+    15.25,
+    10.4,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 79,
+   "pose": [
+    15.25,
+    10.4,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 80,
+   "pose": [
+    8.5,
+    3.0,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 81,
+   "pose": [
+    8.5,
+    3.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.67
+    ],
+    [
+     "Knife",
+     0.63
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 82,
+   "pose": [
+    8.5,
+    3.0,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 83,
+   "pose": [
+    8.5,
+    3.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.66
+    ],
+    [
+     "Laptop",
+     0.58
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 84,
+   "pose": [
+    8.5,
+    3.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Helmet",
+     0.61
+    ],
+    [
+     "Mobile phone",
+     0.59
+    ],
+    [
+     "Laptop",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 85,
+   "pose": [
+    8.5,
+    3.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.89
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 86,
+   "pose": [
+    8.5,
+    3.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.9
+    ],
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 87,
+   "pose": [
+    8.5,
+    3.0,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 88,
+   "pose": [
+    18.5,
+    3.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.77
+    ],
+    [
+     "Mobile phone",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 89,
+   "pose": [
+    18.5,
+    3.0,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 90,
+   "pose": [
+    18.5,
+    3.0,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 91,
+   "pose": [
+    18.5,
+    3.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.64
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 92,
+   "pose": [
+    18.5,
+    3.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Backpack",
+     0.64
+    ],
+    [
+     "Suitcase",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 93,
+   "pose": [
+    18.5,
+    3.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.87
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 94,
+   "pose": [
+    18.5,
+    3.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.88
+    ],
+    [
+     "Laptop",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 95,
+   "pose": [
+    18.5,
+    3.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 96,
+   "pose": [
+    18.5,
+    10.4,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.76
+    ],
+    [
+     "Mobile phone",
+     0.69
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 97,
+   "pose": [
+    18.5,
+    10.4,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 98,
+   "pose": [
+    18.5,
+    10.4,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.64
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 99,
+   "pose": [
+    18.5,
+    10.4,
+    2.36
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 100,
+   "pose": [
+    18.5,
+    10.4,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.75
+    ],
+    [
+     "Mobile phone",
+     0.67
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 101,
+   "pose": [
+    18.5,
+    10.4,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.58
+    ],
+    [
+     "Knife",
+     0.57
+    ],
+    [
+     "Mobile phone",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 102,
+   "pose": [
+    18.5,
+    10.4,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 103,
+   "pose": [
+    18.5,
+    10.4,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 104,
+   "pose": [
+    10.0,
+    6.9,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 105,
+   "pose": [
+    10.0,
+    6.9,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 106,
+   "pose": [
+    10.0,
+    6.9,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.72
+    ],
+    [
+     "Mobile phone",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 107,
+   "pose": [
+    10.0,
+    6.9,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.52
+    ],
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 108,
+   "pose": [
+    10.0,
+    6.9,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 109,
+   "pose": [
+    10.0,
+    6.9,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 2,
+   "vue": 110,
+   "pose": [
+    10.0,
+    6.9,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.8
+    ],
+    [
+     "Mobile phone",
+     0.58
+    ]
+   ]
+  },
+  {
+   "graine": 2,
+   "vue": 111,
+   "pose": [
+    10.0,
+    6.9,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.65
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 0,
+   "pose": [
+    2.08,
+    2.83,
+    -2.53
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.85
+    ],
+    [
+     "Laptop",
+     0.81
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 3,
+   "vue": 1,
+   "pose": [
+    2.71,
+    2.08,
+    -2.97
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.86
+    ],
+    [
+     "Laptop",
+     0.78
+    ],
+    [
+     "Laptop",
+     0.71
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 3,
+   "vue": 2,
+   "pose": [
+    2.46,
+    1.92,
+    -3.02
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.91
+    ],
+    [
+     "Laptop",
+     0.78
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 3,
+   "vue": 3,
+   "pose": [
+    14.47,
+    8.77,
+    -2.73
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.82
+    ],
+    [
+     "Suitcase",
+     0.72
+    ],
+    [
+     "Suitcase",
+     0.55
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 3,
+   "vue": 4,
+   "pose": [
+    14.24,
+    9.89,
+    -2.28
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.71
+    ],
+    [
+     "Suitcase",
+     0.51
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 3,
+   "vue": 5,
+   "pose": [
+    13.27,
+    6.11,
+    1.93
+   ],
+   "detections": [],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 3,
+   "vue": 6,
+   "pose": [
+    14.25,
+    9.03,
+    -2.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.79
+    ],
+    [
+     "Suitcase",
+     0.58
+    ],
+    [
+     "Suitcase",
+     0.53
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 3,
+   "vue": 7,
+   "pose": [
+    13.56,
+    9.49,
+    -2.14
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.54
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 3,
+   "vue": 8,
+   "pose": [
+    14.31,
+    5.55,
+    2.2
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.65
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 3,
+   "vue": 9,
+   "pose": [
+    7.55,
+    2.95,
+    -2.13
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.85
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": false
+  },
+  {
+   "graine": 3,
+   "vue": 10,
+   "pose": [
+    8.61,
+    1.78,
+    -2.86
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.87
+    ],
+    [
+     "Laptop",
+     0.65
+    ],
+    [
+     "Laptop",
+     0.6
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 3,
+   "vue": 11,
+   "pose": [
+    7.8,
+    0.11,
+    2.49
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.89
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 3,
+   "vue": 12,
+   "pose": [
+    13.66,
+    1.5,
+    -2.48
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.9
+    ],
+    [
+     "Laptop",
+     0.82
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 3,
+   "vue": 13,
+   "pose": [
+    12.28,
+    2.28,
+    -1.48
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 14,
+   "pose": [
+    12.25,
+    2.88,
+    -1.49
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 15,
+   "pose": [
+    16.98,
+    1.76,
+    -2.97
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.82
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 16,
+   "pose": [
+    17.3,
+    2.83,
+    -2.56
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.72
+    ],
+    [
+     "Laptop",
+     0.71
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 3,
+   "vue": 17,
+   "pose": [
+    16.57,
+    0.58,
+    2.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 18,
+   "pose": [
+    2.25,
+    7.9,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 19,
+   "pose": [
+    2.25,
+    7.9,
+    0.79
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.56
+    ],
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 20,
+   "pose": [
+    2.25,
+    7.9,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.66
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 21,
+   "pose": [
+    2.25,
+    7.9,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 22,
+   "pose": [
+    2.25,
+    7.9,
+    3.14
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.53
+    ],
+    [
+     "Mobile phone",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 23,
+   "pose": [
+    2.25,
+    7.9,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 24,
+   "pose": [
+    2.25,
+    7.9,
+    4.71
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.71
+    ],
+    [
+     "Suitcase",
+     0.64
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 25,
+   "pose": [
+    2.25,
+    7.9,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.81
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 26,
+   "pose": [
+    3.0,
+    1.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.79
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 27,
+   "pose": [
+    3.0,
+    1.75,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 28,
+   "pose": [
+    3.0,
+    1.75,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 29,
+   "pose": [
+    3.0,
+    1.75,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.81
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 30,
+   "pose": [
+    3.0,
+    1.75,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.91
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 31,
+   "pose": [
+    3.0,
+    1.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.74
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 32,
+   "pose": [
+    3.0,
+    1.75,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 33,
+   "pose": [
+    3.0,
+    1.75,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 34,
+   "pose": [
+    10.0,
+    7.9,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.81
+    ],
+    [
+     "Mobile phone",
+     0.59
+    ],
+    [
+     "Mobile phone",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 35,
+   "pose": [
+    10.0,
+    7.9,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.73
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 36,
+   "pose": [
+    10.0,
+    7.9,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.87
+    ],
+    [
+     "Mobile phone",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 37,
+   "pose": [
+    10.0,
+    7.9,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 38,
+   "pose": [
+    10.0,
+    7.9,
+    3.14
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 39,
+   "pose": [
+    10.0,
+    7.9,
+    3.93
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 40,
+   "pose": [
+    10.0,
+    7.9,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 41,
+   "pose": [
+    10.0,
+    7.9,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.59
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 42,
+   "pose": [
+    6.25,
+    7.9,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.76
+    ],
+    [
+     "Mobile phone",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 43,
+   "pose": [
+    6.25,
+    7.9,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 44,
+   "pose": [
+    6.25,
+    7.9,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 45,
+   "pose": [
+    6.25,
+    7.9,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.78
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 46,
+   "pose": [
+    6.25,
+    7.9,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 47,
+   "pose": [
+    6.25,
+    7.9,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 48,
+   "pose": [
+    6.25,
+    7.9,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.59
+    ],
+    [
+     "Laptop",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 49,
+   "pose": [
+    6.25,
+    7.9,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 50,
+   "pose": [
+    13.5,
+    7.9,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 51,
+   "pose": [
+    13.5,
+    7.9,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.59
+    ],
+    [
+     "Knife",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 52,
+   "pose": [
+    13.5,
+    7.9,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 53,
+   "pose": [
+    13.5,
+    7.9,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.56
+    ],
+    [
+     "Laptop",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 54,
+   "pose": [
+    13.5,
+    7.9,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.63
+    ],
+    [
+     "Laptop",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 55,
+   "pose": [
+    13.5,
+    7.9,
+    3.93
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.6
+    ],
+    [
+     "Laptop",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 56,
+   "pose": [
+    13.5,
+    7.9,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 57,
+   "pose": [
+    13.5,
+    7.9,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.82
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 58,
+   "pose": [
+    16.5,
+    7.9,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 59,
+   "pose": [
+    16.5,
+    7.9,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 60,
+   "pose": [
+    16.5,
+    7.9,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 61,
+   "pose": [
+    16.5,
+    7.9,
+    2.36
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 62,
+   "pose": [
+    16.5,
+    7.9,
+    3.14
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 63,
+   "pose": [
+    16.5,
+    7.9,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ],
+    [
+     "Laptop",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 64,
+   "pose": [
+    16.5,
+    7.9,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 65,
+   "pose": [
+    16.5,
+    7.9,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.65
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 66,
+   "pose": [
+    7.5,
+    1.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.64
+    ],
+    [
+     "Mobile phone",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 67,
+   "pose": [
+    7.5,
+    1.75,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 68,
+   "pose": [
+    7.5,
+    1.75,
+    1.57
+   ],
+   "detections": [
+    [
+     "Person",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 69,
+   "pose": [
+    7.5,
+    1.75,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 70,
+   "pose": [
+    7.5,
+    1.75,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.93
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 71,
+   "pose": [
+    7.5,
+    1.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.9
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 72,
+   "pose": [
+    7.5,
+    1.75,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 73,
+   "pose": [
+    7.5,
+    1.75,
+    5.5
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 74,
+   "pose": [
+    10.5,
+    1.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.85
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 75,
+   "pose": [
+    10.5,
+    1.75,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.64
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 76,
+   "pose": [
+    10.5,
+    1.75,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 77,
+   "pose": [
+    10.5,
+    1.75,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 78,
+   "pose": [
+    10.5,
+    1.75,
+    3.14
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.72
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 79,
+   "pose": [
+    10.5,
+    1.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 80,
+   "pose": [
+    10.5,
+    1.75,
+    4.71
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 81,
+   "pose": [
+    10.5,
+    1.75,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 82,
+   "pose": [
+    13.5,
+    1.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.79
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 83,
+   "pose": [
+    13.5,
+    1.75,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 84,
+   "pose": [
+    13.5,
+    1.75,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 85,
+   "pose": [
+    13.5,
+    1.75,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 86,
+   "pose": [
+    13.5,
+    1.75,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.77
+    ],
+    [
+     "Mobile phone",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 87,
+   "pose": [
+    13.5,
+    1.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.89
+    ],
+    [
+     "Laptop",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 88,
+   "pose": [
+    13.5,
+    1.75,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 89,
+   "pose": [
+    13.5,
+    1.75,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 90,
+   "pose": [
+    16.5,
+    1.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 91,
+   "pose": [
+    16.5,
+    1.75,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 92,
+   "pose": [
+    16.5,
+    1.75,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 93,
+   "pose": [
+    16.5,
+    1.75,
+    2.36
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 94,
+   "pose": [
+    16.5,
+    1.75,
+    3.14
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.82
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 95,
+   "pose": [
+    16.5,
+    1.75,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 96,
+   "pose": [
+    16.5,
+    1.75,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 97,
+   "pose": [
+    16.5,
+    1.75,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 98,
+   "pose": [
+    9.0,
+    4.4,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 99,
+   "pose": [
+    9.0,
+    4.4,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 100,
+   "pose": [
+    9.0,
+    4.4,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 101,
+   "pose": [
+    9.0,
+    4.4,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 102,
+   "pose": [
+    9.0,
+    4.4,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 3,
+   "vue": 103,
+   "pose": [
+    9.0,
+    4.4,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.69
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 104,
+   "pose": [
+    9.0,
+    4.4,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.77
+    ],
+    [
+     "Mobile phone",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 3,
+   "vue": 105,
+   "pose": [
+    9.0,
+    4.4,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 0,
+   "pose": [
+    5.82,
+    2.65,
+    -1.02
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.8
+    ],
+    [
+     "Suitcase",
+     0.68
+    ],
+    [
+     "Suitcase",
+     0.66
+    ],
+    [
+     "Suitcase",
+     0.57
+    ],
+    [
+     "Suitcase",
+     0.53
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 4,
+   "vue": 1,
+   "pose": [
+    6.22,
+    2.28,
+    -1.1
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.81
+    ],
+    [
+     "Suitcase",
+     0.69
+    ],
+    [
+     "Suitcase",
+     0.65
+    ],
+    [
+     "Suitcase",
+     0.59
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 4,
+   "vue": 2,
+   "pose": [
+    5.14,
+    1.01,
+    -0.22
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.65
+    ],
+    [
+     "Mobile phone",
+     0.6
+    ],
+    [
+     "Mobile phone",
+     0.55
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 4,
+   "vue": 3,
+   "pose": [
+    6.97,
+    3.24,
+    -1.53
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.83
+    ],
+    [
+     "Suitcase",
+     0.58
+    ],
+    [
+     "Suitcase",
+     0.56
+    ],
+    [
+     "Suitcase",
+     0.55
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 4,
+   "vue": 4,
+   "pose": [
+    6.7,
+    3.55,
+    -1.44
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.8
+    ],
+    [
+     "Suitcase",
+     0.73
+    ],
+    [
+     "Suitcase",
+     0.7
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 4,
+   "vue": 5,
+   "pose": [
+    6.72,
+    2.09,
+    -1.34
+   ],
+   "detections": [],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 4,
+   "vue": 6,
+   "pose": [
+    7.72,
+    3.87,
+    -1.25
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.69
+    ],
+    [
+     "Suitcase",
+     0.63
+    ],
+    [
+     "Suitcase",
+     0.62
+    ],
+    [
+     "Suitcase",
+     0.52
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 4,
+   "vue": 7,
+   "pose": [
+    6.71,
+    2.81,
+    -0.4
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.84
+    ],
+    [
+     "Suitcase",
+     0.65
+    ],
+    [
+     "Suitcase",
+     0.63
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 4,
+   "vue": 8,
+   "pose": [
+    7.26,
+    3.29,
+    -0.84
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.83
+    ],
+    [
+     "Suitcase",
+     0.69
+    ],
+    [
+     "Suitcase",
+     0.63
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 4,
+   "vue": 9,
+   "pose": [
+    7.58,
+    7.44,
+    -1.35
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 10,
+   "pose": [
+    7.84,
+    7.8,
+    -1.48
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.63
+    ],
+    [
+     "Mobile phone",
+     0.58
+    ],
+    [
+     "Mobile phone",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 11,
+   "pose": [
+    6.81,
+    7.32,
+    -1.02
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.84
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": false
+  },
+  {
+   "graine": 4,
+   "vue": 12,
+   "pose": [
+    11.29,
+    12.59,
+    2.77
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.74
+    ],
+    [
+     "Suitcase",
+     0.63
+    ],
+    [
+     "Suitcase",
+     0.63
+    ],
+    [
+     "Suitcase",
+     0.57
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 4,
+   "vue": 13,
+   "pose": [
+    11.11,
+    13.06,
+    3.0
+   ],
+   "detections": [],
+   "objet": "vintage_suitcase",
+   "trouve": false
+  },
+  {
+   "graine": 4,
+   "vue": 14,
+   "pose": [
+    10.77,
+    11.37,
+    2.16
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.81
+    ],
+    [
+     "Suitcase",
+     0.68
+    ]
+   ],
+   "objet": "vintage_suitcase",
+   "trouve": true
+  },
+  {
+   "graine": 4,
+   "vue": 15,
+   "pose": [
+    9.27,
+    3.87,
+    -1.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 16,
+   "pose": [
+    8.5,
+    0.55,
+    1.34
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.71
+    ],
+    [
+     "Suitcase",
+     0.58
+    ],
+    [
+     "Suitcase",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 17,
+   "pose": [
+    10.72,
+    2.7,
+    -2.97
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.91
+    ],
+    [
+     "Laptop",
+     0.78
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 4,
+   "vue": 18,
+   "pose": [
+    1.5,
+    4.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.75
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 19,
+   "pose": [
+    1.5,
+    4.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 20,
+   "pose": [
+    1.5,
+    4.0,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.55
+    ],
+    [
+     "Suitcase",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 21,
+   "pose": [
+    1.5,
+    4.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.82
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 22,
+   "pose": [
+    1.5,
+    4.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.81
+    ],
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 23,
+   "pose": [
+    1.5,
+    4.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 24,
+   "pose": [
+    1.5,
+    4.0,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 25,
+   "pose": [
+    1.5,
+    4.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.83
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 26,
+   "pose": [
+    5.75,
+    2.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.81
+    ],
+    [
+     "Suitcase",
+     0.58
+    ],
+    [
+     "Mobile phone",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 27,
+   "pose": [
+    5.75,
+    2.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.74
+    ],
+    [
+     "Laptop",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 28,
+   "pose": [
+    5.75,
+    2.0,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 29,
+   "pose": [
+    5.75,
+    2.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.67
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 30,
+   "pose": [
+    5.75,
+    2.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.67
+    ],
+    [
+     "Suitcase",
+     0.66
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 31,
+   "pose": [
+    5.75,
+    2.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 32,
+   "pose": [
+    5.75,
+    2.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 33,
+   "pose": [
+    5.75,
+    2.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.72
+    ],
+    [
+     "Suitcase",
+     0.7
+    ],
+    [
+     "Suitcase",
+     0.56
+    ],
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 34,
+   "pose": [
+    5.75,
+    6.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.89
+    ],
+    [
+     "Laptop",
+     0.79
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 35,
+   "pose": [
+    5.75,
+    6.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 36,
+   "pose": [
+    5.75,
+    6.0,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.81
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 37,
+   "pose": [
+    5.75,
+    6.0,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 38,
+   "pose": [
+    5.75,
+    6.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Backpack",
+     0.55
+    ],
+    [
+     "Suitcase",
+     0.53
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 39,
+   "pose": [
+    5.75,
+    6.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 40,
+   "pose": [
+    5.75,
+    6.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.58
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 41,
+   "pose": [
+    5.75,
+    6.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.85
+    ],
+    [
+     "Laptop",
+     0.74
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 42,
+   "pose": [
+    2.0,
+    10.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.66
+    ],
+    [
+     "Knife",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 43,
+   "pose": [
+    2.0,
+    10.75,
+    0.79
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.75
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 44,
+   "pose": [
+    2.0,
+    10.75,
+    1.57
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.78
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 45,
+   "pose": [
+    2.0,
+    10.75,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 46,
+   "pose": [
+    2.0,
+    10.75,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.86
+    ],
+    [
+     "Mobile phone",
+     0.7
+    ],
+    [
+     "Mobile phone",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 47,
+   "pose": [
+    2.0,
+    10.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.72
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 48,
+   "pose": [
+    2.0,
+    10.75,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 49,
+   "pose": [
+    2.0,
+    10.75,
+    5.5
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.68
+    ],
+    [
+     "Mobile phone",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 50,
+   "pose": [
+    9.5,
+    10.75,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 51,
+   "pose": [
+    9.5,
+    10.75,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 52,
+   "pose": [
+    9.5,
+    10.75,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.78
+    ],
+    [
+     "Suitcase",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 53,
+   "pose": [
+    9.5,
+    10.75,
+    2.36
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.71
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 54,
+   "pose": [
+    9.5,
+    10.75,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 55,
+   "pose": [
+    9.5,
+    10.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.68
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 56,
+   "pose": [
+    9.5,
+    10.75,
+    4.71
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 57,
+   "pose": [
+    9.5,
+    10.75,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 58,
+   "pose": [
+    5.75,
+    10.75,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 59,
+   "pose": [
+    5.75,
+    10.75,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.75
+    ],
+    [
+     "Knife",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 60,
+   "pose": [
+    5.75,
+    10.75,
+    1.57
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.65
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 61,
+   "pose": [
+    5.75,
+    10.75,
+    2.36
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 62,
+   "pose": [
+    5.75,
+    10.75,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.77
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 63,
+   "pose": [
+    5.75,
+    10.75,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 64,
+   "pose": [
+    5.75,
+    10.75,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 65,
+   "pose": [
+    5.75,
+    10.75,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 66,
+   "pose": [
+    10.0,
+    2.25,
+    0.0
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.7
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 67,
+   "pose": [
+    10.0,
+    2.25,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.57
+    ],
+    [
+     "Laptop",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 68,
+   "pose": [
+    10.0,
+    2.25,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.7
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 69,
+   "pose": [
+    10.0,
+    2.25,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.89
+    ],
+    [
+     "Laptop",
+     0.83
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 70,
+   "pose": [
+    10.0,
+    2.25,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.92
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 71,
+   "pose": [
+    10.0,
+    2.25,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 72,
+   "pose": [
+    10.0,
+    2.25,
+    4.71
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 73,
+   "pose": [
+    10.0,
+    2.25,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 74,
+   "pose": [
+    10.0,
+    6.25,
+    0.0
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.69
+    ],
+    [
+     "Laptop",
+     0.55
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 75,
+   "pose": [
+    10.0,
+    6.25,
+    0.79
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 76,
+   "pose": [
+    10.0,
+    6.25,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 77,
+   "pose": [
+    10.0,
+    6.25,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 78,
+   "pose": [
+    10.0,
+    6.25,
+    3.14
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.65
+    ],
+    [
+     "Laptop",
+     0.63
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 79,
+   "pose": [
+    10.0,
+    6.25,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 4,
+   "vue": 80,
+   "pose": [
+    10.0,
+    6.25,
+    4.71
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.53
+    ],
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 4,
+   "vue": 81,
+   "pose": [
+    10.0,
+    6.25,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.58
+    ],
+    [
+     "Laptop",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 0,
+   "pose": [
+    6.95,
+    11.04,
+    -0.44
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.78
+    ],
+    [
+     "Suitcase",
+     0.53
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 5,
+   "vue": 1,
+   "pose": [
+    5.7,
+    10.76,
+    -0.15
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.75
+    ],
+    [
+     "Suitcase",
+     0.54
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 5,
+   "vue": 2,
+   "pose": [
+    7.03,
+    7.79,
+    1.07
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.72
+    ],
+    [
+     "Suitcase",
+     0.7
+    ]
+   ],
+   "objet": "old_military_crate"
+  },
+  {
+   "graine": 5,
+   "vue": 3,
+   "pose": [
+    6.34,
+    10.97,
+    -0.29
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.82
+    ],
+    [
+     "Suitcase",
+     0.58
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 5,
+   "vue": 4,
+   "pose": [
+    7.11,
+    8.09,
+    1.05
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.68
+    ],
+    [
+     "Suitcase",
+     0.67
+    ],
+    [
+     "Suitcase",
+     0.57
+    ],
+    [
+     "Suitcase",
+     0.56
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 5,
+   "vue": 5,
+   "pose": [
+    6.17,
+    10.04,
+    0.14
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.83
+    ],
+    [
+     "Suitcase",
+     0.62
+    ],
+    [
+     "Suitcase",
+     0.61
+    ],
+    [
+     "Suitcase",
+     0.53
+    ]
+   ],
+   "objet": "ammo_box"
+  },
+  {
+   "graine": 5,
+   "vue": 6,
+   "pose": [
+    7.51,
+    6.9,
+    -0.84
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.89
+    ],
+    [
+     "Laptop",
+     0.74
+    ],
+    [
+     "Laptop",
+     0.63
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 5,
+   "vue": 7,
+   "pose": [
+    7.22,
+    4.65,
+    0.67
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.88
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 5,
+   "vue": 8,
+   "pose": [
+    7.0,
+    4.23,
+    0.76
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.85
+    ]
+   ],
+   "objet": "classic_laptop",
+   "trouve": true
+  },
+  {
+   "graine": 5,
+   "vue": 9,
+   "pose": [
+    6.0,
+    2.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.59
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 10,
+   "pose": [
+    6.0,
+    2.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.78
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 11,
+   "pose": [
+    6.0,
+    2.0,
+    1.57
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.69
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 12,
+   "pose": [
+    6.0,
+    2.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.76
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 13,
+   "pose": [
+    6.0,
+    2.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.6
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 14,
+   "pose": [
+    6.0,
+    2.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.75
+    ],
+    [
+     "Backpack",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 15,
+   "pose": [
+    6.0,
+    2.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.69
+    ],
+    [
+     "Backpack",
+     0.58
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 16,
+   "pose": [
+    6.0,
+    2.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 17,
+   "pose": [
+    10.5,
+    8.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.84
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 18,
+   "pose": [
+    10.5,
+    8.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 19,
+   "pose": [
+    10.5,
+    8.0,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 20,
+   "pose": [
+    10.5,
+    8.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 21,
+   "pose": [
+    10.5,
+    8.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.77
+    ],
+    [
+     "Laptop",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 22,
+   "pose": [
+    10.5,
+    8.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 23,
+   "pose": [
+    10.5,
+    8.0,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 24,
+   "pose": [
+    10.5,
+    8.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 25,
+   "pose": [
+    2.5,
+    6.0,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 26,
+   "pose": [
+    2.5,
+    6.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.7
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 27,
+   "pose": [
+    2.5,
+    6.0,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 28,
+   "pose": [
+    2.5,
+    6.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 29,
+   "pose": [
+    2.5,
+    6.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 30,
+   "pose": [
+    2.5,
+    6.0,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 31,
+   "pose": [
+    2.5,
+    6.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 32,
+   "pose": [
+    2.5,
+    6.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 33,
+   "pose": [
+    2.5,
+    10.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 34,
+   "pose": [
+    2.5,
+    10.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.6
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 35,
+   "pose": [
+    2.5,
+    10.0,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 36,
+   "pose": [
+    2.5,
+    10.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.54
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 37,
+   "pose": [
+    2.5,
+    10.0,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 38,
+   "pose": [
+    2.5,
+    10.0,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 39,
+   "pose": [
+    2.5,
+    10.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 40,
+   "pose": [
+    2.5,
+    10.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.69
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 41,
+   "pose": [
+    7.0,
+    9.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.63
+    ],
+    [
+     "Suitcase",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 42,
+   "pose": [
+    7.0,
+    9.75,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 43,
+   "pose": [
+    7.0,
+    9.75,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.75
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 44,
+   "pose": [
+    7.0,
+    9.75,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ],
+    [
+     "Knife",
+     0.6
+    ],
+    [
+     "Laptop",
+     0.55
+    ],
+    [
+     "Knife",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 45,
+   "pose": [
+    7.0,
+    9.75,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 46,
+   "pose": [
+    7.0,
+    9.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 47,
+   "pose": [
+    7.0,
+    9.75,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 48,
+   "pose": [
+    7.0,
+    9.75,
+    5.5
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.73
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 49,
+   "pose": [
+    7.0,
+    5.75,
+    0.0
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.91
+    ],
+    [
+     "Laptop",
+     0.7
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 50,
+   "pose": [
+    7.0,
+    5.75,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.7
+    ],
+    [
+     "Laptop",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 51,
+   "pose": [
+    7.0,
+    5.75,
+    1.57
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 52,
+   "pose": [
+    7.0,
+    5.75,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 53,
+   "pose": [
+    7.0,
+    5.75,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 54,
+   "pose": [
+    7.0,
+    5.75,
+    3.93
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 55,
+   "pose": [
+    7.0,
+    5.75,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 56,
+   "pose": [
+    7.0,
+    5.75,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 57,
+   "pose": [
+    9.75,
+    13.5,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 58,
+   "pose": [
+    9.75,
+    13.5,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.62
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 59,
+   "pose": [
+    9.75,
+    13.5,
+    1.57
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.59
+    ],
+    [
+     "Laptop",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 60,
+   "pose": [
+    9.75,
+    13.5,
+    2.36
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 61,
+   "pose": [
+    9.75,
+    13.5,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 62,
+   "pose": [
+    9.75,
+    13.5,
+    3.93
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 63,
+   "pose": [
+    9.75,
+    13.5,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 64,
+   "pose": [
+    9.75,
+    13.5,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.67
+    ],
+    [
+     "Knife",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 65,
+   "pose": [
+    1.5,
+    2.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 66,
+   "pose": [
+    1.5,
+    2.0,
+    0.79
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.65
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 67,
+   "pose": [
+    1.5,
+    2.0,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 68,
+   "pose": [
+    1.5,
+    2.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.74
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 69,
+   "pose": [
+    1.5,
+    2.0,
+    3.14
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.55
+    ],
+    [
+     "Laptop",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 70,
+   "pose": [
+    1.5,
+    2.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 71,
+   "pose": [
+    1.5,
+    2.0,
+    4.71
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 72,
+   "pose": [
+    1.5,
+    2.0,
+    5.5
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 73,
+   "pose": [
+    10.5,
+    2.0,
+    0.0
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.62
+    ],
+    [
+     "Knife",
+     0.57
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 74,
+   "pose": [
+    10.5,
+    2.0,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 75,
+   "pose": [
+    10.5,
+    2.0,
+    1.57
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.65
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 76,
+   "pose": [
+    10.5,
+    2.0,
+    2.36
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.74
+    ],
+    [
+     "Knife",
+     0.56
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 77,
+   "pose": [
+    10.5,
+    2.0,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 78,
+   "pose": [
+    10.5,
+    2.0,
+    3.93
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.69
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 79,
+   "pose": [
+    10.5,
+    2.0,
+    4.71
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.8
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 80,
+   "pose": [
+    10.5,
+    2.0,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.61
+    ],
+    [
+     "Knife",
+     0.5
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 81,
+   "pose": [
+    2.0,
+    13.5,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 82,
+   "pose": [
+    2.0,
+    13.5,
+    0.79
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.76
+    ],
+    [
+     "Backpack",
+     0.64
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 83,
+   "pose": [
+    2.0,
+    13.5,
+    1.57
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.74
+    ],
+    [
+     "Laptop",
+     0.6
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 84,
+   "pose": [
+    2.0,
+    13.5,
+    2.36
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 85,
+   "pose": [
+    2.0,
+    13.5,
+    3.14
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 86,
+   "pose": [
+    2.0,
+    13.5,
+    3.93
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.57
+    ],
+    [
+     "Suitcase",
+     0.51
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 87,
+   "pose": [
+    2.0,
+    13.5,
+    4.71
+   ],
+   "detections": [
+    [
+     "Suitcase",
+     0.76
+    ],
+    [
+     "Suitcase",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 88,
+   "pose": [
+    2.0,
+    13.5,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.59
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 89,
+   "pose": [
+    5.75,
+    13.5,
+    0.0
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 90,
+   "pose": [
+    5.75,
+    13.5,
+    0.79
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 91,
+   "pose": [
+    5.75,
+    13.5,
+    1.57
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 92,
+   "pose": [
+    5.75,
+    13.5,
+    2.36
+   ],
+   "detections": [
+    [
+     "Knife",
+     0.68
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 93,
+   "pose": [
+    5.75,
+    13.5,
+    3.14
+   ],
+   "detections": []
+  },
+  {
+   "graine": 5,
+   "vue": 94,
+   "pose": [
+    5.75,
+    13.5,
+    3.93
+   ],
+   "detections": [
+    [
+     "Weapon",
+     0.52
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 95,
+   "pose": [
+    5.75,
+    13.5,
+    4.71
+   ],
+   "detections": [
+    [
+     "Mobile phone",
+     0.66
+    ],
+    [
+     "Laptop",
+     0.61
+    ]
+   ]
+  },
+  {
+   "graine": 5,
+   "vue": 96,
+   "pose": [
+    5.75,
+    13.5,
+    5.5
+   ],
+   "detections": [
+    [
+     "Laptop",
+     0.55
+    ]
+   ]
+  }
+ ]
+}

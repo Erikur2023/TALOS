@@ -59,3 +59,38 @@ D-FINE-S, mêmes règles (aucun poids détecteur pré-entraîné).
 - Sous-ensemble obtenu (11:48, 0 échec) : train 4 277 images (Door 5 637 boîtes, **Door handle 751**), validation
   225 (287 / 36), test 600 (787 / 131). La poignée est rare dans Open Images (568 images d'entraînement en tout) :
   attendre un rappel poignée modeste ; c'est le chiffre à regarder, pas le mAP global dominé par « Door ».
+
+## Résultats du détecteur principal (3/12, 12:30)
+Fin d'entraînement 12:06 (9 époques, 1 h 53) ; meilleur point = époque 8 (`best_stg2.pth`), validation mAP 50:95 0,418.
+ONNX : `dfine_s_talos_oi11.onnx` (41 Mo, hors git), SHA-256
+`e9ac8d046f348e429b0595d19a99d3c37749975f886b69d1407ba8d73b475219`. Export :
+`python talos2/detection/_dfine_entry.py tools/deployment/export_onnx.py -c configs/dfine/custom/talos_s.yml -r <best_stg2.pth> --check`
+(depuis le dossier D-FINE ; demande `onnxscript onnx onnxsim`).
+
+**Open Images test** (2 095 images, `results/detection/openimages_test.json`, seuil 0,5, IoU 0,5) : mAP 50:95 0,426,
+mAP 50 0,556, 170 ms/image sur CPU.
+
+| classe | précision | rappel | objets |
+|---|---|---|---|
+| Mobile phone | 0,70 | 0,90 | 456 |
+| Laptop | 0,74 | 0,81 | 235 |
+| Handgun | 0,44 | 0,77 | 82 |
+| Helmet | 0,56 | 0,72 | 975 |
+| Knife | 0,52 | 0,69 | 230 |
+| Backpack | 0,56 | 0,63 | 90 |
+| Suitcase | 0,57 | 0,59 | 80 |
+| Rifle | 0,62 | 0,50 | 392 |
+| Person | 0,48 | 0,18 | 1 544 |
+| Weapon | 0,57 | 0,02 | 992 |
+| Shotgun | 1,00 | 0,01 | 165 |
+
+Faiblesses : « Shotgun » et « Weapon » ne sortent presque jamais (hypothèse non vérifiée : classes imbriquées
+dans la hiérarchie Open Images, le modèle répond « Rifle »/« Handgun ») → pour l'alerte, regrouper les classes
+d'armes plutôt que juger la classe exacte. « Person » : rappel faible, en partie lié à l'annotation (groupes).
+
+**Rendus de nos maisons** (graines 1–5, 503 images, `results/detection/rendus_maisons.json`) : rappel ordinateur
+20/25 (0,80), valise 14/17 (0,82). **0 fausse alerte arme sur les 33 vues de leurres militaires** (caisse, boîte de
+munitions ; vus comme « Suitcase »). Mais 57 fausses alertes arme sur 53 images (11 %) ailleurs : **Knife 45**
+(score 0,50–0,86, aucun couteau dans les scènes), Weapon 9 (≤ 0,61), Handgun 3 (≤ 0,55), Rifle/Shotgun 0.
+Seuils par classe (armes à feu ≥ 0,65, couteau ≥ 0,90) suppriment ces alertes sur ces rendus, mais ils seraient
+choisis sur les mêmes images : à valider sur d'autres graines avant de les annoncer.
