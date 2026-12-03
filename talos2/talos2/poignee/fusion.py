@@ -26,7 +26,7 @@ from ..recon_g1.perception import HeadCamera, YoloX, draw
 from ..recon_g1.tracker import MIN_HITS, Tracker
 from .controle_v2 import RobotV2
 from .scene import Porte, build
-from .sequence import STANDOFF_X, STANDOFF_Y, OPEN_OK_DEG, Params, episode
+from .sequence import STANDOFF_X, STANDOFF_Y, OPEN_OK_DEG, Params, _handle_frame, episode
 
 W, H = 9.0, 5.2
 MARGE_NAV = 0.55     # rayon de sécurité autour du robot pour la planification (demi-largeur G1 ~0,25 m + 0,30 m)
@@ -88,15 +88,28 @@ def yaw_of(q):
 
 
 class Demo:
-    def __init__(self, out, detector="yolox_s"):
+    def __init__(self, out, detector="yolox_s", main="dex3", percu=False, graine=0):
         self.out = out
         os.makedirs(out, exist_ok=True)
+        self.main = main
         self.porte = Porte(**DOOR)
-        self.m, self.info = build(self.porte, visuel=True, decor=maison)
+        if main == "dex5":   # main Dex5-1 + méthode « main à plat, le corps accompagne la porte » (81/100 portes inédites)
+            from .dex5 import SCENE_KW
+            from .entrainement_dex5 import RobotDex5V3
+            self.m, self.info = build(self.porte, visuel=True, decor=maison, **SCENE_KW)
+            self.R = RobotDex5V3(self.m)
+            f_prm = os.path.join("results", "poignee", "entrainement_dex5_plat", "params_best.json")
+        else:
+            self.m, self.info = build(self.porte, visuel=True, decor=maison)
+            self.R = RobotV2(self.m)
+            f_prm = os.path.join("results", "poignee", "entrainement", "params_best.json")
         self.d = mujoco.MjData(self.m)
-        self.R = RobotV2(self.m)
-        self.prm = Params(**json.load(open(os.path.join("results", "poignee", "entrainement", "params_best.json"),
-                                           encoding="utf-8"))["params"])
+        self.perc = None
+        if percu:            # béquille détectée par la caméra de profondeur de la tête + LiDAR (perception_porte.py)
+            from .perception_porte import Perception
+            self.perc = Perception(self.m, cam="recon_cam")
+            self.rng = np.random.default_rng(graine)      # bruit capteurs (profondeur, LiDAR)
+        self.prm = Params(**json.load(open(f_prm, encoding="utf-8"))["params"])
         self.R.reset(self.m, self.d, xy=(1.0, 2.0), yaw=0.0)
         self.map = X.GridMap(W, H)
         self.cam = HeadCamera(self.m)
@@ -128,8 +141,9 @@ class Demo:
             gname = m.geom(g).name or f"geom{g}"
             if gname == "floor" or m.geom_type[g] == mujoco.mjtGeom.mjGEOM_PLANE:
                 continue
-            if rb in self.main_droite and gname.startswith("handle"):
-                continue                                   # la main sur la béquille : voulu
+            if rb in self.main_droite and (gname.startswith("handle") or
+                                           (self.main == "dex5" and gname == "door_panel")):
+                continue                                   # la main sur la béquille (ou à plat sur le vantail) : voulu
             key = (label or self.phase, m.body(rb).name, gname)
             self.chocs[key] = self.chocs.get(key, 0) + 1
         if k % 10 == 0:
@@ -224,13 +238,19 @@ class Demo:
                 raise RuntimeError("chute")
         R.cmd[:] = 0
 
-    def passage(self):
+    def passage(self, det=None):
         """Franchir la porte sans qu'elle se referme sur le robot : la main reste en appui sur la porte pendant que le
         robot avance, les doigts s'ouvrent progressivement (main décrochée de la béquille), le bras ne redescend qu'une
         fois le pelvis dans l'embrasure (le corps tient alors la porte), et le robot sort de la zone de débattement du
         battant (x > porte + largeur) avant de s'arrêter."""
         p, d, R = self.porte, self.d, self.R
         mid = p.hinge_y - p.width / 2
+        x_porte, larg = p.door_x, p.width
+        if det is not None:      # porte PERÇUE : milieu entre l'axe de béquille et la charnière vus par les capteurs
+            from .sequence import _charniere_percu
+            ch = _charniere_percu(det)
+            mid = float(0.5 * (det["axe"][1] + ch[1]))
+            x_porte, larg = float(det["axe"][0]), float(abs(ch[1] - det["axe"][1]) + 0.065)
         q_arm = R.arm_tgt[7:].copy()
         down = np.array([0.05, -0.15, 0.0, 1.3, 0, 0, 0])
         g0 = R.grip
@@ -238,7 +258,7 @@ class Demo:
         for i in range(int(20 / 0.02)):
             x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), yaw_of(d.qpos[3:7])
             R.grip = g0 * max(0.0, 1 - i / 50)                     # 1 s pour ouvrir la main
-            a = np.clip((x - (p.door_x - 0.15)) / 0.5, 0, 1)        # bras baissé entre -15 cm et +35 cm du plan
+            a = np.clip((x - (x_porte - 0.15)) / 0.5, 0, 1)        # bras baissé entre -15 cm et +35 cm du plan
             R.set_right_arm(q_arm * (1 - a) + down * a)
             tx = x + 0.6
             ty = mid + 0.05
@@ -248,16 +268,55 @@ class Demo:
             self.tick("passage de la porte")
             if R.fallen(d):
                 raise RuntimeError("chute")
-            if x > p.door_x + p.width + 0.35:
+            if x > x_porte + larg + 0.35:
                 n_ok += 1
                 if n_ok > 10:
                     break
         R.cmd[:] = 0
         R.set_right_arm(down)
 
+    def mesurer(self, n=4, garder=None):
+        """Robot immobile : n mesures caméra profondeur + LiDAR (une toutes les 0,1 s), fusion par médiane."""
+        from .perception_porte import Perception
+        dets = []
+        for i in range(n * 5):
+            self.R.cmd[:] = 0
+            self.R.step(self.m, self.d)
+            self.tick("mesure poignee : camera + LiDAR")
+            if i % 5 == 4:
+                x = self.perc.detecter(self.d, self.rng)
+                if x is not None:
+                    dets.append(Perception.vers_monde(x))
+                else:
+                    self.events.append(dict(t=round(self.t, 2), mesure="echec", raison=getattr(self.perc, "echec", None),
+                                            dbg=getattr(self.perc, "dbg", None),
+                                            robot=[round(float(v), 2) for v in (self.d.qpos[0], self.d.qpos[1],
+                                                                               np.degrees(yaw_of(self.d.qpos[3:7])))]))
+        if not dets:
+            return garder
+        cote = max(("droite", "gauche"), key=lambda c: sum(x["cote"] == c for x in dets))
+        dets = [x for x in dets if x["cote"] == cote]
+        nrm = np.median([x["normale"] for x in dets], 0)
+        nrm[2] = 0
+        nrm /= np.linalg.norm(nrm)
+        chs = [x["charniere"] for x in dets if x["charniere"] is not None]
+        ch = np.median(chs, 0) if chs else (garder["charniere"] if garder else None)
+        return dict(axe=np.median([x["axe"] for x in dets], 0), normale=nrm, cote=cote, charniere=ch,
+                    avance=float(np.median([x["avance"] for x in dets])), n=len(dets))
+
+    def arret_percu(self, det):
+        """Point d'arrêt et cap depuis la béquille PERÇUE (même géométrie que sequence.episode)."""
+        prm = self.prm
+        n = det["normale"]
+        f, yv = -n, np.array([n[1], -n[0], 0.0])
+        sg = 1.0 if det["cote"] == "droite" else -1.0
+        lat = sg * prm.gy + (STANDOFF_Y if sg > 0 else -0.20) + prm.stand_y
+        pt = det["axe"] - f * (STANDOFF_X - prm.stand_x) + yv * lat
+        return float(pt[0]), float(pt[1]), float(np.arctan2(f[1], f[0]))
+
     def run(self):
         p, prm = self.porte, self.prm
-        res = dict(scenario="ronde salon -> ouverture porte fermee (v2) -> ronde chambre")
+        res = dict(scenario="ronde salon -> ouverture porte fermee -> ronde chambre", main=self.main)
         try:
             self.stand(1.0)
             for wp in [(2.6, 2.0), (2.6, 3.4), (1.4, 3.2), (2.0, 2.4)]:
@@ -265,19 +324,36 @@ class Demo:
             self.phase = "approche porte"
             y_grip = p.hinge_y - p.width + 0.065 + prm.gy
             sx, sy = p.door_x - STANDOFF_X + prm.stand_x, y_grip + STANDOFF_Y + prm.stand_y
-            self.nav(sx - 0.5, sy)
-            self.goto(sx, sy, gyaw=0.0, tol=0.025, tmax=25, fin=True)
+            self.nav(sx - 0.8 if self.perc is not None else sx - 0.5, sy)
+            det = None
+            if self.perc is not None:
+                # point d'approche du plan (1 m devant la porte), face à la porte ; ensuite tout vient des capteurs
+                # première mesure à ~1,2 m : la caméra voit tout le cadre (montants -> côté des gonds)
+                self.goto(sx - 0.8, sy, gyaw=0.0, tol=0.08, tmax=25, fin=True)
+                det = self.mesurer(6)
+                if det is None:
+                    raise RuntimeError("poignee non vue par les capteurs")
+                sx, sy, syaw = self.arret_percu(det)
+                self.phase = "approche porte (capteurs)"
+                self.goto(sx, sy, gyaw=syaw, tol=0.025, tmax=25, fin=True)
+                det = self.mesurer(3, garder=det)
+                org_v, _, _ = _handle_frame(self.m, self.d, p, handle_angle=0.0)
+                res["detection_poignee"] = dict(mesures=det["n"], cote=det["cote"], erreur_axe_cm=round(100 * float(
+                    np.linalg.norm(det["axe"] + det["normale"] * det["avance"] - org_v)), 1))   # rapport seulement
+            else:
+                self.goto(sx, sy, gyaw=0.0, tol=0.025, tmax=25, fin=True)
             self.stand(1.0)
             res["erreur_placement_cm"] = round(100 * float(np.hypot(self.d.qpos[0] - sx, self.d.qpos[1] - sy)), 1)
             res["erreur_cap_deg"] = round(float(np.degrees(yaw_of(self.d.qpos[3:7]))), 1)
-            self.phase = "ouverture porte (v2)"
+            self.phase = "ouverture porte (v2)" if self.main == "dex3" else "ouverture porte (Dex5-1, main a plat)"
+            plat = self.main == "dex5"
             r = episode(p, prm, etat=(self.m, self.info, self.d, self.R), hook=lambda t, ph: self.tick(f"porte : {ph}"),
-                        release=False)
+                        release=False, plat=plat, suivi_arc=plat, percu=det)
             res["porte"] = {k: r[k] for k in ("success", "fell", "max_handle_deg", "max_door_deg", "unlatched")}
             if r["fell"]:
                 raise RuntimeError("chute")
             self.phase = "passage de la porte"
-            self.passage()
+            self.passage(det)
             res["porte_apres_passage_deg"] = round(float(np.degrees(self.d.qpos[self.info["door_q"]])), 1)
             self.phase = "ronde chambre"
             for wp in [(6.0, 2.0), (7.6, 2.3), (6.4, 2.6)]:
@@ -289,6 +365,8 @@ class Demo:
         x, y = float(self.d.qpos[0]), float(self.d.qpos[1])
         res["position_finale"] = [round(x, 2), round(y, 2), room_of(x, y)]
         res["duree_s"] = round(self.t, 1)
+        if self.events:
+            res["evenements"] = self.events
         res["contacts_robot_decor"] = [dict(phase=a, partie=b, obstacle=c, pas=n) for (a, b, c), n in
                                        sorted(self.chocs.items(), key=lambda kv: -kv[1])]
         conf = self.tracker.confirmed()
@@ -301,8 +379,11 @@ class Demo:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join("results", "poignee", "fusion"))
+    ap.add_argument("--main", choices=["dex3", "dex5"], default="dex3")
+    ap.add_argument("--percu", action="store_true", help="béquille détectée par caméra profondeur + LiDAR")
+    ap.add_argument("--graine", type=int, default=0, help="bruit des capteurs (avec --percu)")
     a = ap.parse_args()
-    demo = Demo(a.out)
+    demo = Demo(a.out, main=a.main, percu=a.percu, graine=a.graine)
     res = demo.run()
     import imageio
     imageio.mimsave(os.path.join(a.out, "fusion.mp4"), demo.frames, fps=12, codec="libx264", quality=7, macro_block_size=8)

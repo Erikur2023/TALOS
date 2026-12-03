@@ -56,3 +56,22 @@ Réplique : Quaternius, Ultimate Gun Pack (CC0), convertie par `python -m talos2
   robot bloqué dans le passage ; à corriger (main libre qui tient le vantail).
 - **GPU (MuJoCo Warp)** : portage fait (`poignee/gpu/`), 542 contre 193 épisodes/min, mais CPU et GPU divergent sur
   9 portes sur 20 : non utilisé.
+
+## 3 déc., fin d'après-midi : SIMULATION COMPLÈTE (démo finale)
+Commande : `python -m talos2.poignee.fusion --main dex5 --percu --graine 0 --out results/poignee/fusion_dex5_capteurs`
+Un seul G1 29 ddl (jambes GR00T-WBC, main droite Dex5-1), un seul plan, logement de 2 pièces :
+ronde du salon (carte LiDAR, YOLOX sur la caméra tête) -> porte fermée : béquille détectée par la caméra de
+profondeur + LiDAR (aucune vérité terrain dans la commande), béquille abaissée, porte poussée main à plat, le corps
+accompagne la porte -> passage -> ronde de la chambre -> rapport (carte, objets).
+
+| graine (bruit capteurs) | fin | erreur axe béquille | porte max | chute | durée |
+|---|---|---|---|---|---|
+| 0 | mission terminée, dans la chambre | 0,9 cm | 100,3° | non | 78,5 s |
+| 1 | mission terminée, dans la chambre | 0,8 cm | 100,5° | non | 75,8 s |
+| 2 | mission terminée, dans la chambre | 0,9 cm | 100,3° | non | 77,9 s |
+
+Ce qui reste donné ou simulé (à dire) : plan de la ronde (points de passage fixes, pas d'exploration autonome dans
+cette démo), point d'approche à ~1,2 m devant la porte, pose du robot lue dans le simulateur (odométrie), main Dex5-1
+absente du robot réel (démonstration en simulation). YOLOX COCO fait des fausses détections (« person », « frisbee »).
+Secours : `--main dex3` (sans --percu), même scénario, porte à 48°, terminée sans chute.
+Vidéos : `\100.92.119.114\talos_shared\nuit\demo\simulation_complete_*.mp4`.
