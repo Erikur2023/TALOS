@@ -19,3 +19,8 @@ Robot (Paris, 2–4 déc. 2026). Voir `README.md` (système, résultats, crédit
 2. Démo MuJoCo réduite : porte poussée, réplique d'arme, arrêt et alerte.
 3. Détection armes / munitions / personnes (catégories « indéterminé » par défaut, l'humain décide).
 4. G1 29 ddl + mains Dex3-1 : équilibre, escaliers 15–18 cm, porte à béquille ≤ 40 N.
+
+## Rendus de présentation (images du pitch)
+`talos2/presentation/` refait les images du pitch depuis les vraies scènes MuJoCo et les sorties de fouille
+(`plans`, `nuage`, `carte_tactique`, `habillage` ; doc : `talos2/presentation/README.md`, skill
+`.claude/skills/rendus-mujoco`). Scénario de la carte tactique = illustratif, toujours le dire. Images non commitées.
