@@ -9,6 +9,8 @@ Mécanique de la porte (aucune force fictive, que des articulations et du contac
 - pêne « latch_slide » couplé à la béquille par une contrainte d'égalité (rentre de `latch_gain` m par rad) ;
 - gâche « keeper » fixée au bâti : bloque le pêne tant qu'il dépasse du chant de la porte.
 La porte ne s'ouvre donc que si la béquille est abaissée au-delà de ~ protrusion / latch_gain rad.
+Porte « à tirer » (Porte.sens = "tirer") : le vantail s'ouvre vers le robot (axe de charnière inversé, gâche du côté
+robot du pêne, arrêt de porte du côté opposé) ; la béquille reste côté robot, le pêne est engagé au repos.
 """
 from __future__ import annotations
 
@@ -60,6 +62,7 @@ class Porte:
     lever_shine: float = 0.5      # brillance / réflexion de la béquille (rendu seulement)
     cote: str = "droite"          # bord de la porte où est la béquille, vu du robot (gauche : porte en miroir)
     a_cle: bool = False           # fermée à clé : pêne dormant engagé, le vantail ne bouge pas même béquille abaissée
+    sens: str = "pousser"         # sens d'ouverture vu du robot : pousser (vers +x) ou tirer (vers le robot)
 
     @staticmethod
     def tirer(rng: np.random.Generator, robot_jitter: bool = True) -> "Porte":
@@ -132,15 +135,17 @@ def _add_soles(spec):
 
 
 def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False, decor=None, robot_spec=None,
-          palm_pos=(0.10, 0.05, 0.0)):
-    """Construit le modèle. Retourne (MjModel, infos) ; infos contient les adresses utiles."""
+          palm_pos=(0.10, 0.05, 0.0), palm_l_pos=None):
+    """Construit le modèle. Retourne (MjModel, infos) ; infos contient les adresses utiles.
+    palm_l_pos : si donné, site « palm_l » sur le poignet gauche (main gauche utilisée, dex5.SCENE_KW_2)."""
     s = robot_spec() if robot_spec is not None else mujoco.MjSpec.from_file(G1_29H_XML)
     s.option.timestep = 0.002
     s.option.gravity = [0, 0, -9.81]
     _add_soles(s)
     # Contacts des doigts : frottement plus fort (pulpes caoutchouc) + condim 4 (torsion) pour la prise
     for b in s.bodies:
-        if b.name.startswith("right_hand_") or b.name == "right_wrist_yaw_link":
+        if b.name.startswith("right_hand_") or b.name == "right_wrist_yaw_link" or (
+                palm_l_pos is not None and (b.name.startswith("left_hand_") or b.name == "left_wrist_yaw_link")):
             for g in b.geoms:
                 if g.contype or g.conaffinity:
                     g.friction = [porte.friction, 0.01, 0.0001]
@@ -156,6 +161,8 @@ def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False, decor=None, r
     xc = dx + THICK / 2           # plan médian du vantail
     grey = [0.75, 0.73, 0.70, 1]
     sg = 1.0 if porte.cote == "droite" else -1.0      # -1 : tout le bâti et le vantail en miroir (béquille à gauche)
+    tire = porte.sens == "tirer"
+    sx = -1.0 if tire else 1.0                        # -1 : le vantail s'ouvre vers le robot (-x)
     yc = hy - W / 2
 
     def Y(y):
@@ -169,17 +176,17 @@ def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False, decor=None, r
                pos=[xc + 0.02, Y(y_strike - 0.035 - 0.02), DOOR_H / 2 + 0.05], rgba=grey)
     # Gâche : bloc côté ouverture (x > plan du pêne), dans la feuillure du montant
     w.add_geom(name="keeper", type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.008, 0.012, 0.03],
-               pos=[xc + 0.012 + 0.008 + 0.001, Y(hy - W - 0.012), porte.handle_h - 0.07], rgba=[0.6, 0.6, 0.62, 1])
-    # Arrêt de porte (empêche de tirer vers le robot) côté montant de gâche
+               pos=[xc - (0.012 + 0.008 + 0.001) if tire else xc + 0.012 + 0.008 + 0.001, Y(hy - W - 0.012), porte.handle_h - 0.07], rgba=[0.6, 0.6, 0.62, 1])
+    # Arrêt de porte (empêche d'ouvrir dans le mauvais sens) côté montant de gâche
     w.add_geom(name="door_stop", type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.006, 0.02, DOOR_H / 2],
-               pos=[dx - 0.007, Y(y_strike - 0.01), DOOR_H / 2], rgba=grey)
+               pos=[dx + THICK + 0.007 if tire else dx - 0.007, Y(y_strike - 0.01), DOOR_H / 2], rgba=grey)
     w.add_geom(name="wall_l", type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.06, 0.6, 1.2],
                pos=[xc, Y(hy + 0.065 + 0.6), 1.2], rgba=[0.88, 0.86, 0.82, 1])
     w.add_geom(name="wall_r", type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.06, 0.6, 1.2],
                pos=[xc + 0.02, Y(y_strike - 0.065 - 0.6 - 0.02), 1.2], rgba=[0.88, 0.86, 0.82, 1])
 
     door = w.add_body(name="door_leaf", pos=[xc, Y(hy), 0.0])
-    door.add_joint(name="door_hinge", type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 0, sg], range=[0.0, 0.002 if porte.a_cle else 1.75],
+    door.add_joint(name="door_hinge", type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 0, sg * sx], range=[0.0, 0.002 if porte.a_cle else 1.75],
                    stiffness=porte.closer_k, springref=-porte.closer_pre / max(porte.closer_k, 1e-3),
                    damping=porte.hinge_damp, frictionloss=porte.hinge_fric, armature=0.05)
     door.add_geom(name="door_panel", type=mujoco.mjtGeom.mjGEOM_BOX, size=[THICK / 2, W / 2, DOOR_H / 2 - 0.005],
@@ -228,6 +235,9 @@ def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False, decor=None, r
     # Site « paume » sur la main droite (point de prise, entre pouce et doigts) et cible
     s.body("right_wrist_yaw_link").add_site(name="palm", pos=list(palm_pos), size=[0.008, 0, 0],
                                              rgba=[1, 0, 0, 0.6], group=4)
+    if palm_l_pos is not None:
+        s.body("left_wrist_yaw_link").add_site(name="palm_l", pos=list(palm_l_pos), size=[0.008, 0, 0],
+                                                rgba=[0, 0, 1, 0.6], group=4)
     hb.add_site(name="lever_grip", pos=[-gap, sg * L * 0.55, 0], size=[0.008, 0, 0], rgba=[0, 1, 0, 0.6], group=4)
     if visuel:
         w.add_light(pos=[-1.0, -1.0, 3.0], dir=[0.4, 0.3, -1.0], diffuse=[0.7, 0.7, 0.7], castshadow=True)
