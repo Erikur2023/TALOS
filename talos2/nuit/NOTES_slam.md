@@ -40,3 +40,16 @@ verre, pas de personnes qui bougent, bruit gaussien seul). Ces erreurs centimét
 
 ## Questions pour le matin
 - `talos2/assets/recon/CREDITS.md` est modifié par `fetch.py` (textures) : pas à moi, non commité.
+
+## Campagne `--pose slam` (plan fixe) — état à 04:00
+Commande : `python -m talos2.recon_g1.mission --pose slam --seeds <k> --no-video --out results/recon_g1_slam`
+(odométrie KISS-ICP voxel 0,10 m en boucle fermée : carte, exploration et placement des objets à la pose estimée).
+
+| graine | trouvés / posés : pose vraie (README) → slam | faux positifs vrai → slam | contacts vrai → slam | chutes | APE médiane / max | dérive finale | distance |
+|---|---|---|---|---|---|---|---|
+| 0 (réglage) | 16 / 21 → 17 / 21 | 10 → 14 | 1 → 4 | 0 | 1,9 / 4,5 cm | 0,03 % | 80 m |
+| 4 | 19 / 22 → 19 / 22 | 6 → 8 | 0 → 1 | 0 | 2,5 / 5,3 cm | 0,04 % | 80 m |
+
+Graines 1, 2, 3, 5 : non terminées. Deux tentatives tuées par manque de mémoire (15 Go de RAM partagés avec
+l'entraînement D-FINE et l'optimisation de la poignée) ; à relancer quand le GPU/CPU sera libre. Temps ICP mesuré
+sous forte charge (390–500 ms/image) : non représentatif du temps réel.
