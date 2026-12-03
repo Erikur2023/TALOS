@@ -19,6 +19,8 @@ import numpy as np
 
 COUPE_PLAFOND = 2.0      # m : on retire le plafond (et ce qui est au-dessus) pour voir l'intérieur
 SOL = 0.03               # m : sous cette hauteur, point du sol (affiché en gris clair, discret)
+MARGE_EMPRISE = 0.5      # m : marge autour de l'emprise de la maison (cases vues de grille.npz)
+Z_MIN, Z_MAX = -0.3, 3.5  # m : hauteurs gardées (le plafond reste dans le .ply, il est coupé à l'image)
 
 
 def couleurs_hauteur(z: np.ndarray, zmax: float = COUPE_PLAFOND) -> np.ndarray:
@@ -74,7 +76,7 @@ def vue_perspective(pts: np.ndarray, rgb: np.ndarray, w: int = 1400, h: int = 90
     q = pts - oeil
     xc, yc, zc = q @ droite, q @ haut, q @ avant
     ok = zc > 0.1
-    f = 0.7 * min(w, h) / (ext / d * 1.15)
+    f = 0.95 * min(w, h) / (ext / d * 1.15)
     u = (w / 2 + f * xc[ok] / zc[ok]).astype(int)
     v = (h / 2 - f * yc[ok] / zc[ok]).astype(int)
     z, col = zc[ok], rgb[ok]
@@ -105,6 +107,37 @@ def legende(img: np.ndarray, info: dict) -> np.ndarray:
     return img
 
 
+def emprise(dossier: str, pts: np.ndarray):
+    """Boîte (xmin, ymin, xmax, ymax) de la maison. Le LiDAR voit jusqu'à ~40 m par les ouvertures : on ne garde que
+    l'emprise des cases vues de la grille 2D (grille.npz, plan § 4.1) + 0,5 m ; à défaut, centiles 2–98 % + 1 m."""
+    g = os.path.join(dossier, "grille.npz")
+    if os.path.exists(g):
+        z = np.load(g, allow_pickle=False)
+        vu = np.argwhere(z["seen"])
+        if len(vu):
+            res, org = float(z["resolution"]), np.asarray(z["origine"], float)
+            lo = org + vu.min(0) * res - MARGE_EMPRISE
+            hi = org + (vu.max(0) + 1) * res + MARGE_EMPRISE
+            return (lo[0], lo[1], hi[0], hi[1]), "grille.npz (cases vues) + 0,5 m"
+    if len(pts) == 0:
+        return None, "nuage vide"
+    lo, hi = np.percentile(pts[:, :2], 2, 0) - 1.0, np.percentile(pts[:, :2], 98, 0) + 1.0
+    return (lo[0], lo[1], hi[0], hi[1]), "centiles 2-98 % + 1 m (pas de grille.npz)"
+
+
+def _sol_carte2d(dossier: str):
+    g = os.path.join(dossier, "grille.npz")
+    if not os.path.exists(g):
+        return np.zeros((0, 3), np.float32), np.zeros((0, 3), np.uint8)
+    z = np.load(g, allow_pickle=False)
+    res, org = float(z["resolution"]), np.asarray(z["origine"], float)
+    ij = np.argwhere(z["free"])
+    sub = np.array([[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]])     # 4 points par case de 10 cm
+    xy = (org + (ij[:, None, :] + sub[None]) * res).reshape(-1, 2)
+    sol = np.c_[xy, np.zeros(len(xy))].astype(np.float32)
+    return sol, np.full((len(sol), 3), (215, 212, 205), np.uint8)
+
+
 def carte3d(dossier: str) -> dict:
     """Lit dossier/nuage_3d.npz, écrit carte_3d.ply et carte_3d.png ; retourne un petit résumé."""
     src = os.path.join(dossier, "nuage_3d.npz")
@@ -112,12 +145,22 @@ def carte3d(dossier: str) -> dict:
     pts = np.asarray(z["points"], np.float32).reshape(-1, 3)
     pose = str(z["pose"]) if "pose" in z.files else "inconnue"
     pts = pts[np.isfinite(pts).all(1)]
+    n_brut = len(pts)
+    boite, source = emprise(dossier, pts)
+    if boite is not None:
+        x0, y0, x1, y1 = boite
+        dedans = ((pts[:, 0] >= x0) & (pts[:, 0] <= x1) & (pts[:, 1] >= y0) & (pts[:, 1] <= y1)
+                  & (pts[:, 2] >= Z_MIN) & (pts[:, 2] <= Z_MAX))
+        pts = pts[dedans]
     rgb = couleurs_hauteur(pts[:, 2])
     ecrire_ply(os.path.join(dossier, "carte_3d.ply"), pts, rgb)          # le .ply garde tout, plafond compris
     vis = pts[:, 2] < COUPE_PLAFOND
-    info = dict(n_points=int(len(pts)), pose=pose,
+    # sol de l'image : cases LIBRES de la carte 2D (le LiDAR de tête, -7° à +52°, voit peu le sol) ; image seulement
+    sol, rgb_sol = _sol_carte2d(dossier)
+    info = dict(n_points=int(len(pts)), n_hors_maison_retires=int(n_brut - len(pts)), emprise_source=source,
+                pose=pose,
                 emprise_m=[round(float(x), 2) for x in (pts.max(0) - pts.min(0))] if len(pts) else [0, 0, 0])
-    img = legende(vue_perspective(pts[vis], rgb[vis]), info)
+    img = legende(vue_perspective(np.vstack([sol, pts[vis]]), np.vstack([rgb_sol, rgb[vis]])), info)
     cv2.imwrite(os.path.join(dossier, "carte_3d.png"), img)
     info.update(ply="carte_3d.ply", png="carte_3d.png")
     return info
