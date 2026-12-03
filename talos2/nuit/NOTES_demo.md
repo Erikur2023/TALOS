@@ -28,3 +28,15 @@ Réplique : Quaternius, Ultimate Gun Pack (CC0), convertie par `python -m talos2
   échantillons en 1280 × 720. Images : `results/blender_images/`. Corrections : couleurs sRGB → linéaire, puissance
   des lampes, faces coplanaires des murs (bandes noires).
 - Séquence (une image sur deux, 32 échantillons) puis vidéo `demo_blender.mp4` : dossier partagé `nuit/demo/`.
+
+## 02:05 : vidéo Blender et poignée
+- `demo_blender.mp4` (Cycles CPU, 32 échantillons, 1280x720, 186 images à 12,5 i/s) dans `\...\talos_shared\nuit\demo\`.
+- Poignée (`talos2/poignee/`) : entraînement CEM `python -m talos2.poignee.entrainement --gens 60 --pop 48 --portes 6 --procs 15`.
+  Génération 4 : meilleur candidat 5/6 portes ouvertes (>= 30°), 0 chute dans toute la population ; 21 % de succès sur
+  toute la population. Journal : `results/poignee/entrainement_log.txt`.
+
+## Poignée : fin d'entraînement (CEM, 60 générations, 17 280 épisodes, 95 min)
+- Entraînement : 100 % de réussite sur les portes d'entraînement, 0 chute dans toute la population.
+- Évaluation sur 100 portes jamais vues (graines >= 10 000 000) : **95/100 ouvertes, 0 chute**
+  (`results/poignee/evaluation_100.json`). Le repli « codé en dur » n'est pas nécessaire.
+- Vidéos : `results/poignee/poignee_vue.mp4`, `poignee_gros_plan.mp4` (copiées dans `talos_shared\nuit\poignee\`).
