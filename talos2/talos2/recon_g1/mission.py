@@ -6,6 +6,8 @@
 
 Par graine : results/recon_g1/seed_<k>/camera_yolo.mp4 (camera + boites), carte.png (carte des detections),
 detections.json (objets par piece, verdicts, metriques), images/ (meilleure vue de chaque objet confirme).
+Avec --sorties-fouille (PLAN_EQUIPE_FOUILLE_MAISON.md, § 4.1-4.3), en plus : grille.npz (grille d'occupation 2D),
+nuage_3d.npz (nuage LiDAR 3D accumule, voxels de 5 cm) et trajectoire.npz (poses estimee et vraie).
 Resume multi-graines : results/recon_g1/resume.json et resume.md. Tout chiffre vient de ces fichiers.
 
 Boucle : physique 500 Hz, politique 50 Hz (G1Walker), navigation 10 Hz, LiDAR 5 Hz, camera + YOLOX 2,5 Hz (temps
@@ -30,6 +32,11 @@ NAV_DT = 0.1
 STEPS = int(round(NAV_DT / SIM_DT))
 LIDAR_EVERY, PLAN_EVERY, CAM_EVERY = 2, 10, 4      # en pas de navigation (0,2 s, 1 s, 0,4 s)
 MAX_DEPTH = 5.5                                    # detections plus lointaines ignorees (position peu fiable)
+NUAGE_EVERY = 5                                    # un scan LiDAR 3D sur 5 dans le nuage (2 Hz)
+NUAGE_VOXEL = 0.05                                 # m, un point par voxel
+NUAGE_MIN_R = 0.3                                  # m, points plus proches du capteur ignores
+FIN_FOUILLE = {"exploration terminee (plus de cible atteignable)": "maison entierement fouillee",
+               "temps max": "tmax", "chute": "chute", "robot enferme": "robot enferme"}
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
@@ -53,9 +60,47 @@ def body_to_world(xy_world_true, true_pose, est_pose):
     return out
 
 
+def voxel_keys(pts, voxel=NUAGE_VOXEL):
+    """Cle entiere unique par voxel (indices sur 21 bits chacun, +-52 km a 5 cm)."""
+    ijk = np.floor(pts / voxel).astype(np.int64) + (1 << 20)
+    return (ijk[:, 0] << 42) | (ijk[:, 1] << 21) | ijk[:, 2]
+
+
+class VoxelCloud:
+    """Nuage 3D accumule, un point (le premier recu) par voxel de NUAGE_VOXEL."""
+
+    def __init__(self, voxel=NUAGE_VOXEL):
+        self.voxel = voxel
+        self.pts = np.zeros((0, 3), np.float32)
+        self.keys = np.zeros(0, np.int64)
+        self._pend = []
+        self._n = 0
+
+    def add(self, pts):
+        if len(pts):
+            self._pend.append(np.asarray(pts, np.float32))
+            self._n += len(pts)
+            if self._n > 300_000:
+                self._flush()
+
+    def _flush(self):
+        if not self._pend:
+            return
+        new = np.concatenate(self._pend)
+        self._pend, self._n = [], 0
+        allp = np.concatenate([self.pts, new])
+        allk = np.concatenate([self.keys, voxel_keys(new.astype(np.float64), self.voxel)])
+        allk_u, i = np.unique(allk, return_index=True)    # garde la premiere occurrence (anciens points d'abord)
+        self.pts, self.keys = allp[i], allk_u
+
+    def points(self):
+        self._flush()
+        return self.pts
+
+
 class Mission:
     def __init__(self, seed, detector="yolox_s", tmax=900.0, out_dir=None, video=True, plan=None, pose="vrai",
-                 voxel=None, detect=True):
+                 voxel=None, detect=True, sorties_fouille=False):
         """pose : "vrai" (pose du simulateur, defaut), "slam" (odometrie LiDAR KISS-ICP pour carte, exploration et
         placement des objets), "eval" (pose vraie pour tout, odometrie calculee en parallele pour la mesurer)."""
         assert pose in ("vrai", "slam", "eval")
@@ -78,13 +123,17 @@ class Mission:
         self.detector = detector
         self.odo, self.lidar3d = None, None
         self.odo_log = {"t": [], "vrai": [], "estime": []}
-        if pose != "vrai":
+        self.sorties = sorties_fouille
+        self.nuage = VoxelCloud() if sorties_fouille else None
+        self.traj_log = {"t": [], "est": [], "vrai": []}
+        if pose != "vrai" or sorties_fouille:
             from .lidar3d_sim import Lidar3D
             from .slam import VOXEL, LidarOdometry
             self.lidar3d = Lidar3D(self.m, seed=seed)
-            R0, p0 = self.lidar3d.sensor_pose(self.d)
-            self.odo = LidarOdometry(R0, p0, voxel or VOXEL)
-            self.odo.update(self.lidar3d.scan(self.m, self.d))
+            if pose != "vrai":
+                R0, p0 = self.lidar3d.sensor_pose(self.d)
+                self.odo = LidarOdometry(R0, p0, voxel or VOXEL)
+                self.odo.update(self.lidar3d.scan(self.m, self.d))
         self.tracker = Tracker(self.P.room_of)
         self.out = out_dir or os.path.join(ROOT, "results", "recon_g1", f"seed_{seed}")
         os.makedirs(os.path.join(self.out, "images"), exist_ok=True)
@@ -114,6 +163,31 @@ class Mission:
         self.odo_log["t"].append(round(t, 2))
         self.odo_log["vrai"].append([round(v, 4) for v in self.true_pose])
         self.odo_log["estime"].append([round(v, 4) for v in self.odo.pose2d])
+        return pts
+
+    def add_to_cloud(self, pts):
+        """Points capteur -> monde, avec la pose qui sert a la carte (estimee en --pose slam, vraie sinon)."""
+        if pts is None:
+            pts = self.lidar3d.scan(self.m, self.d)
+        pts = pts[np.linalg.norm(pts, axis=1) >= NUAGE_MIN_R]
+        if self.pose_mode == "slam":
+            R, p = self.odo.T[:3, :3], self.odo.T[:3, 3]
+        else:
+            R, p = self.lidar3d.sensor_pose(self.d)
+        self.nuage.add(pts @ R.T + p)
+
+    def write_fouille(self):
+        """grille.npz, nuage_3d.npz, trajectoire.npz (PLAN_EQUIPE_FOUILLE_MAISON.md, § 4.1-4.3)."""
+        M = self.map
+        tag = "slam" if self.pose_mode == "slam" else "vrai"
+        np.savez_compressed(os.path.join(self.out, "grille.npz"), occupied=M.occupied(), seen=M.seen.copy(),
+                            free=M.free(), resolution=float(X.RES), origine=np.asarray(X.ORIGIN, float), pose=tag)
+        np.savez_compressed(os.path.join(self.out, "nuage_3d.npz"), points=self.nuage.points().astype(np.float32),
+                            pose=tag)
+        tl = self.traj_log
+        np.savez_compressed(os.path.join(self.out, "trajectoire.npz"), t=np.asarray(tl["t"], float),
+                            est=np.asarray(tl["est"], float).reshape(-1, 3),
+                            vrai=np.asarray(tl["vrai"], float).reshape(-1, 3))
 
     def fallen(self):
         g = gravity_orientation(self.d.qpos[3:7])
@@ -166,9 +240,16 @@ class Mission:
         M.scan(m, d, *self.true_pose, est=self.pose if slam else None)
         t_wall = time.time()
         while t < self.tmax:
+            pts = None
             if self.odo is not None:                   # odometrie LiDAR a 10 Hz (une image par pas de navigation)
-                self.odometry_step(t)
+                pts = self.odometry_step(t)
             x, y, yaw = self.pose
+            if self.sorties:
+                if k % NUAGE_EVERY == 0:
+                    self.add_to_cloud(pts)
+                self.traj_log["t"].append(round(t, 2))
+                self.traj_log["est"].append((x, y, yaw))
+                self.traj_log["vrai"].append(self.true_pose)
             xt, yt, _ = self.true_pose
             if k % LIDAR_EVERY == 0:
                 M.scan(m, d, *self.true_pose, est=(x, y, yaw) if slam else None)
@@ -293,13 +374,15 @@ class Mission:
                "type": "support" if o.ignore else ("leurre" if o.cls is None else "cible")} for o in self.b.objects]
         absorbed = [{"classe": a.cls, "absorbee_par": h.cls, "x": round(float(a.xy[0]), 2), "y": round(float(a.xy[1]), 2),
                      "images": a.hits} for a, h in getattr(self.tracker, "absorbed", [])]
-        out = {"metriques": metrics, "objets_par_piece": by_room, "hypotheses_absorbees": absorbed, "verite_terrain": gt, "evenements": events,
+        out = {"fin": FIN_FOUILLE.get(end_reason, end_reason), "metriques": metrics, "objets_par_piece": by_room, "hypotheses_absorbees": absorbed, "verite_terrain": gt, "evenements": events,
                "trajectoire": traj}
         if self.odo is not None:
             out["trajectoire_estimee"] = [e[:2] for e in self.odo_log["estime"][::5]]
         with open(os.path.join(self.out, "detections.json"), "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False, indent=1)
         self.plot(conf, rows, traj)
+        if self.sorties:
+            self.write_fouille()
         return out
 
     def plot(self, conf, rows, traj):
@@ -386,6 +469,8 @@ def main():
     ap.add_argument("--pose", default="vrai", choices=["vrai", "slam", "eval"],
                     help="vrai : pose du simulateur (defaut) ; slam : odometrie LiDAR KISS-ICP (slam.py) ; "
                          "eval : pose vraie + odometrie mesuree en parallele")
+    ap.add_argument("--sorties-fouille", action="store_true",
+                    help="ecrire aussi grille.npz, nuage_3d.npz, trajectoire.npz par graine (commande talos2.fouille)")
     a = ap.parse_args()
     if a.summarize:       # runs lances en parallele (une graine par processus) : on agrege leurs fichiers
         results = []
@@ -403,7 +488,8 @@ def main():
             from .housegen import random_plan
             plan = random_plan(s)
         mis = Mission(s, a.detector, a.tmax, os.path.join(a.out, f"{'maison' if a.houses else 'seed'}_{s}"),
-                      video=not a.no_video, plan=plan, pose=a.pose)
+                      video=not a.no_video, plan=plan, pose=a.pose,
+                      sorties_fouille=a.sorties_fouille)
         r = mis.run()
         mm = r["metriques"]
         print(f"   fin : {mm['fin']} a t={mm['duree_s']} s ; trouves {mm['objets_trouves']}/{mm['objets_poses']}, "
