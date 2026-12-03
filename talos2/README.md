@@ -117,3 +117,24 @@ Le règlement impose de créditer tout élément tiers (sinon disqualification).
 - ONNX Runtime (MIT), ONNX (Apache-2.0), OpenCV (Apache-2.0), SciPy (BSD-3), NumPy (BSD-3), Matplotlib (PSF),
   Pillow (HPND), trimesh (MIT), imageio + imageio-ffmpeg (BSD-2 ; binaire FFmpeg LGPL/GPL).
 - **Ultralytics YOLO n'est pas utilisé** (AGPL-3.0).
+
+## Découpage des pièces et rapport opérateur
+
+`talos2.recon_g1.rooms.segment_grid(grid)` accepte une `GridMap` et retourne une grille
+`labels` (0 hors sol libre), des pièces (surface et centre en mètres) et des passages candidats
+(identifiants des pièces, centre et largeur estimée). La segmentation utilise une transformée de
+distance, des noyaux séparés par les passages de 1,4 m et une propagation sur le sol libre.
+Les cellules inconnues sont exclues ; sur une carte incomplète ou encombrée, les pièces peuvent
+être fragmentées et les passages ne sont pas nécessairement des portes. Les identifiants ne sont
+pas des noms sémantiques. Les coordonnées suivent `GridMap` (premier indice x, origine −1 m).
+
+Depuis `talos2/` : `python -m talos2.recon_g1.eval_rooms --out results/rooms` évalue le plan
+fixe et les graines 0 à 11 de `housegen.random_plan`. Les sorties JSON et PNG comparent les
+pièces par affectation optimale cellule à cellule. Les cartes sont **idéales**, construites à
+partir des murs des plans, sans mobilier, bruit ni inconnues : elles ne mesurent pas la qualité
+sur les cartes LiDAR réelles. Aucun composant tiers supplémentaire n'est nécessaire.
+
+`python ihm/generate.py results/recon_g1/seed_0` génère `rapport.html` autonome dans le
+dossier de mission. La carte et les images présentes sont intégrées au HTML ; une image absente
+est signalée. La trajectoire est celle déjà dessinée sur `carte.png` par la mission. Les alertes
+proviennent des événements existants et ne constituent pas une nouvelle détection.

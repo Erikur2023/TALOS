@@ -1,0 +1,93 @@
+{
+  "fixe": {
+    "reference_rooms": 7,
+    "detected_rooms": 7,
+    "detected_doors": 7,
+    "matched_area_fraction": 1.0,
+    "evaluated_free_cells": 17808
+  },
+  "maison_00": {
+    "reference_rooms": 6,
+    "detected_rooms": 6,
+    "detected_doors": 8,
+    "matched_area_fraction": 0.9997794928335171,
+    "evaluated_free_cells": 9070
+  },
+  "maison_01": {
+    "reference_rooms": 11,
+    "detected_rooms": 11,
+    "detected_doors": 12,
+    "matched_area_fraction": 0.9998067819534344,
+    "evaluated_free_cells": 20702
+  },
+  "maison_02": {
+    "reference_rooms": 11,
+    "detected_rooms": 11,
+    "detected_doors": 13,
+    "matched_area_fraction": 0.9999167083125104,
+    "evaluated_free_cells": 24012
+  },
+  "maison_03": {
+    "reference_rooms": 11,
+    "detected_rooms": 11,
+    "detected_doors": 11,
+    "matched_area_fraction": 0.9994197516537078,
+    "evaluated_free_cells": 17234
+  },
+  "maison_04": {
+    "reference_rooms": 8,
+    "detected_rooms": 8,
+    "detected_doors": 7,
+    "matched_area_fraction": 0.9999300552563475,
+    "evaluated_free_cells": 14297
+  },
+  "maison_05": {
+    "reference_rooms": 11,
+    "detected_rooms": 11,
+    "detected_doors": 11,
+    "matched_area_fraction": 0.999636803874092,
+    "evaluated_free_cells": 16520
+  },
+  "maison_06": {
+    "reference_rooms": 8,
+    "detected_rooms": 8,
+    "detected_doors": 9,
+    "matched_area_fraction": 0.9999261720191953,
+    "evaluated_free_cells": 13545
+  },
+  "maison_07": {
+    "reference_rooms": 8,
+    "detected_rooms": 8,
+    "detected_doors": 9,
+    "matched_area_fraction": 0.999897066392177,
+    "evaluated_free_cells": 19430
+  },
+  "maison_08": {
+    "reference_rooms": 9,
+    "detected_rooms": 9,
+    "detected_doors": 10,
+    "matched_area_fraction": 0.9995798760634387,
+    "evaluated_free_cells": 19042
+  },
+  "maison_09": {
+    "reference_rooms": 6,
+    "detected_rooms": 6,
+    "detected_doors": 6,
+    "matched_area_fraction": 0.999475890985325,
+    "evaluated_free_cells": 9540
+  },
+  "maison_10": {
+    "reference_rooms": 11,
+    "detected_rooms": 11,
+    "detected_doors": 10,
+    "matched_area_fraction": 0.9996842637029553,
+    "evaluated_free_cells": 15836
+  },
+  "maison_11": {
+    "reference_rooms": 10,
+    "detected_rooms": 10,
+    "detected_doors": 11,
+    "matched_area_fraction": 0.9994727327508286,
+    "evaluated_free_cells": 13276
+  }
+}
