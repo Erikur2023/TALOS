@@ -179,3 +179,10 @@ def test_pose_errors_zero_and_drift():
     e = t.copy()
     e[:, 0] *= 1.01                                         # 1 % d'erreur d'echelle -> 1 % de derive finale
     assert abs(pose_errors(t, e)["derive_finale_pct"] - 1.0) < 1e-6
+
+
+def test_body_to_world_keeps_height_and_moves_with_estimate():
+    from talos2.recon_g1.mission import body_to_world
+    p = body_to_world([2.0, 1.0, 0.7], (1.0, 1.0, 0.0), (1.0, 1.5, np.pi / 2))
+    assert np.allclose(p, [1.0, 2.5, 0.7])                  # 1 m devant le robot, cap estime +90 deg
+    assert np.allclose(body_to_world([3.0, 4.0], (0.0, 0.0, 0.3), (0.0, 0.0, 0.3)), [3.0, 4.0])

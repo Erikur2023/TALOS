@@ -39,14 +39,18 @@ def yaw_of(q):
 
 
 def body_to_world(xy_world_true, true_pose, est_pose):
-    """Reporte un point vu depuis la pose vraie dans le repere de la pose estimee (--pose slam)."""
+    """Reporte un point (x, y[, z]) vu depuis la pose vraie dans le repere de la pose estimee (--pose slam).
+    La hauteur z, si presente, est conservee."""
     xt, yt, at = true_pose
     xe, ye, ae = est_pose
-    dx, dy = xy_world_true[0] - xt, xy_world_true[1] - yt
+    p = np.asarray(xy_world_true, float)
+    dx, dy = p[0] - xt, p[1] - yt
     c, s = np.cos(-at), np.sin(-at)
     bx, by = c * dx - s * dy, s * dx + c * dy
     c, s = np.cos(ae), np.sin(ae)
-    return np.array([xe + c * bx - s * by, ye + s * bx + c * by])
+    out = p.copy()
+    out[0], out[1] = xe + c * bx - s * by, ye + s * bx + c * by
+    return out
 
 
 class Mission:
