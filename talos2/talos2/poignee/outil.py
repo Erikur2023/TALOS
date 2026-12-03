@@ -39,7 +39,12 @@ def _quat(R):
     return q
 
 
-def robot_spec():
+ATTACHES = {"cheville": ("left_ankle_roll_link", [0.0, 0.0, -0.03]),
+            "outil": ("right_wrist_yaw_link", [0.06, 0.0, 0.0]),          # la corde est tenue par l'outil (bras)
+            "ceinture": ("pelvis", [-0.05, 0.0, -0.05])}                   # à hauteur de la main bras baissé
+
+
+def robot_spec(attache="cheville", renvoi=False, forme="n"):
     s = mujoco.MjSpec.from_file(G1_29H_XML)
     wrist = s.body("right_wrist_yaw_link")
     for g in list(wrist.geoms):                      # paume Dex3
@@ -71,13 +76,24 @@ def robot_spec():
     c.add_freejoint(name="crochet_libre")
     metal = [0.35, 0.36, 0.38, 1]
     kw = dict(type=mujoco.mjtGeom.mjGEOM_CAPSULE, size=[0.005, 0, 0], rgba=metal, friction=[0.6, 0.005, 0.0001])
-    c.add_geom(name="crochet_arc", fromto=[-0.022, 0, 0.034, 0.022, 0, 0.034], mass=0.05, **kw)
-    # deux jambes égales de 7 cm (le crochet pend droit) ; œillet EN BAS de la jambe côté robot : tirer vers le robot
-    # fait pivoter le crochet dans le sens qui plaque la jambe avant contre la béquille (elle reste prisonnière) ;
-    # un œillet au-dessus de la béquille fait au contraire basculer le crochet par-dessus (essayé : il décroche)
-    c.add_geom(name="crochet_avant", fromto=[0.022, 0, 0.034, 0.022, 0, -0.04], mass=0.05, **kw)
-    c.add_geom(name="crochet_arriere", fromto=[-0.022, 0, 0.034, -0.022, 0, -0.04], mass=0.05, **kw)
-    c.add_site(name="oeillet", pos=[-0.022, 0, -0.04], size=[0.006, 0, 0])
+    if forme == "C":
+        # crochet CAPTIF en C, ouvert côté robot (-x) : haut, fond côté porte, bas jusqu'à l'axe ; œillet juste SOUS
+        # le centre de la béquille : la traction (vers le bas par le renvoi, puis vers le robot) passe par l'axe de la
+        # béquille, ne fait pas basculer le crochet et plaque la béquille contre le haut et le fond, loin de l'ouverture
+        c.add_geom(name="crochet_haut", fromto=[-0.03, 0, 0.03, 0.028, 0, 0.03], mass=0.04, **kw)
+        c.add_geom(name="crochet_fond", fromto=[0.028, 0, 0.03, 0.028, 0, -0.03], mass=0.04, **kw)
+        c.add_geom(name="crochet_bas", fromto=[0.028, 0, -0.03, -0.004, 0, -0.03], mass=0.03, **kw)
+        c.add_site(name="oeillet", pos=[0.0, 0, -0.034], size=[0.006, 0, 0])
+    else:
+        c.add_geom(name="crochet_arc", fromto=[-0.022, 0, 0.034, 0.022, 0, 0.034], mass=0.05, **kw)
+        # deux jambes égales de 7 cm (le crochet pend droit) ; œillet EN BAS de la jambe côté robot : tirer vers le
+        # robot plaque la jambe avant contre la béquille ; un œillet au-dessus fait basculer le crochet (essayé)
+        c.add_geom(name="crochet_avant", fromto=[0.022, 0, 0.034, 0.022, 0, -0.04], mass=0.05, **kw)
+        c.add_geom(name="crochet_arriere", fromto=[-0.022, 0, 0.034, -0.022, 0, -0.04], mass=0.05, **kw)
+        # œillet : forme "n" = bas de la jambe côté robot (traction depuis la cheville, sans renvoi) ;
+        # forme "n_avant" = bas de la jambe côté porte (traction par le renvoi, vers le bas puis vers le robot : le
+        # couple plaque alors cette jambe contre la béquille)
+        c.add_site(name="oeillet", pos=[0.022 if forme == "n_avant" else -0.022, 0, -0.04], size=[0.006, 0, 0])
     eq = s.add_equality(name="prise_crochet", type=mujoco.mjtEq.mjEQ_WELD, name1="right_wrist_yaw_link",
                         name2="crochet", objtype=mujoco.mjtObj.mjOBJ_BODY)
     data = np.zeros(11)
@@ -87,11 +103,23 @@ def robot_spec():
     eq.data = list(data)
     s.add_exclude(bodyname1="right_wrist_yaw_link", bodyname2="crochet")
     s.add_exclude(bodyname1="right_hand_languette", bodyname2="crochet")
-    s.body(ATTACHE).add_site(name="attache_corde", pos=[0.0, 0.0, -0.03], size=[0.01, 0, 0])
+    corps, pos = ATTACHES[attache]
+    s.body(corps).add_site(name="attache_corde", pos=pos, size=[0.01, 0, 0])
+    if renvoi:   # poulie de renvoi au sol au pied de la porte (position fixée au début de l'épisode)
+        r = s.worldbody.add_body(name="renvoi", pos=[0, 0, -1.0])
+        r.add_site(name="renvoi_s", size=[0.012, 0, 0], rgba=[0.2, 0.7, 0.3, 1])
+        r.add_geom(type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[0.03, 0.02, 0], rgba=[0.2, 0.6, 0.3, 1],
+                   contype=0, conaffinity=0, euler=[1.5708, 0, 0])
     t = s.add_tendon(name="corde", limited=True, range=[0.0, 30.0], width=0.003, rgba=[0.85, 0.6, 0.1, 1])
     t.wrap_site("oeillet")
+    if renvoi:
+        t.wrap_site("renvoi_s")
     t.wrap_site("attache_corde")
     return s
+
+
+def scene_kw(attache="cheville", renvoi=False, forme="n"):
+    return dict(robot_spec=lambda: robot_spec(attache, renvoi, forme), palm_pos=PALM_POS)
 
 
 class RobotOutil(RobotV3):

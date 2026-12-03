@@ -19,7 +19,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
-from .outil import RobotOutil, SCENE_KW
+from .outil import RobotOutil, scene_kw
 from .scene import Porte, build
 from .sequence import R_TOP, _frame_percu, _handle_frame
 
@@ -35,6 +35,15 @@ class ParamsCrochet:
     course: float = 1.0        # m de traction au plus
     seuil: float = 180.0       # N : tension qui arrête la traction
     v_traction: float = 0.25   # m/s (marche GR00T, dos à la porte)
+    attache: str = "cheville"  # où la corde est attachée sur le robot : cheville, outil (bras), ceinture
+    renvoi: bool = False       # poulie de renvoi au sol au pied de la porte (la corde arrive d'en bas sur la béquille)
+    renvoi_dx: float = 0.30    # renvoi : distance devant la porte, côté robot (m)
+    accroupi: float = 0.74     # consigne de hauteur du bassin pendant la traction (0,74 debout ; 0,55 accroupi)
+    forme: str = "n"           # crochet : "n" (posé par-dessus) ou "C" (captif, enfilé horizontalement)
+    v_enfile: float = 0.02     # vitesse d'enfilage du crochet en C (m/s)
+    rapide: bool = False       # réglage : crochet déjà posé au repos sur la béquille, robot déjà au point de traction
+    bras_tendu: bool = False   # corde au bras : à l'abri, se tourne face à la porte, tend le bras DANS L'AXE de la
+                               # corde (la tension passe le long du bras, pas par les couples) et recule
 
 
 def _contact_crochet_bequille(m, d, crochet_b, handle_b):
@@ -59,7 +68,7 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
                     percu=None, hook=None):
     assert porte.sens == "tirer", "le crochet est pour les portes à tirer (les portes à pousser sont signalées)"
     rng = np.random.default_rng(seed)
-    m, info = build(porte, visuel=video is not None, **SCENE_KW)
+    m, info = build(porte, visuel=video is not None, **scene_kw(prm.attache, prm.renvoi, prm.forme))
     d = mujoco.MjData(m)
     R = RobotOutil(m)
     sg = 1.0 if porte.cote == "droite" else -1.0
@@ -78,7 +87,22 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
     org0, Rh0 = repere()
     pt0 = org0 + Rh0 @ np.array([0.0, sg * prm.gy, 0.0])
     xy = (porte.door_x - prm.stand_x + rng.normal(0, 0.02), pt0[1] + prm.stand_y + rng.normal(0, 0.02))
-    R.reset(m, d, xy=xy, yaw=float(rng.normal(0, 0.02)))
+    if prm.rapide:              # départ à l'abri, dos à la porte (la pose est mesurée à part)
+        xy = (porte.door_x - prm.dist_traction + rng.normal(0, 0.03), pt0[1] + rng.normal(0, 0.03))
+        R.reset(m, d, xy=xy, yaw=float(np.pi + rng.normal(0, 0.03)))
+        R.grip = 0.0
+        d.eq_active[R.eq_prise] = 0
+        q = np.zeros(4)
+        mujoco.mju_mat2Quat(q, Rh0.reshape(9))
+        cq = R.crochet_q
+        d.qpos[cq:cq + 3] = pt0 + Rh0 @ np.array([0.0, 0.0, 0.003])
+        d.qpos[cq + 3:cq + 7] = q
+        mujoco.mj_forward(m, d)
+    else:
+        R.reset(m, d, xy=xy, yaw=float(rng.normal(0, 0.02)))
+    if prm.renvoi:          # renvoi posé au pied de la porte, devant le point de pose (hypothèse : posé avec le crochet)
+        m.body_pos[m.body("renvoi").id] = [porte.door_x - prm.renvoi_dx, pt0[1], 0.04]
+        mujoco.mj_forward(m, d)
 
     res = dict(fell=False, pose_ok=False, crochet_sur_bequille=False, f_pose_max_N=0.0, bequille_pendant_pose_deg=0.0,
                max_handle_deg=0.0, max_door_deg=0.0, deverrouille=False, tension_max_N=0.0,
@@ -126,17 +150,29 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         R.cmd[:] = 0
         for _ in range(50):
             pas("debout")
+        if prm.rapide:
+            cpos = d.qpos[R.crochet_q:R.crochet_q + 3]
+            res["pose_ok"] = res["crochet_sur_bequille"] = bool(np.linalg.norm(cpos - pt0) < 0.05)
+            if not res["pose_ok"]:
+                res["phase_fin"] = "crochet tombe (depart rapide)"
+                raise StopIteration("crochet")
+            raise _Traction()
         # --- pose du crochet
         org, Rh = repere()
         point = org + Rh @ np.array([0.0, sg * prm.gy, 0.0])
         R_site = Rh @ R_TOP                              # site = repère béquille @ R_TOP  <=>  crochet = repère béquille
-        pre = point + Rh @ np.array([0.0, 0.0, prm.pre_h])
+        if prm.forme == "C":          # crochet captif : approche côté robot à hauteur de béquille, enfilage horizontal
+            dir_pose, avant = np.array([1.0, 0.0, 0.0]), 0.09
+        else:                         # crochet en n : approche au-dessus, descente
+            dir_pose, avant = np.array([0.0, 0.0, -1.0]), prm.pre_h
+        pre = point - Rh @ (dir_pose * avant)
         res["ik_err_approche"] = round(float(bras_vers(pre, R_site, 1.6, "approche")), 3)
         h_avant = float(d.qpos[hq])
-        z = prm.pre_h
-        while z > -0.03:                                  # descente lente jusqu'au premier contact
-            z -= prm.v_desc * 0.02
-            q, _ = R.ik(m, d, point + Rh @ np.array([0.0, 0.0, z]), R_site, w_rot=0.5)
+        z = avant
+        v = prm.v_enfile if prm.forme == "C" else prm.v_desc
+        while z > -0.03:                                  # avance lente jusqu'au premier contact
+            z -= v * 0.02
+            q, _ = R.ik(m, d, point - Rh @ (dir_pose * z), R_site, w_rot=0.5)
             R.set_right_arm(q)
             pas("descente")
             f, n = _contact_crochet_bequille(m, d, crochet_b, handle_b)
@@ -164,9 +200,19 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         if not res["pose_ok"]:
             res["phase_fin"] = "crochet tombe"
             raise StopIteration("crochet")
+        raise _Traction()
+    except _Traction:
+        pass
+    except StopIteration as e:
+        if res["phase_fin"] is None:
+            res["phase_fin"] = f"arret : {e}"
+        return _fin(res, frames, video, t[0])
+    try:
         # --- recul à l'abri (bobine libre) : demi-tour puis marche jusqu'au point de traction
         R.bobine_libre(m)
         but = np.array([porte.door_x - prm.dist_traction, pt0[1]])
+        if prm.rapide:
+            but = d.qpos[:2].copy()
         for _ in range(int(25 / 0.02)):
             x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), _yaw(d.qpos[3:7])
             dxy = but - [x, y]
@@ -184,7 +230,28 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         R.cmd[:] = 0
         for _ in range(25):
             pas("a l'abri")
-        # --- traction
+        if prm.bras_tendu:            # face à la porte, bras tendu vers le point d'où vient la corde
+            for _ in range(int(6 / 0.02)):
+                yaw = _yaw(d.qpos[3:7])
+                e = (0.0 - yaw + np.pi) % (2 * np.pi) - np.pi
+                if abs(e) < 0.05:
+                    break
+                R.cmd[:] = [0.0, 0.0, np.clip(1.5 * e, -0.6, 0.6)]
+                pas("demi-tour face a la porte")
+            R.cmd[:] = 0
+            cible = (m.body_pos[m.body("renvoi").id] if prm.renvoi else d.qpos[R.crochet_q:R.crochet_q + 3]).copy()
+            epaule = d.xpos[m.body("right_shoulder_pitch_link").id]
+            u = (cible - epaule) / np.linalg.norm(cible - epaule)
+            for _ in range(40):
+                q, _ = R.ik(m, d, epaule + 0.52 * u, d.site_xmat[R.palm].reshape(3, 3), w_rot=0.0)
+                R.set_right_arm(q)
+                pas("bras tendu vers la corde")
+        # --- traction (accroupi si demandé : centre de gravité plus bas, silhouette plus basse derrière l'abri)
+        if prm.accroupi < 0.74:
+            R.c = dict(R.c)
+            R.c["height_cmd"] = prm.accroupi
+            for _ in range(50):
+                pas("accroupi")
         R.bobine_bloquee(m, d)
         dep = d.qpos[:2].copy()
         lache = False
@@ -194,7 +261,8 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             if not lache and (np.hypot(*(d.qpos[:2] - dep)) > prm.course or f > prm.seuil):
                 lache = True
                 R.bobine_libre(m)
-            R.cmd[:] = [prm.v_traction if not lache else 0.0, 0.0, 0.0]
+            v = -prm.v_traction * 0.8 if prm.bras_tendu else prm.v_traction     # bras tendu : recule face à la porte
+            R.cmd[:] = [v if not lache else 0.0, 0.0, 0.0]
             pas("traction" if not lache else "attente")
         R.cmd[:] = 0
         for _ in range(50):
@@ -203,7 +271,15 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
     except StopIteration as e:
         if res["phase_fin"] is None:
             res["phase_fin"] = f"arret : {e}"
-    res["t"] = round(t[0], 1)
+    return _fin(res, frames, video, t[0])
+
+
+class _Traction(Exception):
+    pass
+
+
+def _fin(res, frames, video, t=0.0):
+    res["t"] = round(t, 1)
     res["succes"] = bool(res["pose_ok"] and res["deverrouille"] and res["max_door_deg"] >= 15.0 and not res["fell"])
     for k in ("f_pose_max_N", "bequille_pendant_pose_deg", "max_handle_deg", "max_door_deg", "tension_max_N"):
         res[k] = round(float(res[k]), 1)
