@@ -99,7 +99,7 @@ def _add_soles(spec):
                        friction=[0.8, 0.005, 0.0001], group=3)
 
 
-def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False):
+def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False, decor=None):
     """Construit le modèle. Retourne (MjModel, infos) ; infos contient les adresses utiles."""
     s = mujoco.MjSpec.from_file(G1_29H_XML)
     s.option.timestep = 0.002
@@ -183,6 +183,8 @@ def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False):
     hb.add_site(name="lever_grip", pos=[-0.05, L * 0.55, 0], size=[0.008, 0, 0], rgba=[0, 1, 0, 0.6], group=4)
     if visuel:
         w.add_light(pos=[-1.0, -1.0, 3.0], dir=[0.4, 0.3, -1.0], diffuse=[0.7, 0.7, 0.7], castshadow=True)
+    if decor is not None:        # ajouts d'une autre scène (maison de la démo fusionnée) : decor(spec)
+        decor(s)
     m = s.compile()
     info = dict(
         handle_q=m.joint("handle_hinge").qposadr[0], door_q=m.joint("door_hinge").qposadr[0],

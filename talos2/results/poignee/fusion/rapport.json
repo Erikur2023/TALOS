@@ -1,0 +1,141 @@
+{
+ "scenario": "ronde salon -> ouverture porte fermee (v2) -> ronde chambre",
+ "erreur_placement_cm": 4.2,
+ "erreur_cap_deg": -1.4,
+ "porte": {
+  "success": true,
+  "fell": false,
+  "max_handle_deg": 46.7,
+  "max_door_deg": 49.4,
+  "unlatched": true
+ },
+ "fin": "mission terminee",
+ "position_finale": [
+  6.28,
+  3.17,
+  "chambre"
+ ],
+ "duree_s": 104.7,
+ "objets_confirmes": [
+  {
+   "classe": "bed",
+   "piece": "chambre",
+   "xy": [
+    6.88,
+    3.68
+   ]
+  },
+  {
+   "classe": "chair",
+   "piece": "salon",
+   "xy": [
+    2.5,
+    1.11
+   ]
+  },
+  {
+   "classe": "bed",
+   "piece": "chambre",
+   "xy": [
+    7.12,
+    1.46
+   ]
+  },
+  {
+   "classe": "potted plant",
+   "piece": "chambre",
+   "xy": [
+    8.33,
+    4.5
+   ]
+  },
+  {
+   "classe": "person",
+   "piece": "chambre",
+   "xy": [
+    7.87,
+    4.87
+   ]
+  },
+  {
+   "classe": "person",
+   "piece": "chambre",
+   "xy": [
+    7.25,
+    4.87
+   ]
+  },
+  {
+   "classe": "dining table",
+   "piece": "chambre",
+   "xy": [
+    6.53,
+    1.51
+   ]
+  },
+  {
+   "classe": "potted plant",
+   "piece": "salon",
+   "xy": [
+    0.55,
+    0.6
+   ]
+  },
+  {
+   "classe": "frisbee",
+   "piece": "salon",
+   "xy": [
+    4.43,
+    2.29
+   ]
+  },
+  {
+   "classe": "chair",
+   "piece": "salon",
+   "xy": [
+    1.88,
+    4.25
+   ]
+  },
+  {
+   "classe": "person",
+   "piece": "salon",
+   "xy": [
+    4.4,
+    2.27
+   ]
+  }
+ ],
+ "verite_terrain": [
+  {
+   "modele": "Sofa_01",
+   "classe": "couch",
+   "piece": "salon"
+  },
+  {
+   "modele": "potted_plant_01",
+   "classe": "potted plant",
+   "piece": "salon"
+  },
+  {
+   "modele": "ArmChair_01",
+   "classe": "chair",
+   "piece": "salon"
+  },
+  {
+   "modele": "GothicBed_01",
+   "classe": "bed",
+   "piece": "chambre"
+  },
+  {
+   "modele": "dining_table",
+   "classe": "dining table",
+   "piece": "chambre"
+  },
+  {
+   "modele": "potted_plant_02",
+   "classe": "potted plant",
+   "piece": "chambre"
+  }
+ ]
+}
