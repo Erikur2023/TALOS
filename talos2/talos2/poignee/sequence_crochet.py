@@ -64,13 +64,27 @@ def _yaw(q):
     return float(np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
 
 
+def arret_crochet(prm: ParamsCrochet, org, Rh, sg):
+    """Point d'arrêt du bassin (x, y) et cap pour poser le crochet, depuis le repère de la béquille (perçu ou vrai)."""
+    pt = org + Rh @ np.array([0.0, sg * prm.gy, 0.0])
+    f = Rh[:, 0]                                       # normale de la porte, vers l'ouverture (côté porte)
+    yv = Rh[:, 1]
+    p = pt - f * prm.stand_x + yv * prm.stand_y
+    return float(p[0]), float(p[1]), float(np.arctan2(f[1], f[0]))
+
+
 def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, video=None, cam_w=640, cam_h=480,
-                    percu=None, hook=None):
+                    percu=None, hook=None, etat=None, abri=None):
+    """etat = (m, info, d, R) : scène existante, robot déjà au point d'arrêt (démo enchaînée) ; abri = (x, y) du point
+    de traction (défaut : dist_traction devant la porte, en face du point de pose)."""
     assert porte.sens == "tirer", "le crochet est pour les portes à tirer (les portes à pousser sont signalées)"
     rng = np.random.default_rng(seed)
-    m, info = build(porte, visuel=video is not None, **scene_kw(prm.attache, prm.renvoi, prm.forme))
-    d = mujoco.MjData(m)
-    R = RobotOutil(m)
+    if etat is None:
+        m, info = build(porte, visuel=video is not None, **scene_kw(prm.attache, prm.renvoi, prm.forme))
+        d = mujoco.MjData(m)
+        R = RobotOutil(m)
+    else:
+        m, info, d, R = etat
     sg = 1.0 if porte.cote == "droite" else -1.0
     hq, dq = info["handle_q"], info["door_q"]
     crochet_b, handle_b = m.body("crochet").id, m.body("handle").id
@@ -87,7 +101,9 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
     org0, Rh0 = repere()
     pt0 = org0 + Rh0 @ np.array([0.0, sg * prm.gy, 0.0])
     xy = (porte.door_x - prm.stand_x + rng.normal(0, 0.02), pt0[1] + prm.stand_y + rng.normal(0, 0.02))
-    if prm.rapide:              # départ à l'abri, dos à la porte (la pose est mesurée à part)
+    if etat is not None:
+        pass                       # robot déjà placé par la démo (navigation + approche fine)
+    elif prm.rapide:              # départ à l'abri, dos à la porte (la pose est mesurée à part)
         xy = (porte.door_x - prm.dist_traction + rng.normal(0, 0.03), pt0[1] + rng.normal(0, 0.03))
         R.reset(m, d, xy=xy, yaw=float(np.pi + rng.normal(0, 0.03)))
         R.grip = 0.0
@@ -210,7 +226,7 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
     try:
         # --- recul à l'abri (bobine libre) : demi-tour puis marche jusqu'au point de traction
         R.bobine_libre(m)
-        but = np.array([porte.door_x - prm.dist_traction, pt0[1]])
+        but = np.array([porte.door_x - prm.dist_traction, pt0[1]]) if abri is None else np.asarray(abri, float)
         if prm.rapide:
             but = d.qpos[:2].copy()
         for _ in range(int(25 / 0.02)):

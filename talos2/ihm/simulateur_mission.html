@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur de mission</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--txt:#1d2a2a;--mut:#5d6b6b;--b:#d6dcd8;--acc:#0f6e56;--warn:#b8650a;--dang:#a32d2d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151a19;--card:#1f2625;--txt:#e6ece9;--mut:#9aa8a4;--b:#33403d;--acc:#5dcaa5;--warn:#ef9f27;--dang:#f09595}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:16px}h1{font-size:20px;font-weight:500;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:#fbfbf8}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px}
+button{border:1px solid var(--b);background:var(--card);color:var(--txt);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+label{display:flex;align-items:center;gap:6px;color:var(--mut)}input[type=range]{width:110px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{border:1px solid var(--b);border-radius:8px;padding:8px}
+.stats span{display:block;color:var(--mut);font-size:12px}.stats b{font-weight:500;font-size:17px}
+#log{height:300px;overflow:auto;font-size:12.5px;line-height:1.5;margin-top:8px;border-top:1px solid var(--b);padding-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin-top:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.dec{display:none;margin-top:8px;padding:8px;border:1px solid var(--warn);border-radius:8px}
+.dec.on{display:block}.note{font-size:12px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Simulateur de mission — porte suspecte</h1>
+<div class="sub">Vue de dessus, logique de l'opération (pas de physique). Les taux de réussite sont ceux mesurés dans MuJoCo ; le radar est un modèle.</div>
+<div class="grid">
+ <div class="card">
+  <canvas id="c" width="900" height="560"></canvas>
+  <div class="ctl">
+   <button class="p" id="play">Lancer</button><button id="step">Pas à pas</button><button id="new">Nouveau bâtiment</button>
+   <label>Vitesse <input type="range" id="spd" min="1" max="20" value="6"></label>
+   <label><input type="checkbox" id="auto" checked> Feu vert automatique</label>
+   <label>Ouverture crochet <input type="range" id="pc" min="0" max="100" value="62"><b id="pcv">62 %</b></label>
+  </div>
+  <div class="dec" id="dec">Le robot attend une décision devant une porte suspecte.
+   <div class="ctl"><button class="p" id="go">Feu vert : crochet</button><button id="skip">Ne pas toucher, marquer</button></div></div>
+  <div class="leg"><span><i style="background:#2f8f6a"></i>robot</span><span><i style="background:#c7a24a"></i>porte à tirer (crochet)</span>
+   <span><i style="background:#6b7fbf"></i>porte à pousser (signalée)</span><span><i style="background:#8a2c2c"></i>fermée à clé</span>
+   <span><i style="background:#9b7b5c"></i>obstacle léger</span><span><i style="background:#4a4a4a"></i>obstacle lourd</span>
+   <span><i style="background:#d8573a"></i>personne</span><span><i style="background:#222"></i>arme</span><span><i style="background:#dce9e2"></i>fouillé</span></div>
+ </div>
+ <div class="card">
+  <div class="stats">
+   <div><span>Temps de mission</span><b id="s_t">0 s</b></div>
+   <div><span>Pièces fouillées</span><b id="s_p">0</b></div>
+   <div><span>Gestes dangereux faits par le robot</span><b id="s_g">0</b></div>
+   <div><span>Portes ouvertes à distance</span><b id="s_o">0</b></div>
+   <div><span>Portes laissées à l'équipe</span><b id="s_e">0</b></div>
+   <div><span>Alertes (armes / personnes)</span><b id="s_a">0</b></div>
+  </div>
+  <div id="log"></div>
+  <div class="note">Règles : toute porte fermée est suspecte ; radar + photos avant tout contact ; à tirer = crochet, recul à l'abri, traction ; à pousser = signalée ; trop dure = fermée à clé ; obstacle léger = poussé à deux bras ; lourd = contourné et signalé.</div>
+ </div>
+</div>
+</main>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');const W=900,H=560,CS=28,NX=Math.floor(W/CS),NY=Math.floor(H/CS);
+let rnd,mapc,rooms,doors,obst,people,guns,R,team,timeT,stats,queue,playing=false,waitDec=null,logs=[];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function log(s,c){logs.unshift(`<div style="color:${c||'inherit'}">[${Math.round(timeT)} s] ${s}</div>`);document.getElementById('log').innerHTML=logs.slice(0,200).join('')}
+function pc(){return document.getElementById('pc').value/100}
+function gen(seed){
+ rnd=mulberry(seed);mapc=[];for(let x=0;x<NX;x++){mapc.push(new Array(NY).fill(1))}
+ rooms=[];doors=[];obst=[];people=[];guns=[];logs=[];
+ const cy=Math.floor(NY/2);for(let x=1;x<NX-1;x++){mapc[x][cy]=0;mapc[x][cy-1]=0}
+ let x=2;while(x<NX-6){const w=4+Math.floor(rnd()*4);for(const side of[-1,1]){const h=4+Math.floor(rnd()*3);
+  const y0=side<0?cy-2-h:cy+1,y1=side<0?cy-2:cy+1+h;if(y0<1||y1>NY-1)continue;
+  const r={x0:x,x1:x+w,y0,y1,id:rooms.length,vu:false};for(let i=x;i<x+w;i++)for(let j=y0;j<y1;j++)mapc[i][j]=0;rooms.push(r);
+  const dx=x+1+Math.floor(rnd()*(w-2)),dy=side<0?cy-2:cy+1;const t=rnd();
+  const type=t<0.25?'ouverte':t<0.6?'tirer':t<0.85?'pousser':'cle';doors.push({x:dx,y:dy,room:r.id,type,etat:type==='ouverte'?'ouverte':'fermee'});
+  mapc[dx][dy]=type==='ouverte'?0:2;
+  if(rnd()<0.35)people.push({x:x+1+Math.floor(rnd()*(w-2)),y:y0+1+Math.floor(rnd()*(h-2)),room:r.id,vu:false});
+  if(rnd()<0.3)guns.push({x:x+1+Math.floor(rnd()*(w-2)),y:y0+1+Math.floor(rnd()*(h-2)),room:r.id,vu:false});}
+  x+=w+1}
+ for(let k=0;k<3;k++){const ox=4+Math.floor(rnd()*(NX-8));obst.push({x:ox,y:cy-(rnd()<0.5?1:0),lourd:rnd()<0.35})}
+ R={x:1,y:cy,tache:null,busy:0};timeT=0;stats={p:0,g:0,o:0,e:0,a:0};queue=[];waitDec=null;document.getElementById('dec').classList.remove('on');
+ log('Mission : fouiller le bâtiment. L\'équipe reste à l\'extérieur.');draw();upd()}
+function upd(){document.getElementById('s_t').textContent=Math.round(timeT)+' s';document.getElementById('s_p').textContent=stats.p+' / '+rooms.length;
+ document.getElementById('s_g').textContent=stats.g;document.getElementById('s_o').textContent=stats.o;document.getElementById('s_e').textContent=stats.e;document.getElementById('s_a').textContent=stats.a}
+function passable(x,y){if(x<0||y<0||x>=NX||y>=NY)return false;if(mapc[x][y]!==0)return false;return !obst.some(o=>o.x===x&&o.y===y&&!o.enleve)}
+function bfs(goal){const prev={},q=[[R.x,R.y]],k=(a,b)=>a+','+b;prev[k(R.x,R.y)]=null;
+ while(q.length){const[a,b]=q.shift();if(goal(a,b)){const path=[];let c=k(a,b);while(c&&prev[c]!==null){const[p,qq]=c.split(',').map(Number);path.unshift([p,qq]);c=prev[c]}return path}
+  for(const[da,db]of[[1,0],[-1,0],[0,1],[0,-1]]){const na=a+da,nb=b+db,kk=k(na,nb);if(kk in prev)continue;
+   const isGoal=goal(na,nb);if(!passable(na,nb)&&!isGoal)continue;prev[kk]=k(a,b);q.push([na,nb])}}return null}
+function adj(x,y,f){return [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>f(x+a,y+b))}
+function plan(){
+ const r=rooms.find(r=>!r.vu&&r.x0<=R.x&&R.x<r.x1&&r.y0<=R.y&&R.y<r.y1);if(r){fouille(r);return}
+ const ob=obst.find(o=>!o.enleve&&!o.vu&&Math.abs(o.x-R.x)+Math.abs(o.y-R.y)===1);if(ob){obstacle(ob);return}
+ const cible=(a,b)=>{const d=doors.find(d=>d.x===a&&d.y===b);if(d&&d.etat==='fermee'&&!d.traitee)return true;
+  const rr=rooms.find(r=>!r.vu&&r.x0<=a&&a<r.x1&&r.y0<=b&&b<r.y1);return !!rr&&passable(a,b)};
+ let path=bfs(cible);
+ if(!path){const ob2=obst.find(o=>!o.enleve&&!o.vu);if(ob2){path=bfs((a,b)=>Math.abs(a-ob2.x)+Math.abs(b-ob2.y)===1&&passable(a,b))}
+  if(!path){R.tache='fin';log('Fouille terminée. Rapport envoyé à l\'équipe.','var(--acc)');playing=false;document.getElementById('play').textContent='Lancer';return}}
+ const last=path[path.length-1],d=doors.find(d=>d.x===last[0]&&d.y===last[1]);
+ if(d){path.pop();queue=path.map(p=>({t:'m',p}));queue.push({t:'porte',d})}else queue=path.map(p=>({t:'m',p}))}
+function fouille(r){r.vu=true;stats.p++;queue.push({t:'att',s:6,msg:`Pièce ${r.id+1} : tour sur place, carte et détection.`});
+ people.filter(p=>p.room===r.id).forEach(p=>{p.vu=true;stats.a++;log(`Pièce ${r.id+1} : personne détectée — équipe prévenue.`,'var(--dang)')});
+ guns.filter(p=>p.room===r.id).forEach(p=>{p.vu=true;stats.a++;log(`Pièce ${r.id+1} : ARME détectée (alerte).`,'var(--dang)')})}
+function obstacle(o){o.vu=true;if(o.lourd){stats.e++;log('Obstacle lourd dans le couloir : trop lourd pour le G1 — contourné et signalé.','var(--warn)');queue.push({t:'att',s:2})}
+ else{stats.g++;queue.push({t:'att',s:8,msg:'Obstacle léger : poussé sur le côté à deux bras (geste à risque fait par le robot).',fin:()=>{o.enleve=true}})}}
+function porte(d){
+ queue.push({t:'att',s:3,msg:`Porte fermée vers la pièce ${d.room+1} = SUSPECTE : arrêt à 1,2 m.`});
+ const pers=people.some(p=>p.room===d.room)&&rnd()<0.6;
+ queue.push({t:'att',s:3,msg:pers?'Radar (modèle) : présence derrière la porte.':'Radar (modèle) : rien détecté derrière la porte.',col:pers?'var(--dang)':null});
+ queue.push({t:'att',s:2,msg:'Photos rapprochées de la poignée envoyées à l\'équipe.'});
+ queue.push({t:'decision',d})}
+function decide(d,ok){d.traitee=true;
+ if(!ok){stats.e++;log(`Porte ${d.room+1} : marquée « ne pas toucher » par l'équipe.`,'var(--warn)');return}
+ if(d.type==='pousser'){stats.e++;log(`Porte ${d.room+1} : s'ouvre en poussant — signalée à l'équipe (pas de crochet).`,'var(--warn)');queue.push({t:'att',s:2});return}
+ stats.g++;queue.push({t:'att',s:12,msg:`Porte ${d.room+1} : pose du crochet (1,5 N sur la béquille), recul à l'abri, traction…`});
+ if(d.type==='cle'){queue.push({t:'att',s:4,msg:`Porte ${d.room+1} : ne bouge pas — fermée à clé, abandon.`,col:'var(--warn)',fin:()=>{stats.e++}});return}
+ const succes=rnd()<pc();queue.push({t:'att',s:4,msg:succes?`Porte ${d.room+1} : ouverte À DISTANCE (robot à ~2 m, à l'abri).`:`Porte ${d.room+1} : ne s'ouvre pas (pêne coincé) — signalée.`,col:succes?'var(--acc)':'var(--warn)',
+  fin:()=>{if(succes){d.etat='ouverte';mapc[d.x][d.y]=0;stats.o++}else stats.e++}})}
+function tick(){if(waitDec||R.tache==='fin')return;
+ if(R.busy>0){R.busy--;timeT+=1;draw();upd();return}
+ if(!queue.length){plan();if(!queue.length){draw();upd();return}}
+ const a=queue.shift();
+ if(a.t==='m'){R.x=a.p[0];R.y=a.p[1];timeT+=1.5}
+ else if(a.t==='att'){if(a.msg)log(a.msg,a.col);R.busy=a.s;if(a.fin)a.fin()}
+ else if(a.t==='porte')porte(a.d)
+ else if(a.t==='decision'){if(document.getElementById('auto').checked){log('Feu vert (automatique).');decide(a.d,true)}
+  else{waitDec=a.d;document.getElementById('dec').classList.add('on');playing=false;document.getElementById('play').textContent='Lancer'}}
+ draw();upd()}
+function draw(){g.clearRect(0,0,W,H);
+ for(let x=0;x<NX;x++)for(let y=0;y<NY;y++){g.fillStyle=mapc[x][y]===1?'#cfd3cc':'#f6f6f1';g.fillRect(x*CS,y*CS,CS,CS)}
+ rooms.filter(r=>r.vu).forEach(r=>{g.fillStyle='#dce9e2';g.fillRect(r.x0*CS,r.y0*CS,(r.x1-r.x0)*CS,(r.y1-r.y0)*CS)});
+ g.strokeStyle='#9aa39a';g.lineWidth=1;rooms.forEach(r=>{g.strokeRect(r.x0*CS,r.y0*CS,(r.x1-r.x0)*CS,(r.y1-r.y0)*CS);g.fillStyle='#7c867c';g.font='12px system-ui';g.fillText('pièce '+(r.id+1),r.x0*CS+4,r.y0*CS+14)});
+ const col={tirer:'#c7a24a',pousser:'#6b7fbf',cle:'#8a2c2c',ouverte:'#e9efe9'};
+ doors.forEach(d=>{g.fillStyle=d.etat==='ouverte'?'#e9efe9':col[d.type];g.fillRect(d.x*CS+2,d.y*CS+2,CS-4,CS-4);if(d.traitee&&d.etat!=='ouverte'){g.strokeStyle='#b8650a';g.lineWidth=3;g.strokeRect(d.x*CS+1,d.y*CS+1,CS-2,CS-2)}});
+ obst.filter(o=>!o.enleve).forEach(o=>{g.fillStyle=o.lourd?'#4a4a4a':'#9b7b5c';g.fillRect(o.x*CS+5,o.y*CS+5,CS-10,CS-10)});
+ people.forEach(p=>{g.fillStyle=p.vu?'#d8573a':'rgba(216,87,58,.25)';g.beginPath();g.arc(p.x*CS+CS/2,p.y*CS+CS/2,8,0,7);g.fill()});
+ guns.forEach(p=>{g.fillStyle=p.vu?'#222':'rgba(0,0,0,.2)';g.fillRect(p.x*CS+6,p.y*CS+12,CS-12,5)});
+ g.fillStyle='#2f8f6a';g.beginPath();g.arc(R.x*CS+CS/2,R.y*CS+CS/2,10,0,7);g.fill();g.fillStyle='#fff';g.font='10px system-ui';g.fillText('G1',R.x*CS+7,R.y*CS+18);
+ g.fillStyle='#5d6b6b';g.font='12px system-ui';g.fillText('équipe (à l\'extérieur)',4,(Math.floor(NY/2)+2)*CS)}
+let timer=null;function loop(){clearInterval(timer);timer=setInterval(()=>{if(!playing)return;for(let i=0;i<Math.ceil(document.getElementById('spd').value/4);i++)tick()},Math.max(20,220-document.getElementById('spd').value*10))}
+document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Pause':'Lancer';loop()};
+document.getElementById('step').onclick=()=>{playing=false;document.getElementById('play').textContent='Lancer';tick()};
+document.getElementById('new').onclick=()=>gen(Math.floor(Math.random()*1e9));
+document.getElementById('pc').oninput=e=>document.getElementById('pcv').textContent=e.target.value+' %';
+document.getElementById('go').onclick=()=>{document.getElementById('dec').classList.remove('on');log('Feu vert de l\'équipe.');decide(waitDec,true);waitDec=null};
+document.getElementById('skip').onclick=()=>{document.getElementById('dec').classList.remove('on');decide(waitDec,false);waitDec=null};
+gen(7);loop();
+</script>
+</body>
+</html>
