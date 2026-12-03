@@ -8,9 +8,12 @@ ouverture (séquence entraînée du mode choisi) -> passage (main en appui, puis
 SORTIE_M au-delà du plan de la porte). Porte fermée à clé : le robot la repère (porte immobile malgré la poussée),
 lâche, recule et le signale. Chute = échec.
 
-HONNÊTETÉ : la détection de la béquille est SIMULÉE à partir de la vérité terrain (béquille dans le champ de la caméra
-tête, non masquée, à moins de 5 m), avec un bruit de position (2 cm + 1 % de la distance) et d'orientation de porte (3°).
-Il n'existe pas encore de détecteur de poignée entraîné (COCO n'a pas de classe poignée). Annoncé dans la vidéo.
+Perception : capteurs du robot seulement (perception_porte.py) : caméra de profondeur de la tête (bruit 0,5 %, filtre
+médian) et LiDAR sur la tête. Plan de porte (RANSAC), béquille = relief devant le vantail à hauteur de main, côté et
+charnière par les montants. Côté de la béquille, point d'arrêt, repère de prise, angle de porte pendant la poussée
+(paume autour de la charnière perçue) et passage viennent de cette détection. La vérité terrain n'est lue que pour
+le rapport (erreur de détection, sortie réelle). Pose du robot : estimation d'état (ici l'état du simulateur, comme
+l'odométrie jambes + centrale inertielle du G1).
 Physique : gravité -9,81, aucune force appliquée, jambes GR00T-WholeBodyControl, contrôle bras v2/v3.
 """
 from __future__ import annotations
@@ -26,7 +29,9 @@ import numpy as np
 from .dex5 import SCENE_KW
 from .entrainement_dex5 import RobotDex5V3
 from .scene import Porte, build
-from .sequence import CROISE_Y, STANDOFF_X, STANDOFF_Y, Params, episode
+from .perception_porte import Perception
+from .sequence import (CROISE_Y, R_TOP, STANDOFF_X, STANDOFF_Y, Params, _charniere_percu, _frame_percu, _handle_frame,
+                       episode, roty, rotz)
 
 SORTIE_M = 1.6           # périmètre : sortie validée quand le bassin est 1,6 m au-delà du plan de la porte
 PORTEE_DET = 5.0
@@ -86,32 +91,61 @@ class Mission:
             self.top.lookat[:] = [self.p.door_x - 1.0, yc, 0.0]
             self.top.distance, self.top.elevation, self.top.azimuth = 7.0, -89, 90
             self.suivi.distance, self.suivi.elevation = 2.4, -22
+        self.perc = Perception(self.m, cam="tete")
+        self.n_essais = 0
+        self.meilleur_plan = None
 
-    # ------------------------------------------------------------------ perception (simulée, voir en-tête)
+    # ------------------------------------------------------------------ perception : capteurs du robot seulement
     def detecter(self):
-        m, d = self.m, self.d
-        cid = m.camera("tete").id
-        p0 = d.cam_xpos[cid]
-        Rc = d.cam_xmat[cid].reshape(3, 3)
-        g = d.xpos[m.body("handle").id]
-        v = g - p0
-        dist = float(np.linalg.norm(v))
-        pc = v @ Rc
-        if pc[2] > -0.05 or dist > PORTEE_DET:
+        """Une mesure caméra profondeur + LiDAR (perception_porte.py) -> détection en repère monde, ou None."""
+        det = self.perc.detecter(self.d, self.rng)
+        self.n_essais += 1
+        if det is None:
+            pl = self.perc.plan_monde()
+            if pl is not None and (self.meilleur_plan is None or pl[2] > self.meilleur_plan[2]):
+                self.meilleur_plan = pl
             return None
-        f = 0.5 / np.tan(np.radians(75) / 2)
-        if abs(pc[0] / -pc[2]) > f * 426 / 320 or abs(pc[1] / -pc[2]) > f:
-            return None
-        gid = np.zeros(1, np.int32)
-        gg = np.ones(6, np.uint8)
-        gg[3] = 0
-        hit = mujoco.mj_ray(m, d, p0, v / dist, gg, 1, m.body("pelvis").id, gid)
-        if 0 <= hit < dist - 0.10:
-            b = m.geom_bodyid[gid[0]]
-            if m.body(b).name not in ("handle", "door_leaf"):
-                return None
-        bruit = self.rng.normal(0, 0.02 + 0.01 * dist, 3)
-        return dict(pos=g + bruit, normale_deg=float(self.rng.normal(0, 3.0)), dist=dist)
+        w = Perception.vers_monde(det)
+        w["dist"] = float(np.hypot(*det["axe"][:2]))
+        return w
+
+    def mesurer(self, n=4, label=None, garder=None):
+        """Robot immobile : n mesures (une toutes les 0,1 s), fusion robuste (médiane). `garder` : détection
+        précédente, dont on reprend la charnière si le montant côté gonds sort du champ de près."""
+        dets = []
+        for i in range(n * 5):
+            self.pas([0, 0, 0], label or "mesure camera + LiDAR")
+            if i % 5 == 4:
+                x = self.detecter()
+                if x is not None:
+                    dets.append(x)
+        if not dets:
+            return garder
+        cote = max(("droite", "gauche"), key=lambda c: sum(x["cote"] == c for x in dets))
+        dets = [x for x in dets if x["cote"] == cote]
+        nrm = np.median([x["normale"] for x in dets], 0)
+        nrm[2] = 0
+        nrm /= np.linalg.norm(nrm)
+        chs = [x["charniere"] for x in dets if x["charniere"] is not None]
+        ch = np.median(chs, 0) if chs else (garder["charniere"] if garder and garder["cote"] == cote else None)
+        return dict(axe=np.median([x["axe"] for x in dets], 0), normale=nrm, cote=cote, charniere=ch,
+                    avance=float(np.median([x["avance"] for x in dets])), dist=float(np.median([x["dist"] for x in dets])),
+                    n=len(dets))
+
+    @staticmethod
+    def repere(det):
+        """Repère de la porte perçue : f = vers l'ouverture (on pousse), y = le long de la porte."""
+        n = det["normale"]
+        return -n, np.array([n[1], -n[0], 0.0])
+
+    def arret(self, det, prm):
+        """Point d'arrêt du bassin et cap, depuis la béquille perçue (même géométrie que sequence.episode)."""
+        f, yv = self.repere(det)
+        sg = 1.0 if det["cote"] == "droite" else -1.0
+        lat = sg * prm.gy + (STANDOFF_Y if sg > 0 else -CROISE_Y) + prm.stand_y
+        face = det["axe"].copy()
+        pt = face - f * (STANDOFF_X - prm.stand_x) + yv * lat
+        return pt[:2], float(np.arctan2(f[1], f[0]))
 
     # ------------------------------------------------------------------ boucle et rendu
     def tick(self, label=None):
@@ -130,7 +164,7 @@ class Mission:
             cv2.rectangle(img, (0, 0), (img.shape[1], 24), (20, 20, 20), -1)
             cv2.putText(img, txt, (8, 17), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
             sub = (f"porte: {self.p.cote}, beq. {self.p.lever_shape}, frott. {self.p.lever_friction:.2f}"
-                   f"{', A CLE' if self.p.a_cle else ''}   detection poignee SIMULEE (verite terrain + bruit)")
+                   f"{', A CLE' if self.p.a_cle else ''}   detection: camera profondeur + LiDAR (capteurs)")
             cv2.putText(img, sub, (8, 312), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (255, 255, 0), 1, cv2.LINE_AA)
             self.frames.append_data(img)
         self.k += 1
@@ -166,6 +200,30 @@ class Mission:
             self.pas(cmd)
         self.R.cmd[:] = 0
 
+    def elargir(self, det, prm, ang_but=np.radians(65), tmax=6.0):
+        """Après le déverrouillage : la main garde la béquille et pousse le vantail le long de l'arc PERÇU (charnière
+        perçue) jusqu'à ~65°, le robot avançant doucement. Angle de porte estimé par la paume autour de la charnière."""
+        m, d, R = self.m, self.d, self.R
+        sg = 1.0 if det["cote"] == "droite" else -1.0
+        Rg = R_TOP @ roty(prm.pitch) @ rotz(prm.yaw)
+        g = np.array([prm.gx, sg * prm.gy, prm.gz - prm.press_over])
+        ch = _charniere_percu(det)
+        o0, R0, _ = _frame_percu(det, prm.press, 0.0)
+        v0 = (o0 + R0 @ g)[:2] - ch[:2]
+        a0 = np.arctan2(v0[1], v0[0])
+        ang = 0.0
+        for i in range(int(tmax / 0.02)):
+            v = d.site_xpos[R.palm][:2] - ch[:2]
+            ang = float((sg * (np.arctan2(v[1], v[0]) - a0) + np.pi) % (2 * np.pi) - np.pi)
+            if ang > ang_but:
+                break
+            org, Rh, _ = _frame_percu(det, prm.press, min(ang + 0.30, ang_but + 0.1))
+            q, _ = R.ik(m, d, org + Rh @ g, Rh @ Rg, w_rot=prm.w_rot)
+            R.set_right_arm(q)
+            R.grip = prm.grip
+            self.pas([0.10 if i > 10 else 0.0, 0.0, 0.0], "elargir : la main pousse le vantail")
+        return float(np.degrees(ang))
+
     def run(self):
         p, d, R = self.p, self.d, self.R
         res = dict(porte=dict(cote=p.cote, a_cle=p.a_cle, forme=p.lever_shape, frottement=round(p.lever_friction, 2),
@@ -173,38 +231,56 @@ class Mission:
         try:
             for _ in range(50):
                 self.pas([0, 0, 0], "debout")
-            # 1. recherche : tourner sur place jusqu'à voir la béquille (au plus 1,5 tour)
-            dets = []
-            for _ in range(int(14 / 0.02)):
-                det = self.detecter() if self.k % 10 == 0 else None
-                if det is not None:
-                    dets.append(det)
-                    if len(dets) >= 3:
+            # 1. recherche : tourner sur place en mesurant (caméra profondeur + LiDAR) toutes les 0,3 s. Rien de vu
+            #    après un tour : marcher vers le plus grand plan vu au LiDAR (mur / porte) et recommencer.
+            det = None
+            for essai in range(3):
+                for i in range(int(16 / 0.02)):
+                    self.pas([0, 0, 0.40], "recherche : camera + LiDAR")
+                    if i % 15 == 14 and self.detecter() is not None:
                         break
-                self.pas([0, 0, 0.45], "recherche de la porte")
-            if not dets:
+                else:
+                    pl = self.meilleur_plan
+                    if pl is None:
+                        break
+                    c, nrm, _ = pl
+                    nrm = nrm / np.linalg.norm(nrm)
+                    but = c + nrm * 1.6
+                    self.etape = "rien de net : vers le plan vu au LiDAR"
+                    self.aller(but[0], but[1], float(np.arctan2(-nrm[1], -nrm[0])), tol=0.2, tmax=15)
+                    self.meilleur_plan = None
+                    continue
+                det = self.mesurer(4, "porte reperee : mesure")
+                if det is not None:
+                    break
+            if det is None:
                 res["fin"] = "porte non trouvee"
                 return res
-            pos = np.mean([x["pos"] for x in dets], 0)
-            res["detection"] = dict(apres_s=round(self.t, 1), erreur_cm=round(100 * float(np.linalg.norm(
-                pos - d.xpos[self.m.body("handle").id])), 1), distance_m=round(dets[-1]["dist"], 2))
-            # 2. choix du mode : béquille côté droit de la porte -> main droite ; côté gauche -> main droite croisée
-            mode = "pousser_droite" if p.cote == "droite" else "pousser_gauche_croise"
+            res["detection"] = dict(apres_s=round(self.t, 1), distance_m=round(det["dist"], 2), cote_vu=det["cote"],
+                                    mesures=det["n"])
+            # 2. choix du mode sur le côté VU de la béquille
+            mode = "pousser_droite" if det["cote"] == "droite" else "pousser_gauche_croise"
             prm, src = charger(mode)
             res["mode"], res["parametres"] = mode, src
-            # 3. point d'arrêt calculé depuis la béquille détectée (pas depuis la vérité terrain)
-            sg = 1.0 if p.cote == "droite" else -1.0
-            y_grip = pos[1] + sg * (prm.gy + 0.0)
-            off = STANDOFF_Y if sg > 0 else -CROISE_Y
-            sx, sy = p.door_x - STANDOFF_X + prm.stand_x, y_grip + off + prm.stand_y
+            # 3. marche vers un point 0,5 m avant l'arrêt, nouvelle mesure de près, approche fine, dernière mesure
+            (sx, sy), syaw = self.arret(det, prm)
+            f, _ = self.repere(det)
             self.etape = "marche vers la porte"
-            self.aller(sx - 0.5, sy, 0.0, tol=0.15)
+            self.aller(sx - 0.5 * f[0], sy - 0.5 * f[1], syaw, tol=0.12)
+            det = self.mesurer(4, "de pres : nouvelle mesure", garder=det)
+            (sx, sy), syaw = self.arret(det, prm)
             self.etape = "approche fine"
-            self.aller(sx, sy, 0.0, tol=0.025, fin=True, tmax=20)
+            self.aller(sx, sy, syaw, tol=0.025, fin=True, tmax=20)
+            det = self.mesurer(3, "a l'arret : mesure finale", garder=det)
             res["placement_cm"] = round(100 * float(np.hypot(d.qpos[0] - sx, d.qpos[1] - sy)), 1)
-            # 4. ouverture
+            # erreur de perception (évaluation seulement : la vérité n'est lue que pour le rapport)
+            org_v, _, _ = _handle_frame(self.m, d, p, handle_angle=0.0)
+            org_p = det["axe"] + det["normale"] * det["avance"]
+            res["detection"].update(erreur_axe_cm=round(100 * float(np.linalg.norm(org_p - org_v)), 1),
+                                    cote_juste=det["cote"] == p.cote, essais_capteurs=self.n_essais)
+            # 4. ouverture : commande calculée sur la détection capteurs (percu), jamais sur la vérité terrain
             r = episode(p, prm, etat=(self.m, self.info, d, R), hook=lambda t, ph: self.tick(f"ouverture : {ph}"),
-                        release=False, detecte_cle=True)
+                        release=False, detecte_cle=True, percu=det)
             res["ouverture"] = {k: r[k] for k in ("success", "fell", "max_handle_deg", "max_door_deg", "abandon")}
             if r["fell"]:
                 raise RuntimeError("chute")
@@ -216,20 +292,26 @@ class Mission:
             # 5. passage : main en appui, doigts ouverts, bras baissé une fois dans l'embrasure
             q_arm = R.arm_tgt[7:].copy()
             down = np.array([0.05, -0.15, 0.0, 1.3, 0, 0, 0])
-            mid = p.hinge_y - p.width / 2
+            # milieu de l'ouverture et plan de la porte : perçus (axe de béquille, charnière)
+            f, yv = self.repere(det)
+            ch = _charniere_percu(det)
+            mid = 0.5 * (det["axe"][:2] + ch[:2])
+            face = det["axe"][:2]
+            cap = float(np.arctan2(f[1], f[0]))
             g0 = R.grip
             for i in range(int(25 / 0.02)):
-                x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), yaw_of(d.qpos[3:7])
+                pos, yaw = d.qpos[:2].copy(), yaw_of(d.qpos[3:7])
+                prog = float((pos - face) @ f[:2])                 # avancée au-delà du plan de la porte
+                lat = float((mid - pos) @ yv[:2])                  # écart au milieu de l'ouverture
                 R.grip = g0 * max(0.0, 1 - i / 50)
-                a = np.clip((x - (p.door_x - 0.15)) / 0.5, 0, 1)
+                a = np.clip((prog + 0.15) / 0.5, 0, 1)
                 R.set_right_arm(q_arm * (1 - a) + down * a)
-                ty = mid
-                e = (np.arctan2(ty - y, 0.8) - yaw + np.pi) % (2 * np.pi) - np.pi
-                self.pas([0.3, np.clip(1.0 * (ty - y), -0.1, 0.1), np.clip(1.5 * e, -0.4, 0.4)],
-                         "passage" if x < p.door_x + 0.3 else "sortie du perimetre")
-                if x > p.door_x + SORTIE_M:
+                e = (cap + np.arctan2(lat, 0.8) - yaw + np.pi) % (2 * np.pi) - np.pi
+                self.pas([0.3, np.clip(1.0 * lat, -0.1, 0.1), np.clip(1.5 * e, -0.4, 0.4)],
+                         "passage" if prog < 0.3 else "sortie du perimetre")
+                if prog > SORTIE_M:
                     break
-            out = float(d.qpos[0]) > p.door_x + SORTIE_M
+            out = float(d.qpos[0]) > p.door_x + SORTIE_M     # jugé sur la vraie porte (rapport seulement)
             res["fin"] = "sorti du perimetre" if out else "bloque dans le passage"
             res["succes"] = bool(out)
         except RuntimeError as e:
@@ -239,6 +321,7 @@ class Mission:
             res.setdefault("succes", False)
             if self.frames is not None:
                 self.frames.close()
+            self.perc.close()
         return res
 
 

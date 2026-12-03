@@ -1,4 +1,4 @@
-"""Entraînement de la séquence d'ouverture avec la main Dex5-1 (dex5.py) : même CEM et même score pénalisé que la v3
+"""Entraînement de la séquence d'ouverture avec la main Dex5-1 (dex5.py) : portes variées (Porte.tirer_varie), même CEM et même score pénalisé que la v3
 (butées < 5°, vitesses > 60 % du maximum constructeur), garde-fous v3, départ depuis les paramètres v1 (Dex3).
     python -m talos2.poignee.entrainement_dex5 --gens 50 --pop 48 --portes 6 --procs 15 --sigma0 0.2
 """
@@ -30,7 +30,7 @@ def _job(args):
             super().__init__(m)
             box["r"] = self
     try:
-        r = episode(Porte.tirer(np.random.default_rng(door_seed)), E.to_params(u), seed=ep_seed, robot_cls=R,
+        r = episode(Porte.tirer_varie(np.random.default_rng(door_seed)), E.to_params(u), seed=ep_seed, robot_cls=R,
                     scene_kw=SCENE_KW)
         rob = box["r"]
         r = dict(r, marge_min_deg=float(np.degrees(rob.marge_min).min()), vit_frac_max=float(rob.vit_frac.max()))

@@ -110,9 +110,49 @@ def _handle_frame(m, d, porte, handle_angle=None):
     return org, R, Rd
 
 
+def _charniere_percu(percu):
+    """Charnière perçue (montant côté gonds) ; à défaut, largeur de porte typique 0,80 m dans le sens de la barre."""
+    if percu.get("charniere") is not None:
+        ch = np.array(percu["charniere"], float)
+    else:
+        n = np.asarray(percu["normale"], float)
+        sg = 1.0 if percu["cote"] == "droite" else -1.0
+        ch = np.asarray(percu["axe"], float) + sg * 0.80 * np.array([n[1], -n[0], 0.0])
+    ch = ch.copy()
+    ch[2] = percu["axe"][2]
+    return ch
+
+
+def _frame_percu(percu, handle_angle, ang_porte):
+    """Comme _handle_frame, mais construit UNIQUEMENT à partir de la perception (caméra profondeur + LiDAR,
+    perception_porte.py) : axe de béquille, normale, charnière estimée, avancée de la barre. L'angle de porte
+    `ang_porte` est celui que le robot estime (rotation de sa paume autour de la charnière perçue)."""
+    sg = 1.0 if percu["cote"] == "droite" else -1.0
+    n = np.asarray(percu["normale"], float)
+    x = -n                                   # vers l'ouverture (on pousse)
+    y = np.array([-x[1], x[0], 0.0])
+    Rd0 = np.column_stack([x, y, [0.0, 0.0, 1.0]])
+    Rz = rotz(sg * ang_porte)
+    org0 = np.asarray(percu["axe"], float) + n * percu["avance"]
+    ch = _charniere_percu(percu)
+    org = ch + Rz @ (org0 - ch)
+    return org, Rz @ Rd0 @ rotx(-sg * handle_angle), Rz @ Rd0
+
+
 def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25, seed=0, trace=False, gros_plan=False, robot_cls=None,
-            etat=None, hook=None, release=True, scene_kw=None, detecte_cle=False):
-    """Joue la séquence sur une porte. Retourne un dict de métriques (et écrit une vidéo si `video`)."""
+            etat=None, hook=None, release=True, scene_kw=None, detecte_cle=False, main="droite", aide=False, pm=None,
+            passage=False, percu=None):
+    """Joue la séquence sur une porte. Retourne un dict de métriques (et écrit une vidéo si `video`).
+    Nouveaux modes (modes.py) : porte à tirer (porte.sens = "tirer"), main="gauche", aide=True (main libre sur le
+    vantail), passage=True (franchir la porte après la poussée) ; pm : modes.ParamsModes. Sans eux : séquence
+    d'origine, inchangée.
+    percu : détection capteurs (perception_porte : Perception.vers_monde + "avance") ; si donnée, béquille,
+    charnière et angle de porte utilisés par la commande viennent UNIQUEMENT des capteurs du robot."""
+    if getattr(porte, "sens", "pousser") != "pousser" or main != "droite" or aide or passage:
+        from .modes import episode_modes
+        return episode_modes(porte, prm, pm=pm, main=main, aide=aide, passage=passage, video=video, cam_w=cam_w,
+                             cam_h=cam_h, fps=fps, seed=seed, trace=trace, robot_cls=robot_cls, etat=etat, hook=hook,
+                             release=release, scene_kw=scene_kw, detecte_cle=detecte_cle)
     t0 = time.time()
     rng = np.random.default_rng(seed)
     if etat is None:
@@ -123,6 +163,8 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
         m, info, d, R = etat
     # Position d'arrêt devant la porte, relative à la béquille (fin de la navigation) + bruit de placement 2 cm
     sg = 1.0 if porte.cote == "droite" else -1.0
+    if percu is not None:
+        sg = 1.0 if percu["cote"] == "droite" else -1.0
     if sg > 0:
         y_grip = porte.hinge_y - porte.width + 0.065 + prm.gy
         off_y = STANDOFF_Y
@@ -161,6 +203,23 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
     palm_start = None
     q_arm_start = None
     log = []
+    paume0 = {}
+
+    def hf(handle_angle):
+        if percu is not None:
+            return _frame_percu(percu, handle_angle, 0.0)
+        return _handle_frame(m, d, porte, handle_angle=handle_angle)
+
+    def ang_porte():
+        """Angle de porte vu par le robot : rotation de sa paume (cinématique) autour de la charnière perçue."""
+        if percu is None:
+            return float(d.qpos[dq_])
+        ch = _charniere_percu(percu)
+        v = d.site_xpos[R.palm][:2] - ch[:2]
+        if "p" not in paume0:
+            paume0["p"] = float(np.arctan2(v[1], v[0]))
+        a_ = sg * (float(np.arctan2(v[1], v[0])) - paume0["p"])
+        return float((a_ + np.pi) % (2 * np.pi) - np.pi)
     for k in range(n):
         t = k * 0.02
         ph = int(np.searchsorted(bounds, t, side="right") - 1)
@@ -173,7 +232,7 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
         if name == "stand":
             R.grip = 0.0
         elif name in ("reach", "desc", "close", "press"):
-            org, Rh, _ = _handle_frame(m, d, porte, handle_angle=0.0)
+            org, Rh, _ = hf(0.0)
             p_grip = org + Rh @ g_local
             if name == "reach":
                 R.grip = prm.pre_grip * s
@@ -192,7 +251,7 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
                 target = (p_grip, Rh @ Rg)
             else:   # press : la cible tourne avec la béquille
                 R.grip = prm.grip
-                org, Rh2, _ = _handle_frame(m, d, porte, handle_angle=prm.press * s)
+                org, Rh2, _ = hf(prm.press * s)
                 target = (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over * s])), Rh2 @ Rg)
         elif name == "push" and res.get("abandon"):
             R.grip = 0.0                 # porte jugée fermée à clé : on lâche, on reste sur place
@@ -200,17 +259,22 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
             R.set_right_arm(R.arm_tgt[7:] * 0.97 + 0.03 * np.array([0.05, -0.15, 0.0, 1.3, 0, 0, 0]))
         elif name == "push":
             R.grip = prm.grip
-            if detecte_cle and a * phases[ph][1] > BLOQUE_S and np.degrees(d.qpos[dq_]) < 2.0:
+            ang_vu = ang_porte()
+            if detecte_cle and a * phases[ph][1] > BLOQUE_S and np.degrees(ang_vu) < 2.0:
                 res["abandon"] = "fermee a cle"   # mesuré par le robot : angle de porte (le robot sent la porte bouger)
             R.cmd[0] = prm.vx * min(1.0, a * 3)
             # repère porte à angle (courant + avance), béquille tenue à `press`
-            ang = d.qpos[dq_] + prm.lead * min(1.0, a * 4)
-            door = m.body("door_leaf").id
-            hinge = d.xpos[door]
-            Rz = rotz(sg * (ang - d.qpos[dq_]))
-            org, Rh2, _ = _handle_frame(m, d, porte, handle_angle=prm.press)
-            p = hinge + Rz @ (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over])) - hinge)
-            target = (p, Rz @ Rh2 @ Rg)
+            ang = ang_vu + prm.lead * min(1.0, a * 4)
+            if percu is not None:
+                org, Rh2, _ = _frame_percu(percu, prm.press, ang)
+                target = (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over])), Rh2 @ Rg)
+            else:
+                door = m.body("door_leaf").id
+                hinge = d.xpos[door]
+                Rz = rotz(sg * (ang - d.qpos[dq_]))
+                org, Rh2, _ = _handle_frame(m, d, porte, handle_angle=prm.press)
+                p = hinge + Rz @ (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over])) - hinge)
+                target = (p, Rz @ Rh2 @ Rg)
         else:   # release
             R.grip = prm.grip * (1 - s)
             if a > 0.4:
