@@ -72,6 +72,7 @@ class Params:
     vx: float = 0.15           # vitesse de marche pendant la poussée (m/s)
     t_push: float = 4.0
     w_rot: float = 0.35        # poids de l'orientation dans l'IK
+    ky: float = 0.0            # pas de côté pendant la poussée : vy = ky x dérive latérale de la cible de main (0 = v1)
 
     @staticmethod
     def bornes():
@@ -79,7 +80,7 @@ class Params:
                     gz=(-0.03, 0.04), pitch=(-0.5, 0.5), yaw=(-0.5, 0.5), pre_h=(0.03, 0.12), pre_dx=(-0.08, 0.02), pre_grip=(0.0, 0.8), t_reach=(0.8, 2.5),
                     t_desc=(0.4, 1.5), t_close=(0.3, 1.0), grip=(0.4, 1.0), press=(0.5, 0.9),
                     press_over=(0.0, 0.05), t_press=(0.5, 2.0), lead=(0.05, 0.5), vx=(0.0, 0.3),
-                    t_push=(2.0, 5.0), w_rot=(0.1, 0.6))
+                    t_push=(2.0, 5.0), w_rot=(0.1, 0.6), ky=(0.0, 1.5))
 
     def vec(self):
         return np.array([getattr(self, f.name) for f in fields(self)])
@@ -275,6 +276,13 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
                 org, Rh2, _ = _handle_frame(m, d, porte, handle_angle=prm.press)
                 p = hinge + Rz @ (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over])) - hinge)
                 target = (p, Rz @ Rh2 @ Rg)
+            if prm.ky > 0.0:
+                # la béquille part vers les gonds quand la porte s'ouvre : le robot suit par un pas de côté
+                Rp = d.xmat[m.body("pelvis").id].reshape(3, 3)
+                ylat = float(Rp[:2, 1] @ (target[0][:2] - d.qpos[:2]))
+                if "y0" not in paume0:
+                    paume0["y0"] = ylat
+                R.cmd[1] = float(np.clip(prm.ky * (ylat - paume0["y0"]), -0.2, 0.2))
         else:   # release
             R.grip = prm.grip * (1 - s)
             if a > 0.4:
