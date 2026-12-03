@@ -1,0 +1,562 @@
+[
+ {
+  "graine": 0,
+  "distance": 1.0,
+  "poignee_vraie": 0.5378217101097107,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.4694374203681946
+ },
+ {
+  "graine": 0,
+  "distance": 1.5,
+  "poignee_vraie": 0.2824386954307556,
+  "poignee_ailleurs": 0.2673155963420868,
+  "porte": 0.7168459296226501
+ },
+ {
+  "graine": 0,
+  "distance": 2.0,
+  "poignee_vraie": 0.2609158754348755,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8445351123809814
+ },
+ {
+  "graine": 0,
+  "distance": 3.0,
+  "poignee_vraie": 0.22231405973434448,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8384277820587158
+ },
+ {
+  "graine": 1,
+  "distance": 1.0,
+  "poignee_vraie": 0.2156701683998108,
+  "poignee_ailleurs": 0.32935166358947754,
+  "porte": 0.6682297587394714
+ },
+ {
+  "graine": 1,
+  "distance": 1.5,
+  "poignee_vraie": 0.2670016884803772,
+  "poignee_ailleurs": 0.24326887726783752,
+  "porte": 0.6849631071090698
+ },
+ {
+  "graine": 1,
+  "distance": 2.0,
+  "poignee_vraie": 0.2895721197128296,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7592034339904785
+ },
+ {
+  "graine": 1,
+  "distance": 3.0,
+  "poignee_vraie": 0.0,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8534382581710815
+ },
+ {
+  "graine": 2,
+  "distance": 1.0,
+  "poignee_vraie": 0.5336099863052368,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.520169734954834
+ },
+ {
+  "graine": 2,
+  "distance": 1.5,
+  "poignee_vraie": 0.2884882986545563,
+  "poignee_ailleurs": 0.20004630088806152,
+  "porte": 0.6660212278366089
+ },
+ {
+  "graine": 2,
+  "distance": 2.0,
+  "poignee_vraie": 0.3112984299659729,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8186043500900269
+ },
+ {
+  "graine": 2,
+  "distance": 3.0,
+  "poignee_vraie": 0.20656460523605347,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6442766189575195
+ },
+ {
+  "graine": 3,
+  "distance": 1.0,
+  "poignee_vraie": 0.3098011612892151,
+  "poignee_ailleurs": 0.26438093185424805,
+  "porte": 0.6246142983436584
+ },
+ {
+  "graine": 3,
+  "distance": 1.5,
+  "poignee_vraie": 0.26346224546432495,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6489313840866089
+ },
+ {
+  "graine": 3,
+  "distance": 2.0,
+  "poignee_vraie": 0.28014129400253296,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.837934136390686
+ },
+ {
+  "graine": 3,
+  "distance": 3.0,
+  "poignee_vraie": 0.20620346069335938,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8137871026992798
+ },
+ {
+  "graine": 4,
+  "distance": 1.0,
+  "poignee_vraie": 0.4521315395832062,
+  "poignee_ailleurs": 0.33513808250427246,
+  "porte": 0.49136051535606384
+ },
+ {
+  "graine": 4,
+  "distance": 1.5,
+  "poignee_vraie": 0.47518786787986755,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7277557849884033
+ },
+ {
+  "graine": 4,
+  "distance": 2.0,
+  "poignee_vraie": 0.26985394954681396,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7637348771095276
+ },
+ {
+  "graine": 4,
+  "distance": 3.0,
+  "poignee_vraie": 0.2488863468170166,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7818312048912048
+ },
+ {
+  "graine": 5,
+  "distance": 1.0,
+  "poignee_vraie": 0.3274781107902527,
+  "poignee_ailleurs": 0.3289114236831665,
+  "porte": 0.5634816884994507
+ },
+ {
+  "graine": 5,
+  "distance": 1.5,
+  "poignee_vraie": 0.20719781517982483,
+  "poignee_ailleurs": 0.23565661907196045,
+  "porte": 0.7500099539756775
+ },
+ {
+  "graine": 5,
+  "distance": 2.0,
+  "poignee_vraie": 0.2698410153388977,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7960726022720337
+ },
+ {
+  "graine": 5,
+  "distance": 3.0,
+  "poignee_vraie": 0.2537541389465332,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8034446239471436
+ },
+ {
+  "graine": 6,
+  "distance": 1.0,
+  "poignee_vraie": 0.3098412752151489,
+  "poignee_ailleurs": 0.3099890351295471,
+  "porte": 0.5536273121833801
+ },
+ {
+  "graine": 6,
+  "distance": 1.5,
+  "poignee_vraie": 0.25817328691482544,
+  "poignee_ailleurs": 0.2037031650543213,
+  "porte": 0.6903805136680603
+ },
+ {
+  "graine": 6,
+  "distance": 2.0,
+  "poignee_vraie": 0.2833213806152344,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7804818153381348
+ },
+ {
+  "graine": 6,
+  "distance": 3.0,
+  "poignee_vraie": 0.22319260239601135,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8242011070251465
+ },
+ {
+  "graine": 7,
+  "distance": 1.0,
+  "poignee_vraie": 0.5312544107437134,
+  "poignee_ailleurs": 0.30382418632507324,
+  "porte": 0.642713189125061
+ },
+ {
+  "graine": 7,
+  "distance": 1.5,
+  "poignee_vraie": 0.3294825553894043,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6635916233062744
+ },
+ {
+  "graine": 7,
+  "distance": 2.0,
+  "poignee_vraie": 0.3079942762851715,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7916045784950256
+ },
+ {
+  "graine": 7,
+  "distance": 3.0,
+  "poignee_vraie": 0.24569091200828552,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7207639217376709
+ },
+ {
+  "graine": 8,
+  "distance": 1.0,
+  "poignee_vraie": 0.2532294988632202,
+  "poignee_ailleurs": 0.2667168080806732,
+  "porte": 0.6958145499229431
+ },
+ {
+  "graine": 8,
+  "distance": 1.5,
+  "poignee_vraie": 0.25058650970458984,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.5514103174209595
+ },
+ {
+  "graine": 8,
+  "distance": 2.0,
+  "poignee_vraie": 0.22125592827796936,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8738700747489929
+ },
+ {
+  "graine": 8,
+  "distance": 3.0,
+  "poignee_vraie": 0.24225088953971863,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7640646696090698
+ },
+ {
+  "graine": 9,
+  "distance": 1.0,
+  "poignee_vraie": 0.38308000564575195,
+  "poignee_ailleurs": 0.27337321639060974,
+  "porte": 0.7131579518318176
+ },
+ {
+  "graine": 9,
+  "distance": 1.5,
+  "poignee_vraie": 0.29003408551216125,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6047521829605103
+ },
+ {
+  "graine": 9,
+  "distance": 2.0,
+  "poignee_vraie": 0.2372857630252838,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8038831949234009
+ },
+ {
+  "graine": 9,
+  "distance": 3.0,
+  "poignee_vraie": 0.23500972986221313,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7964917421340942
+ },
+ {
+  "graine": 10,
+  "distance": 1.0,
+  "poignee_vraie": 0.3129933476448059,
+  "poignee_ailleurs": 0.29667776823043823,
+  "porte": 0.6446810960769653
+ },
+ {
+  "graine": 10,
+  "distance": 1.5,
+  "poignee_vraie": 0.32308346033096313,
+  "poignee_ailleurs": 0.2046564221382141,
+  "porte": 0.5939806699752808
+ },
+ {
+  "graine": 10,
+  "distance": 2.0,
+  "poignee_vraie": 0.27248579263687134,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7031924724578857
+ },
+ {
+  "graine": 10,
+  "distance": 3.0,
+  "poignee_vraie": 0.26283395290374756,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7566237449645996
+ },
+ {
+  "graine": 11,
+  "distance": 1.0,
+  "poignee_vraie": 0.3360882103443146,
+  "poignee_ailleurs": 0.20075088739395142,
+  "porte": 0.5492755174636841
+ },
+ {
+  "graine": 11,
+  "distance": 1.5,
+  "poignee_vraie": 0.3649229407310486,
+  "poignee_ailleurs": 0.21407118439674377,
+  "porte": 0.7684128284454346
+ },
+ {
+  "graine": 11,
+  "distance": 2.0,
+  "poignee_vraie": 0.28005969524383545,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8092069625854492
+ },
+ {
+  "graine": 11,
+  "distance": 3.0,
+  "poignee_vraie": 0.20638814568519592,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6670544743537903
+ },
+ {
+  "graine": 12,
+  "distance": 1.0,
+  "poignee_vraie": 0.3740863502025604,
+  "poignee_ailleurs": 0.23533114790916443,
+  "porte": 0.639298677444458
+ },
+ {
+  "graine": 12,
+  "distance": 1.5,
+  "poignee_vraie": 0.2218967080116272,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6652822494506836
+ },
+ {
+  "graine": 12,
+  "distance": 2.0,
+  "poignee_vraie": 0.240187406539917,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8392456769943237
+ },
+ {
+  "graine": 12,
+  "distance": 3.0,
+  "poignee_vraie": 0.21974605321884155,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8594192266464233
+ },
+ {
+  "graine": 13,
+  "distance": 1.0,
+  "poignee_vraie": 0.30334457755088806,
+  "poignee_ailleurs": 0.2800454795360565,
+  "porte": 0.6556714773178101
+ },
+ {
+  "graine": 13,
+  "distance": 1.5,
+  "poignee_vraie": 0.30261579155921936,
+  "poignee_ailleurs": 0.20095723867416382,
+  "porte": 0.6536828875541687
+ },
+ {
+  "graine": 13,
+  "distance": 2.0,
+  "poignee_vraie": 0.29546308517456055,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6839127540588379
+ },
+ {
+  "graine": 13,
+  "distance": 3.0,
+  "poignee_vraie": 0.21672773361206055,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7287896871566772
+ },
+ {
+  "graine": 14,
+  "distance": 1.0,
+  "poignee_vraie": 0.318200945854187,
+  "poignee_ailleurs": 0.3085781931877136,
+  "porte": 0.6846644878387451
+ },
+ {
+  "graine": 14,
+  "distance": 1.5,
+  "poignee_vraie": 0.3171389102935791,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6643900275230408
+ },
+ {
+  "graine": 14,
+  "distance": 2.0,
+  "poignee_vraie": 0.25278183817863464,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7275208234786987
+ },
+ {
+  "graine": 14,
+  "distance": 3.0,
+  "poignee_vraie": 0.22099587321281433,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8230553269386292
+ },
+ {
+  "graine": 15,
+  "distance": 1.0,
+  "poignee_vraie": 0.33801835775375366,
+  "poignee_ailleurs": 0.25219249725341797,
+  "porte": 0.5771688222885132
+ },
+ {
+  "graine": 15,
+  "distance": 1.5,
+  "poignee_vraie": 0.2700890302658081,
+  "poignee_ailleurs": 0.2197142243385315,
+  "porte": 0.6673228144645691
+ },
+ {
+  "graine": 15,
+  "distance": 2.0,
+  "poignee_vraie": 0.24854695796966553,
+  "poignee_ailleurs": 0.20693665742874146,
+  "porte": 0.8577251434326172
+ },
+ {
+  "graine": 15,
+  "distance": 3.0,
+  "poignee_vraie": 0.2477772831916809,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7411054372787476
+ },
+ {
+  "graine": 16,
+  "distance": 1.0,
+  "poignee_vraie": 0.4372977018356323,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.5673370957374573
+ },
+ {
+  "graine": 16,
+  "distance": 1.5,
+  "poignee_vraie": 0.2612483501434326,
+  "poignee_ailleurs": 0.20120084285736084,
+  "porte": 0.7089260220527649
+ },
+ {
+  "graine": 16,
+  "distance": 2.0,
+  "poignee_vraie": 0.22920796275138855,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.841769814491272
+ },
+ {
+  "graine": 16,
+  "distance": 3.0,
+  "poignee_vraie": 0.0,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8464179635047913
+ },
+ {
+  "graine": 17,
+  "distance": 1.0,
+  "poignee_vraie": 0.43708205223083496,
+  "poignee_ailleurs": 0.36552000045776367,
+  "porte": 0.5567732453346252
+ },
+ {
+  "graine": 17,
+  "distance": 1.5,
+  "poignee_vraie": 0.249708890914917,
+  "poignee_ailleurs": 0.20722675323486328,
+  "porte": 0.5860570669174194
+ },
+ {
+  "graine": 17,
+  "distance": 2.0,
+  "poignee_vraie": 0.0,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8062711358070374
+ },
+ {
+  "graine": 17,
+  "distance": 3.0,
+  "poignee_vraie": 0.20037388801574707,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.5392500758171082
+ },
+ {
+  "graine": 18,
+  "distance": 1.0,
+  "poignee_vraie": 0.3250976502895355,
+  "poignee_ailleurs": 0.271334707736969,
+  "porte": 0.6383954286575317
+ },
+ {
+  "graine": 18,
+  "distance": 1.5,
+  "poignee_vraie": 0.3407585620880127,
+  "poignee_ailleurs": 0.21444255113601685,
+  "porte": 0.6475505232810974
+ },
+ {
+  "graine": 18,
+  "distance": 2.0,
+  "poignee_vraie": 0.23600274324417114,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8591823577880859
+ },
+ {
+  "graine": 18,
+  "distance": 3.0,
+  "poignee_vraie": 0.2378002405166626,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.6862512826919556
+ },
+ {
+  "graine": 19,
+  "distance": 1.0,
+  "poignee_vraie": 0.34257858991622925,
+  "poignee_ailleurs": 0.2269347906112671,
+  "porte": 0.5809202790260315
+ },
+ {
+  "graine": 19,
+  "distance": 1.5,
+  "poignee_vraie": 0.36247435212135315,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.7091552019119263
+ },
+ {
+  "graine": 19,
+  "distance": 2.0,
+  "poignee_vraie": 0.26098430156707764,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8611787557601929
+ },
+ {
+  "graine": 19,
+  "distance": 3.0,
+  "poignee_vraie": 0.2561984658241272,
+  "poignee_ailleurs": 0.0,
+  "porte": 0.8222814798355103
+ }
+]

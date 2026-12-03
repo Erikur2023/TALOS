@@ -171,3 +171,9 @@ poignet, même orientation que Dex3, centre sur la face −y de la Dex5 ; couple
 0,93 N·m pour les doigts 2 à 5 dont le fichier Unitree indique zéro ; 16 degrés actifs
 et 4 distaux supposés couplés à 0,9 fois la phalange médiane ; masses et inerties Unitree
 conservées (main 0,98 kg). L'assemblage G1 + Dex5 est une hypothèse du projet.
+- **D-FINE** (Peterande, Apache-2.0, https://github.com/Peterande/D-FINE, commit 956d170) : détecteur D-FINE-S affiné
+  (`talos2/detection/`), backbone HGNetV2-B0 initialisé avec les poids ImageNet publiés par D-FINE ; aucun poids
+  COCO ni Objects365. Code D-FINE cloné à part, non redistribué.
+- **Open Images V7** (Google, annotations CC BY 4.0, images CC BY 2.0,
+  https://storage.googleapis.com/openimages/web/factsfigures_v7.html) : sous-ensemble de 11 classes pour l'affinage ;
+  auteur et licence de chaque image dans `manifest_*.csv` (dossier partagé `nuit/detection/`).
