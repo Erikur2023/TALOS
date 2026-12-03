@@ -78,6 +78,44 @@ def _ajouter_reference(grille_path: str, maison: int) -> str:
     return f"ajoutee ({int(libre.sum())} cases libres dans le plan)"
 
 
+SECTION_VIDEO = """
+<h2>Vidéo de la fouille</h2>
+<p>Caméra de la tête du robot pendant toute la fouille, avec les détections. Vitesse :
+ <span id="vitesses"></span> <span id="vit-actuelle" style="margin-left:.6rem;color:#52666d"></span></p>
+<video id="video-fouille" src="{src}" controls preload="metadata" style="width:100%;max-width:960px;background:#000;
+ border-radius:8px"></video>
+<script>
+(function () {{
+  var v = document.getElementById('video-fouille'), z = document.getElementById('vitesses'),
+      a = document.getElementById('vit-actuelle');
+  [0.5, 1, 2, 4, 8, 16].forEach(function (r) {{
+    var b = document.createElement('button');
+    b.textContent = '×' + String(r).replace('.', ',');
+    b.style.cssText = 'margin:0 .2rem;padding:.25rem .6rem;border:1px solid #9fb3ba;border-radius:6px;' +
+                      'background:white;cursor:pointer';
+    b.onclick = function () {{ v.playbackRate = r; v.play(); }};
+    z.appendChild(b);
+  }});
+  function maj() {{ a.textContent = 'actuelle : ×' + String(v.playbackRate).replace('.', ','); }}
+  v.addEventListener('ratechange', maj); maj();
+}})();
+</script>
+"""
+
+
+def _ajouter_video(rapport: str, src: str) -> str:
+    """Insère dans rapport.html (fait par ihm/generate.py, Yurii, non modifié) un lecteur vidéo avec boutons de vitesse,
+    juste avant la section « Limites ». La vidéo reste un fichier à côté du rapport (chemin relatif)."""
+    s = open(rapport, encoding="utf-8").read()
+    if "video-fouille" in s:
+        return "deja presente"
+    bloc = SECTION_VIDEO.format(src=src)
+    cle = "<h2>6. Limites</h2>"
+    s = s.replace(cle, bloc + cle, 1) if cle in s else s.replace("</main>", bloc + "</main>", 1)
+    open(rapport, "w", encoding="utf-8").write(s)
+    return "ajoutee"
+
+
 def fouiller(maison: int, out: str, tmax: float = 1500.0, detecteur: str = "yolox_s", pose: str = "slam",
              video: bool = True) -> dict:
     out = os.path.abspath(out)
@@ -150,6 +188,9 @@ def fouiller(maison: int, out: str, tmax: float = 1500.0, detecteur: str = "yolo
         _log("4/4 rapport")
         code = _python([gen, seed_dir, "-o", rapport])
         res["etapes"]["rapport"] = "ok" if code == 0 and os.path.exists(rapport) else f"echec (code {code})"
+        vid = os.path.join(seed_dir, "camera_yolo.mp4")
+        if res["etapes"]["rapport"] == "ok" and os.path.exists(vid):
+            res["etapes"]["video_rapport"] = _ajouter_video(rapport, f"maison_{maison}/camera_yolo.mp4")
     else:
         res["etapes"]["rapport"] = "saute : ihm/generate.py absent"
     _log(f"4/4 rapport : {res['etapes']['rapport']}")
