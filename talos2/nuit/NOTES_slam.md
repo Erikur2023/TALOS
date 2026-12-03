@@ -84,4 +84,6 @@ dans la variation d'une graine à l'autre.
 
 Maison 1 : l'erreur absolue monte à ~9 cm sur un trajet 2,5 fois plus long, mais l'erreur finale reste à 6 cm :
 erreur transitoire (cause non vérifiée ; couloir long probable, cf. faiblesse connue), pas une dérive qui
-s'accumule. Maison 2 en cours (`results/slam_odometrie_maisons_2`).
+s'accumule.
+Maison 2 (`--seeds 2`, `results/slam_odometrie_maisons_2`) : 146 m, APE médiane 4,3 cm, max 8,7 cm, cap max 1,16°,
+erreur finale 1,1 cm (dérive 0,01 %). Sur les 3 maisons : APE médiane 1,6 / 9,0 / 4,3 cm.
