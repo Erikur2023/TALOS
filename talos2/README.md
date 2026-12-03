@@ -177,3 +177,14 @@ conservées (main 0,98 kg). L'assemblage G1 + Dex5 est une hypothèse du projet.
 - **Open Images V7** (Google, annotations CC BY 4.0, images CC BY 2.0,
   https://storage.googleapis.com/openimages/web/factsfigures_v7.html) : sous-ensemble de 11 classes pour l'affinage ;
   auteur et licence de chaque image dans `manifest_*.csv` (dossier partagé `nuit/detection/`).
+
+## Fouille en une commande (branche `integration/fouille`)
+
+```bash
+python -m talos2.fouille --maison 3 --out results/fouille/maison_3
+```
+Le G1 fouille seul une maison aléatoire (`housegen`, graine 3), sans la pose du simulateur (`--pose slam`, KISS-ICP),
+puis la commande enchaîne : pièces (`recon_g1.pieces`), carte 3D (`talos2.carte3d` : `carte_3d.ply` + `carte_3d.png`)
+et rapport HTML autonome (`ihm/generate.py`). Sorties : `rapport.html`, `fouille.json` (étapes et fichiers),
+`maison_3/` (tout ce que la mission écrit). Une étape dont la brique n'est pas encore disponible est sautée et notée.
+Aucun composant tiers supplémentaire (`carte3d.py` : NumPy + OpenCV, déjà crédités).
