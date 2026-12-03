@@ -1,0 +1,13 @@
+{
+ "n": 20,
+ "accord_succes": 13,
+ "desaccords": 7,
+ "succes_cpu": 7,
+ "succes_gpu": 6,
+ "porte_ecart_max": 35.1,
+ "porte_ecart_median": 2.4499999999999993,
+ "bequille_ecart_max": 33.0,
+ "bequille_ecart_median": 4.1,
+ "score_moy_cpu": 30.531280754621925,
+ "score_moy_gpu": 25.913605386828984
+}

@@ -1,0 +1,29 @@
+[
+ {
+  "n": 64,
+  "s": 34.0,
+  "ep_par_min": 113.0,
+  "contacts_max": 2570,
+  "naconmax": 6144,
+  "succes": 0.21875,
+  "mem_gpu_mo": 13
+ },
+ {
+  "n": 256,
+  "s": 41.2,
+  "ep_par_min": 372.6,
+  "contacts_max": 10169,
+  "naconmax": 24576,
+  "succes": 0.296875,
+  "mem_gpu_mo": 25
+ },
+ {
+  "n": 512,
+  "s": 56.7,
+  "ep_par_min": 541.6,
+  "contacts_max": 20288,
+  "naconmax": 49152,
+  "succes": 0.287109375,
+  "mem_gpu_mo": 37
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "main": "droite",
+  "poignee": "droite",
+  "decalage_lateral_poignee_m": 0.4,
+  "lacet_main_deg": -15,
+  "atteinte": true,
+  "erreur_max_cm": 0.0,
+  "marge_butee_min_deg": 46.4,
+  "force_bas_min_N": 33.7,
+  "poussee_min_N": 113.5,
+  "cas": "référence : main droite, béquille à droite"
+ },
+ {
+  "main": "droite",
+  "poignee": "gauche",
+  "decalage_lateral_poignee_m": 0.2,
+  "lacet_main_deg": -15,
+  "atteinte": true,
+  "erreur_max_cm": 0.2,
+  "marge_butee_min_deg": 17.9,
+  "force_bas_min_N": 33.7,
+  "poussee_min_N": 170.2,
+  "cas": "A : main droite croisée, béquille à gauche"
+ },
+ {
+  "main": "gauche",
+  "poignee": "gauche",
+  "decalage_lateral_poignee_m": 0.4,
+  "lacet_main_deg": 15,
+  "atteinte": true,
+  "erreur_max_cm": 0.0,
+  "marge_butee_min_deg": 46.4,
+  "force_bas_min_N": 29.5,
+  "poussee_min_N": 122.7,
+  "cas": "B : main gauche, béquille à gauche"
+ }
+]

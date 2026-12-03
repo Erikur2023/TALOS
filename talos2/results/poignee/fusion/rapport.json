@@ -1,0 +1,216 @@
+{
+ "scenario": "ronde salon -> ouverture porte fermee (v2) -> ronde chambre",
+ "erreur_placement_cm": 4.2,
+ "erreur_cap_deg": -1.4,
+ "porte": {
+  "success": true,
+  "fell": false,
+  "max_handle_deg": 38.2,
+  "max_door_deg": 47.9,
+  "unlatched": true
+ },
+ "porte_apres_passage_deg": 4.5,
+ "fin": "mission terminee",
+ "position_finale": [
+  6.47,
+  2.64,
+  "chambre"
+ ],
+ "duree_s": 72.7,
+ "contacts_robot_decor": [
+  {
+   "phase": "passage de la porte",
+   "partie": "left_hand_index_0_link",
+   "obstacle": "door_panel",
+   "pas": 689
+  },
+  {
+   "phase": "porte : push",
+   "partie": "right_hand_middle_0_link",
+   "obstacle": "door_panel",
+   "pas": 474
+  },
+  {
+   "phase": "passage de la porte",
+   "partie": "right_hand_index_1_link",
+   "obstacle": "door_panel",
+   "pas": 243
+  },
+  {
+   "phase": "passage de la porte",
+   "partie": "left_knee_link",
+   "obstacle": "door_panel",
+   "pas": 112
+  },
+  {
+   "phase": "ronde chambre",
+   "partie": "right_hand_index_1_link",
+   "obstacle": "geom27",
+   "pas": 95
+  },
+  {
+   "phase": "porte : press",
+   "partie": "right_hand_middle_0_link",
+   "obstacle": "door_panel",
+   "pas": 82
+  },
+  {
+   "phase": "porte : close",
+   "partie": "right_hand_middle_0_link",
+   "obstacle": "door_panel",
+   "pas": 60
+  },
+  {
+   "phase": "passage de la porte",
+   "partie": "right_hand_middle_1_link",
+   "obstacle": "door_panel",
+   "pas": 59
+  },
+  {
+   "phase": "passage de la porte",
+   "partie": "left_hand_index_1_link",
+   "obstacle": "door_panel",
+   "pas": 51
+  },
+  {
+   "phase": "porte : desc",
+   "partie": "right_hand_middle_0_link",
+   "obstacle": "door_panel",
+   "pas": 16
+  },
+  {
+   "phase": "ronde chambre",
+   "partie": "right_hand_index_0_link",
+   "obstacle": "geom27",
+   "pas": 11
+  },
+  {
+   "phase": "porte : push",
+   "partie": "right_elbow_link",
+   "obstacle": "door_stop",
+   "pas": 6
+  },
+  {
+   "phase": "passage de la porte",
+   "partie": "left_hip_yaw_link",
+   "obstacle": "door_panel",
+   "pas": 4
+  },
+  {
+   "phase": "passage de la porte",
+   "partie": "left_wrist_yaw_link",
+   "obstacle": "door_panel",
+   "pas": 4
+  },
+  {
+   "phase": "passage de la porte",
+   "partie": "left_hand_middle_0_link",
+   "obstacle": "door_panel",
+   "pas": 4
+  },
+  {
+   "phase": "passage de la porte",
+   "partie": "left_hand_middle_1_link",
+   "obstacle": "door_panel",
+   "pas": 2
+  }
+ ],
+ "objets_confirmes": [
+  {
+   "classe": "bed",
+   "piece": "chambre",
+   "xy": [
+    6.88,
+    1.52
+   ]
+  },
+  {
+   "classe": "bed",
+   "piece": "chambre",
+   "xy": [
+    6.95,
+    3.48
+   ]
+  },
+  {
+   "classe": "chair",
+   "piece": "salon",
+   "xy": [
+    2.56,
+    1.11
+   ]
+  },
+  {
+   "classe": "dining table",
+   "piece": "chambre",
+   "xy": [
+    6.88,
+    1.42
+   ]
+  },
+  {
+   "classe": "potted plant",
+   "piece": "chambre",
+   "xy": [
+    8.3,
+    4.5
+   ]
+  },
+  {
+   "classe": "person",
+   "piece": "chambre",
+   "xy": [
+    7.84,
+    4.87
+   ]
+  },
+  {
+   "classe": "potted plant",
+   "piece": "salon",
+   "xy": [
+    0.53,
+    0.6
+   ]
+  },
+  {
+   "classe": "frisbee",
+   "piece": "salon",
+   "xy": [
+    4.43,
+    2.29
+   ]
+  }
+ ],
+ "verite_terrain": [
+  {
+   "modele": "Sofa_01",
+   "classe": "couch",
+   "piece": "salon"
+  },
+  {
+   "modele": "potted_plant_01",
+   "classe": "potted plant",
+   "piece": "salon"
+  },
+  {
+   "modele": "ArmChair_01",
+   "classe": "chair",
+   "piece": "salon"
+  },
+  {
+   "modele": "GothicBed_01",
+   "classe": "bed",
+   "piece": "chambre"
+  },
+  {
+   "modele": "dining_table",
+   "classe": "dining table",
+   "piece": "chambre"
+  },
+  {
+   "modele": "potted_plant_02",
+   "classe": "potted plant",
+   "piece": "chambre"
+  }
+ ]
+}
