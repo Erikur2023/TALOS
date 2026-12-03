@@ -2,7 +2,8 @@
 
 LiDAR : 5 nappes horizontales (0,2 a 1,3 m du sol, 360 rayons, 8 m) tirees avec mj_multiRay depuis le pelvis, sur les
 groupes des murs, du mobilier et de ses boites de collision (le robot n'est dans aucun des deux). ASSUMPTION : imite le Livox MID-360 de la
-tete du G1 par quelques nappes ; pose = pose vraie du simulateur (en reel : SLAM LiDAR).
+tete du G1 par quelques nappes ; pose = pose vraie du simulateur par defaut, ou pose estimee par l'odometrie LiDAR
+(slam.py, option --pose slam de mission.py) : les mesures sont alors reportees dans la carte a la pose estimee.
 
 Emprise : seul le contour exterieur du batiment est donne (pas le plan interieur) ; cibles et chemins y restent.
 Exploration : une cellule libre atteignable est une cible si elle borde l'inconnu (frontiere LiDAR) ou si la camera
@@ -59,12 +60,19 @@ class GridMap:
     def _inside(self, ij):
         return (ij[..., 0] >= 0) & (ij[..., 0] < self.shape[0]) & (ij[..., 1] >= 0) & (ij[..., 1] < self.shape[1])
 
-    def scan(self, m, d, x, y, yaw):
-        """Integre un tour LiDAR (toutes les nappes) et la couverture camera."""
+    def scan(self, m, d, x, y, yaw, est=None):
+        """Integre un tour LiDAR (toutes les nappes) et la couverture camera.
+
+        x, y, yaw : pose vraie du capteur (les rayons partent de la ou est le robot dans la simulation).
+        est : pose estimee (x, y, cap) a laquelle les mesures sont reportees dans la carte (--pose slam) ;
+        None = pose vraie (comportement d'origine)."""
         vec = np.c_[np.cos(yaw + self.ang), np.sin(yaw + self.ang), np.zeros(N_RAYS)].ravel()
         cam_mask = np.abs(self.ang) < HFOV / 2
+        ox, oy = x, y
+        if est is not None:
+            x, y, yaw = est
         for z in LAYERS:
-            mujoco.mj_multiRay(m, d, np.array([x, y, z]), vec, self.gg, 1, -1, self.gid, self.dist, None, N_RAYS, RANGE)
+            mujoco.mj_multiRay(m, d, np.array([ox, oy, z]), vec, self.gg, 1, -1, self.gid, self.dist, None, N_RAYS, RANGE)
             r = np.where(self.dist < 0, RANGE, np.minimum(self.dist, RANGE))
             ca, sa = np.cos(yaw + self.ang), np.sin(yaw + self.ang)
             t = self.steps[None, :]

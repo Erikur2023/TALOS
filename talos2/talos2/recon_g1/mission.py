@@ -38,9 +38,24 @@ def yaw_of(q):
     return float(np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
 
 
+def body_to_world(xy_world_true, true_pose, est_pose):
+    """Reporte un point vu depuis la pose vraie dans le repere de la pose estimee (--pose slam)."""
+    xt, yt, at = true_pose
+    xe, ye, ae = est_pose
+    dx, dy = xy_world_true[0] - xt, xy_world_true[1] - yt
+    c, s = np.cos(-at), np.sin(-at)
+    bx, by = c * dx - s * dy, s * dx + c * dy
+    c, s = np.cos(ae), np.sin(ae)
+    return np.array([xe + c * bx - s * by, ye + s * bx + c * by])
+
+
 class Mission:
-    def __init__(self, seed, detector="yolox_s", tmax=900.0, out_dir=None, video=True, plan=None):
-        self.seed, self.tmax = seed, tmax
+    def __init__(self, seed, detector="yolox_s", tmax=900.0, out_dir=None, video=True, plan=None, pose="vrai",
+                 voxel=None, detect=True):
+        """pose : "vrai" (pose du simulateur, defaut), "slam" (odometrie LiDAR KISS-ICP pour carte, exploration et
+        placement des objets), "eval" (pose vraie pour tout, odometrie calculee en parallele pour la mesurer)."""
+        assert pose in ("vrai", "slam", "eval")
+        self.seed, self.tmax, self.pose_mode = seed, tmax, pose
         self.b = build(seed, plan)
         self.P = self.b.plan
         self.m = self.b.model
@@ -55,8 +70,17 @@ class Mission:
             self.walker.step(self.m, self.d, [0, 0, 0])
         self.map = X.GridMap(self.P.W, self.P.H)
         self.cam = HeadCamera(self.m)
-        self.det = YoloX(detector)
+        self.det = YoloX(detector) if detect else None
         self.detector = detector
+        self.odo, self.lidar3d = None, None
+        self.odo_log = {"t": [], "vrai": [], "estime": []}
+        if pose != "vrai":
+            from .lidar3d_sim import Lidar3D
+            from .slam import VOXEL, LidarOdometry
+            self.lidar3d = Lidar3D(self.m, seed=seed)
+            R0, p0 = self.lidar3d.sensor_pose(self.d)
+            self.odo = LidarOdometry(R0, p0, voxel or VOXEL)
+            self.odo.update(self.lidar3d.scan(self.m, self.d))
         self.tracker = Tracker(self.P.room_of)
         self.out = out_dir or os.path.join(ROOT, "results", "recon_g1", f"seed_{seed}")
         os.makedirs(os.path.join(self.out, "images"), exist_ok=True)
@@ -70,8 +94,22 @@ class Mission:
         self.best_img = {}
 
     @property
-    def pose(self):
+    def true_pose(self):
         return float(self.d.qpos[0]), float(self.d.qpos[1]), yaw_of(self.d.qpos[3:7])
+
+    @property
+    def pose(self):
+        """Pose utilisee par la carte, l'exploration et le placement des objets."""
+        if self.pose_mode == "slam":
+            return self.odo.pose2d
+        return self.true_pose
+
+    def odometry_step(self, t):
+        pts = self.lidar3d.scan(self.m, self.d)
+        self.odo.update(pts)
+        self.odo_log["t"].append(round(t, 2))
+        self.odo_log["vrai"].append([round(v, 4) for v in self.true_pose])
+        self.odo_log["estime"].append([round(v, 4) for v in self.odo.pose2d])
 
     def fallen(self):
         g = gravity_orientation(self.d.qpos[3:7])
@@ -87,11 +125,15 @@ class Mission:
         return None
 
     def perceive(self, t, frame):
+        if self.det is None:
+            return
         rgb, dep = self.cam.grab(self.d)
         dets = self.det(rgb)
         shown = []
         for (x0, y0, x1, y1, s, c) in dets:
             loc = self.cam.locate(self.d, dep, (x0, y0, x1, y1))
+            if loc is not None and self.pose_mode == "slam":      # position vue depuis la pose estimee
+                loc = (body_to_world(loc[0], self.true_pose, self.pose),) + tuple(loc[1:])
             tr = None
             if loc is not None and loc[1] <= MAX_DEPTH:
                 tr = self.tracker.add(c, loc[0], s, loc[1], t, frame)
@@ -115,13 +157,17 @@ class Mission:
         bumps, touching_prev = 0, None
         fell, end_reason = False, "temps max"
         n_goals = 0
+        slam = self.pose_mode == "slam"
         x, y, yaw = self.pose
-        M.scan(m, d, x, y, yaw)
+        M.scan(m, d, *self.true_pose, est=self.pose if slam else None)
         t_wall = time.time()
         while t < self.tmax:
+            if self.odo is not None:                   # odometrie LiDAR a 10 Hz (une image par pas de navigation)
+                self.odometry_step(t)
             x, y, yaw = self.pose
+            xt, yt, _ = self.true_pose
             if k % LIDAR_EVERY == 0:
-                M.scan(m, d, x, y, yaw)
+                M.scan(m, d, *self.true_pose, est=(x, y, yaw) if slam else None)
             if k % CAM_EVERY == 0:
                 self.perceive(t, frame)
                 frame += 1
@@ -190,8 +236,8 @@ class Mission:
                 events.append({"t": round(t, 1), "evenement": "contact", "avec": tc, "x": round(x, 2), "y": round(y, 2),
                                "etat": state})
             touching_prev = tc
-            if k % 5 == 0:
-                traj.append((round(x, 2), round(y, 2)))
+            if k % 5 == 0:                             # trajectoire VRAIE (metriques : distance, pieces, couverture)
+                traj.append((round(xt, 2), round(yt, 2)))
             if self.fallen():
                 fell, end_reason = True, "chute"
                 events.append({"t": round(t, 1), "evenement": "chute", "x": round(x, 2), "y": round(y, 2)})
@@ -221,7 +267,12 @@ class Mission:
             "couverture_camera_sol": round(float((cov & inside).sum() / max(1, inside.sum())), 3),
             "distance_m": round(float(np.sum(np.hypot(*np.diff(np.array(traj), axis=0).T))) if len(traj) > 1 else 0.0, 1),
             "images_traitees": int(round(t / (CAM_EVERY * NAV_DT))), "temps_calcul_s": round(wall_s, 1),
+            "pose": self.pose_mode,
         })
+        if self.odo is not None and len(self.odo_log["vrai"]) > 1:
+            from .slam import pose_errors
+            metrics["odometrie"] = pose_errors(np.array(self.odo_log["vrai"]), np.array(self.odo_log["estime"]))
+            metrics["odometrie"]["icp_ms_par_image"] = round(1000 * self.odo.t_icp / max(1, self.odo.n), 1)
         # images : meilleure vue de chaque objet confirme
         for i, tr in enumerate(conf):
             if id(tr) in self.best_img:
@@ -240,6 +291,8 @@ class Mission:
                      "images": a.hits} for a, h in getattr(self.tracker, "absorbed", [])]
         out = {"metriques": metrics, "objets_par_piece": by_room, "hypotheses_absorbees": absorbed, "verite_terrain": gt, "evenements": events,
                "trajectoire": traj}
+        if self.odo is not None:
+            out["trajectoire_estimee"] = [e[:2] for e in self.odo_log["estime"][::5]]
         with open(os.path.join(self.out, "detections.json"), "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False, indent=1)
         self.plot(conf, rows, traj)
@@ -263,6 +316,9 @@ class Mission:
         if traj:
             tj = np.array(traj)
             ax.plot(tj[:, 0], tj[:, 1], "-", color="#1f6fd1", lw=1.2, alpha=0.8, label="trajectoire G1")
+        if self.odo is not None and self.odo_log["estime"]:
+            te = np.array(self.odo_log["estime"])
+            ax.plot(te[:, 0], te[:, 1], "--", color="#c51b8a", lw=1.0, alpha=0.8, label="trajectoire estimee (LiDAR)")
         for o in self.b.objects:
             col = "#888" if o.ignore else ("#b5651d" if o.cls is None else "#000")
             ax.add_patch(plt.Rectangle(o.xy - o.size[:2] / 2, *o.size[:2], fill=False, ec=col, lw=0.8, ls="--"))
@@ -323,6 +379,9 @@ def main():
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--houses", action="store_true", help="maisons aleatoires (housegen.random_plan(graine)) au lieu du plan fixe")
     ap.add_argument("--summarize", action="store_true", help="refaire seulement le resume depuis <out>/seed_*/detections.json")
+    ap.add_argument("--pose", default="vrai", choices=["vrai", "slam", "eval"],
+                    help="vrai : pose du simulateur (defaut) ; slam : odometrie LiDAR KISS-ICP (slam.py) ; "
+                         "eval : pose vraie + odometrie mesuree en parallele")
     a = ap.parse_args()
     if a.summarize:       # runs lances en parallele (une graine par processus) : on agrege leurs fichiers
         results = []
@@ -340,7 +399,7 @@ def main():
             from .housegen import random_plan
             plan = random_plan(s)
         mis = Mission(s, a.detector, a.tmax, os.path.join(a.out, f"{'maison' if a.houses else 'seed'}_{s}"),
-                      video=not a.no_video, plan=plan)
+                      video=not a.no_video, plan=plan, pose=a.pose)
         r = mis.run()
         mm = r["metriques"]
         print(f"   fin : {mm['fin']} a t={mm['duree_s']} s ; trouves {mm['objets_trouves']}/{mm['objets_poses']}, "
