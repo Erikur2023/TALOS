@@ -99,9 +99,10 @@ def _add_soles(spec):
                        friction=[0.8, 0.005, 0.0001], group=3)
 
 
-def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False, decor=None):
+def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False, decor=None, robot_spec=None,
+          palm_pos=(0.10, 0.05, 0.0)):
     """Construit le modèle. Retourne (MjModel, infos) ; infos contient les adresses utiles."""
-    s = mujoco.MjSpec.from_file(G1_29H_XML)
+    s = robot_spec() if robot_spec is not None else mujoco.MjSpec.from_file(G1_29H_XML)
     s.option.timestep = 0.002
     s.option.gravity = [0, 0, -9.81]
     _add_soles(s)
@@ -178,7 +179,7 @@ def build(porte: Porte, robot_xy=(0.0, 0.0), visuel: bool = False, decor=None):
     s.add_exclude(bodyname1="door_leaf", bodyname2="handle")
 
     # Site « paume » sur la main droite (point de prise, entre pouce et doigts) et cible
-    s.body("right_wrist_yaw_link").add_site(name="palm", pos=[0.10, 0.05, 0.0], size=[0.008, 0, 0],
+    s.body("right_wrist_yaw_link").add_site(name="palm", pos=list(palm_pos), size=[0.008, 0, 0],
                                              rgba=[1, 0, 0, 0.6], group=4)
     hb.add_site(name="lever_grip", pos=[-0.05, L * 0.55, 0], size=[0.008, 0, 0], rgba=[0, 1, 0, 0.6], group=4)
     if visuel:

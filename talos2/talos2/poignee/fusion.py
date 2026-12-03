@@ -29,6 +29,8 @@ from .scene import Porte, build
 from .sequence import STANDOFF_X, STANDOFF_Y, OPEN_OK_DEG, Params, episode
 
 W, H = 9.0, 5.2
+MARGE_NAV = 0.55     # rayon de sécurité autour du robot pour la planification (demi-largeur G1 ~0,25 m + 0,30 m)
+X.ROBOT_R = MARGE_NAV
 DOOR = dict(door_x=4.5, hinge_y=3.0)
 OBJETS = [  # (modèle Poly Haven CC0, x, y, cap en degrés)
     ("Sofa_01", 1.6, 4.55, 180), ("potted_plant_01", 0.5, 0.5, 0), ("ArmChair_01", 2.6, 0.7, 90),
@@ -102,11 +104,29 @@ class Demo:
         self.last_img = np.zeros((480, 640, 3), np.uint8)
         self.events = []
         self.phase = "ronde salon"
+        m = self.m
+        self.robot_bodies = {b for b in range(m.nbody) if m.body_rootid[b] == m.body("pelvis").id}
+        self.main_droite = {b for b in self.robot_bodies if m.body(b).name.startswith(("right_hand", "right_wrist"))}
+        self.chocs = {}            # (phase, partie du robot, obstacle) -> nombre de pas de commande en contact
 
     # ------------------------------------------------------------- un pas de commande (50 Hz) déjà joué
     def tick(self, label=None):
         d, k = self.d, self.k
         x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), yaw_of(d.qpos[3:7])
+        m = self.m
+        for c in d.contact[:d.ncon]:
+            b1, b2 = m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]
+            r1, r2 = b1 in self.robot_bodies, b2 in self.robot_bodies
+            if r1 == r2:
+                continue
+            rb, g = (b1, c.geom2) if r1 else (b2, c.geom1)
+            gname = m.geom(g).name or f"geom{g}"
+            if gname == "floor" or m.geom_type[g] == mujoco.mjtGeom.mjGEOM_PLANE:
+                continue
+            if rb in self.main_droite and gname.startswith("handle"):
+                continue                                   # la main sur la béquille : voulu
+            key = (label or self.phase, m.body(rb).name, gname)
+            self.chocs[key] = self.chocs.get(key, 0) + 1
         if k % 10 == 0:
             self.map.scan(self.m, d, x, y, yaw)
         if k % 20 == 0:
@@ -167,36 +187,94 @@ class Demo:
                 raise RuntimeError("chute")
         R.cmd[:] = 0
 
+    def nav(self, gx, gy, tmax=60.0):
+        """Navigation planifiée sur la carte LiDAR (Dijkstra, obstacles gonflés de MARGE_NAV), replanifiée chaque seconde."""
+        d, R = self.d, self.R
+        path = None
+        for i in range(int(tmax / 0.02)):
+            x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), yaw_of(d.qpos[3:7])
+            if np.hypot(gx - x, gy - y) < 0.15:
+                break
+            if i % 50 == 0:
+                g = self.map.plan_graph((x, y))
+                goal = (gx, gy)
+                if g is not None and not g["trav"][tuple(X.to_cell(goal))]:
+                    cand = np.argwhere(g["trav"] & np.isfinite(g["D"]))
+                    if len(cand):
+                        goal = X.to_xy(cand[np.argmin(np.sum((X.to_xy(cand) - [gx, gy]) ** 2, 1))])
+                p = self.map.path_to(g, goal) if g is not None else None
+                if p is not None and len(p) > 1:
+                    path = p
+                if path is None:
+                    break
+                if np.hypot(*(path[-1] - [x, y])) < 0.15:
+                    break
+            vx, wz = X.follow(path, x, y, yaw, v_max=0.4)
+            R.cmd[:] = [vx, 0.0, wz]
+            R.step(self.m, d)
+            self.tick()
+            if R.fallen(d):
+                raise RuntimeError("chute")
+        R.cmd[:] = 0
+
+    def passage(self):
+        """Franchir la porte sans qu'elle se referme sur le robot : la main reste en appui sur la porte pendant que le
+        robot avance, les doigts s'ouvrent progressivement (main décrochée de la béquille), le bras ne redescend qu'une
+        fois le pelvis dans l'embrasure (le corps tient alors la porte), et le robot sort de la zone de débattement du
+        battant (x > porte + largeur) avant de s'arrêter."""
+        p, d, R = self.porte, self.d, self.R
+        mid = p.hinge_y - p.width / 2
+        q_arm = R.arm_tgt[7:].copy()
+        down = np.array([0.05, -0.15, 0.0, 1.3, 0, 0, 0])
+        g0 = R.grip
+        n_ok = 0
+        for i in range(int(20 / 0.02)):
+            x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), yaw_of(d.qpos[3:7])
+            R.grip = g0 * max(0.0, 1 - i / 50)                     # 1 s pour ouvrir la main
+            a = np.clip((x - (p.door_x - 0.15)) / 0.5, 0, 1)        # bras baissé entre -15 cm et +35 cm du plan
+            R.set_right_arm(q_arm * (1 - a) + down * a)
+            tx = x + 0.6
+            ty = mid + 0.05
+            e = (np.arctan2(ty - y, tx - x) - yaw + np.pi) % (2 * np.pi) - np.pi
+            R.cmd[:] = [0.25, np.clip(1.0 * (ty - y), -0.1, 0.1), np.clip(1.5 * e, -0.4, 0.4)]
+            R.step(self.m, d)
+            self.tick("passage de la porte")
+            if R.fallen(d):
+                raise RuntimeError("chute")
+            if x > p.door_x + p.width + 0.35:
+                n_ok += 1
+                if n_ok > 10:
+                    break
+        R.cmd[:] = 0
+        R.set_right_arm(down)
+
     def run(self):
         p, prm = self.porte, self.prm
         res = dict(scenario="ronde salon -> ouverture porte fermee (v2) -> ronde chambre")
         try:
             self.stand(1.0)
-            for wp in [(2.6, 2.0), (2.6, 3.6), (1.4, 3.6), (2.0, 2.4)]:
-                self.goto(*wp)
+            for wp in [(2.6, 2.0), (2.6, 3.4), (1.4, 3.2), (2.0, 2.4)]:
+                self.nav(*wp)
             self.phase = "approche porte"
             y_grip = p.hinge_y - p.width + 0.065 + prm.gy
             sx, sy = p.door_x - STANDOFF_X + prm.stand_x, y_grip + STANDOFF_Y + prm.stand_y
-            self.goto(sx - 0.4, sy)
+            self.nav(sx - 0.5, sy)
             self.goto(sx, sy, gyaw=0.0, tol=0.025, tmax=25, fin=True)
             self.stand(1.0)
             res["erreur_placement_cm"] = round(100 * float(np.hypot(self.d.qpos[0] - sx, self.d.qpos[1] - sy)), 1)
             res["erreur_cap_deg"] = round(float(np.degrees(yaw_of(self.d.qpos[3:7]))), 1)
             self.phase = "ouverture porte (v2)"
-            r = episode(p, prm, etat=(self.m, self.info, self.d, self.R), hook=lambda t, ph: self.tick(f"porte : {ph}"))
+            r = episode(p, prm, etat=(self.m, self.info, self.d, self.R), hook=lambda t, ph: self.tick(f"porte : {ph}"),
+                        release=False)
             res["porte"] = {k: r[k] for k in ("success", "fell", "max_handle_deg", "max_door_deg", "unlatched")}
             if r["fell"]:
                 raise RuntimeError("chute")
-            self.R.set_right_arm(np.array([0.05, -0.15, 0.0, 1.3, 0, 0, 0]))
-            self.R.grip = 0.0
             self.phase = "passage de la porte"
-            mid = p.hinge_y - p.width / 2
-            self.goto(p.door_x - 0.3, mid, gyaw=0.0, tol=0.08, fin=True, tmax=15)
-            for wp in [(p.door_x + 0.9, mid), (6.6, 2.4)]:
-                self.goto(*wp)
+            self.passage()
+            res["porte_apres_passage_deg"] = round(float(np.degrees(self.d.qpos[self.info["door_q"]])), 1)
             self.phase = "ronde chambre"
-            for wp in [(6.6, 1.9), (7.6, 2.6), (6.2, 3.2)]:
-                self.goto(*wp)
+            for wp in [(6.0, 2.0), (7.6, 2.3), (6.4, 2.6)]:
+                self.nav(*wp)
             self.stand(1.0)
             res["fin"] = "mission terminee"
         except RuntimeError as e:
@@ -204,6 +282,8 @@ class Demo:
         x, y = float(self.d.qpos[0]), float(self.d.qpos[1])
         res["position_finale"] = [round(x, 2), round(y, 2), room_of(x, y)]
         res["duree_s"] = round(self.t, 1)
+        res["contacts_robot_decor"] = [dict(phase=a, partie=b, obstacle=c, pas=n) for (a, b, c), n in
+                                       sorted(self.chocs.items(), key=lambda kv: -kv[1])]
         conf = self.tracker.confirmed()
         res["objets_confirmes"] = [dict(classe=tr.cls, piece=room_of(*tr.xy[:2]), xy=np.round(tr.xy[:2], 2).tolist())
                                    for tr in conf] if conf and hasattr(conf[0], "xy") else [str(c) for c in conf]

@@ -108,12 +108,12 @@ def _handle_frame(m, d, porte, handle_angle=None):
 
 
 def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25, seed=0, trace=False, gros_plan=False, robot_cls=None,
-            etat=None, hook=None):
+            etat=None, hook=None, release=True, scene_kw=None):
     """Joue la séquence sur une porte. Retourne un dict de métriques (et écrit une vidéo si `video`)."""
     t0 = time.time()
     rng = np.random.default_rng(seed)
     if etat is None:
-        m, info = build(porte, visuel=video is not None)
+        m, info = build(porte, visuel=video is not None, **(scene_kw or {}))
         d = mujoco.MjData(m)
         R = (robot_cls or Robot)(m)
     else:                        # démo fusionnée : robot déjà devant la porte (m, info, d, R), pas de remise à zéro
@@ -140,6 +140,8 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
 
     phases = [("stand", 1.0), ("reach", prm.t_reach), ("desc", prm.t_desc), ("close", prm.t_close),
               ("press", prm.t_press), ("push", prm.t_push), ("release", 1.0)]
+    if not release:              # démo fusionnée : la main reste sur la porte, le passage gère le lâcher en marchant
+        phases = phases[:-1]
     T = sum(p[1] for p in phases)
     n = int(round(T / 0.02))
     bounds = np.cumsum([0] + [p[1] for p in phases])

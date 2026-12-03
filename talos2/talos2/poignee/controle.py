@@ -73,6 +73,8 @@ _POL = {}
 
 class Robot:
     HIST = 6
+    FINGERS = RIGHT_FINGERS      # doigts de la main droite pilotés par `grip` (Dex3-1 par défaut)
+    CLOSED = RIGHT_CLOSED
 
     def __init__(self, m: mujoco.MjModel):
         import yaml
@@ -95,7 +97,7 @@ class Robot:
         self.hq = np.array([m.joint(n).qposadr[0] for n in hand])
         self.hd = np.array([m.joint(n).dofadr[0] for n in hand])
         self.hact = np.array([act_j.index(m.joint(n).id) for n in hand])
-        self.rf_idx = np.array([hand.index(n) for n in RIGHT_FINGERS])
+        self.rf_idx = np.array([hand.index(n) for n in self.FINGERS])
         m.dof_armature[self.hd] = 0.001
         m.dof_damping[self.hd] = 0.02
         m.dof_armature[self.dadr] = 0.01
@@ -184,7 +186,7 @@ class Robot:
     def step(self, m, d):
         self._policy(d)
         fing = np.zeros(len(self.hq))
-        fing[self.rf_idx] = self.grip * RIGHT_CLOSED
+        fing[self.rf_idx] = self.grip * self.CLOSED
         for _ in range(10):
             tau_leg = self.kp15 * (self.target15 - d.qpos[self.qadr[:15]]) - self.kd15 * d.qvel[self.dadr[:15]]
             # PD + compensation de gravité / Coriolis (anticipation, comme le contrôleur bras du SDK Unitree)
