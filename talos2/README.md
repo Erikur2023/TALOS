@@ -122,3 +122,26 @@ Le règlement impose de créditer tout élément tiers (sinon disqualification).
 - ONNX Runtime (MIT), ONNX (Apache-2.0), OpenCV (Apache-2.0), SciPy (BSD-3), NumPy (BSD-3), Matplotlib (PSF),
   Pillow (HPND), trimesh (MIT), imageio + imageio-ffmpeg (BSD-2 ; binaire FFmpeg LGPL/GPL).
 - **Ultralytics YOLO n'est pas utilisé** (AGPL-3.0).
+
+## Module poignée
+
+`talos2/poignee/` contient la scène de porte (`scene.py`), les contrôleurs (`controle.py`,
+`controle_v2.py`), le montage Dex5 (`dex5.py`), les séquences (`sequence.py`), la démo
+fusionnée (`fusion.py`) et le tracé des journaux (`courbes.py`). Depuis `talos2/` :
+
+```bash
+python -m pytest -q tests/test_poignee.py tests/test_dex5.py tests/test_fusion_profondeur.py
+python -m talos2.poignee.courbes
+python -m talos2.poignee.fusion --out results/poignee/fusion
+```
+
+Les fichiers `results/poignee/evaluation_100.json` et `evaluation_100_v2.json` rapportent
+respectivement 95/100 et 94/100 ouvertures sur portes inédites, avec 0 chute dans chaque
+campagne. Ces chiffres préexistants ne sont pas des mesures du montage Dex5.
+Le tracé signale les journaux manquants et ne représente que ceux disponibles.
+
+Hypothèses Dex5 de `dex5.py`, à vérifier sur le robot réel : bride à x=0,041 m dans le
+poignet, même orientation que Dex3, centre sur la face −y de la Dex5 ; couple retenu de
+0,93 N·m pour les doigts 2 à 5 dont le fichier Unitree indique zéro ; 16 degrés actifs
+et 4 distaux supposés couplés à 0,9 fois la phalange médiane ; masses et inerties Unitree
+conservées (main 0,98 kg). L'assemblage G1 + Dex5 est une hypothèse du projet.
