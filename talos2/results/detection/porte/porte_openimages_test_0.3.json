@@ -1,0 +1,29 @@
+{
+ "images": 600,
+ "seuil_score": 0.3,
+ "iou": 0.5,
+ "par_classe": {
+  "Door handle": {
+   "precision": 0.13,
+   "rappel": 0.462,
+   "vrais": 60,
+   "faux_positifs": 403,
+   "manques": 70,
+   "objets": 130
+  },
+  "Door": {
+   "precision": 0.231,
+   "rappel": 0.615,
+   "vrais": 480,
+   "faux_positifs": 1598,
+   "manques": 301,
+   "objets": 781
+  }
+ },
+ "latence_ms_mediane": 155.5,
+ "coco_mAP_50_95": 0.256,
+ "coco_mAP_50": 0.363,
+ "onnx": "dfine_s_porte_oi2.onnx",
+ "onnx_sha256": "ba3b00120dc80dd02d349b95b26a0f171e7984d8885e19bceb3e6f9d73093054",
+ "annotations": "test.json"
+}
