@@ -73,6 +73,14 @@ class Params:
     t_push: float = 4.0
     w_rot: float = 0.35        # poids de l'orientation dans l'IK
     ky: float = 0.0            # pas de côté pendant la poussée : vy = ky x dérive latérale de la cible de main (0 = v1)
+    # poussée « main à plat » (episode(plat=True)) : passé l'angle plat_ang, la main lâche la béquille et pousse le
+    # vantail près du chant (poing fermé), en suivant l'arc d'ouverture avec une avance plat_lead, pendant t_plat
+    plat_ang: float = 0.40     # angle de porte où l'on lâche la béquille (rad)
+    plat_dl: float = 0.10      # point d'appui : distance au chant libre, le long du vantail (m)
+    plat_dz: float = 0.0       # point d'appui : hauteur par rapport à la béquille (m)
+    plat_enf: float = 0.02     # enfoncement de la cible dans le vantail (m), pour pousser
+    plat_lead: float = 0.25    # avance de la cible sur l'angle de porte (rad)
+    t_plat: float = 4.0
 
     @staticmethod
     def bornes():
@@ -80,7 +88,9 @@ class Params:
                     gz=(-0.03, 0.04), pitch=(-0.5, 0.5), yaw=(-0.5, 0.5), pre_h=(0.03, 0.12), pre_dx=(-0.08, 0.02), pre_grip=(0.0, 0.8), t_reach=(0.8, 2.5),
                     t_desc=(0.4, 1.5), t_close=(0.3, 1.0), grip=(0.4, 1.0), press=(0.5, 0.9),
                     press_over=(0.0, 0.05), t_press=(0.5, 2.0), lead=(0.05, 0.5), vx=(0.0, 0.3),
-                    t_push=(2.0, 5.0), w_rot=(0.1, 0.6), ky=(0.0, 1.5))
+                    t_push=(2.0, 5.0), w_rot=(0.1, 0.6), ky=(0.0, 1.5),
+                    plat_ang=(0.25, 0.70), plat_dl=(0.04, 0.25), plat_dz=(-0.15, 0.15), plat_enf=(0.0, 0.05),
+                    plat_lead=(0.05, 0.50), t_plat=(2.0, 7.0))
 
     def vec(self):
         return np.array([getattr(self, f.name) for f in fields(self)])
@@ -140,9 +150,37 @@ def _frame_percu(percu, handle_angle, ang_porte):
     return org, Rz @ Rd0 @ rotx(-sg * handle_angle), Rz @ Rd0
 
 
+CHANT_AXE = 0.065    # axe de béquille -> chant libre (m) : valeur courante des serrures, utilisée avec la perception
+
+
+def _plat_percu(percu, dl, dz, enf, ang):
+    """Point d'appui sur le vantail PERÇU (face côté robot), porte fermée puis tournée de `ang` autour de la
+    charnière perçue. Retourne (point, point porte fermée sans enfoncement, normale tournée vers l'ouverture)."""
+    sg = 1.0 if percu["cote"] == "droite" else -1.0
+    n = np.asarray(percu["normale"], float)
+    x = -n
+    y = np.array([-x[1], x[0], 0.0])
+    chant = np.asarray(percu["axe"], float) - sg * y * CHANT_AXE         # la barre pointe vers les gonds (+sg y)
+    p0 = chant + sg * y * dl + np.array([0.0, 0.0, dz])
+    ch = _charniere_percu(percu)
+    Rz = rotz(sg * ang)
+    return ch + Rz @ (p0 + x * enf - ch), p0, Rz @ x
+
+
+def _plat_vrai(m, d, porte, dl, dz, enf, ang_t, dq_):
+    """Même point, sur la vraie porte (entraînement en vérité terrain, comme la séquence d'origine)."""
+    sg = 1.0 if porte.cote == "droite" else -1.0
+    door = m.body("door_leaf").id
+    Rd = d.xmat[door].reshape(3, 3)
+    hinge = d.xpos[door]
+    loc = np.array([-THICK / 2 + enf, -sg * (porte.width - dl), porte.handle_h + dz])
+    Rz = rotz(sg * (ang_t - d.qpos[dq_]))
+    return hinge + Rz @ (Rd @ loc), Rz @ Rd[:, 0]
+
+
 def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25, seed=0, trace=False, gros_plan=False, robot_cls=None,
             etat=None, hook=None, release=True, scene_kw=None, detecte_cle=False, main="droite", aide=False, pm=None,
-            passage=False, percu=None):
+            passage=False, percu=None, plat=False, suivi_arc=False):
     """Joue la séquence sur une porte. Retourne un dict de métriques (et écrit une vidéo si `video`).
     Nouveaux modes (modes.py) : porte à tirer (porte.sens = "tirer"), main="gauche", aide=True (main libre sur le
     vantail), passage=True (franchir la porte après la poussée) ; pm : modes.ParamsModes. Sans eux : séquence
@@ -191,7 +229,7 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
         opt = mujoco.MjvOption()
 
     phases = [("stand", 1.0), ("reach", prm.t_reach), ("desc", prm.t_desc), ("close", prm.t_close),
-              ("press", prm.t_press), ("push", prm.t_push), ("release", 1.0)]
+              ("press", prm.t_press), ("push", prm.t_push + (prm.t_plat if plat else 0.0)), ("release", 1.0)]
     if not release:              # démo fusionnée : la main reste sur la porte, le passage gère le lâcher en marchant
         phases = phases[:-1]
     T = sum(p[1] for p in phases)
@@ -266,7 +304,34 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
             R.cmd[0] = prm.vx * min(1.0, a * 3)
             # repère porte à angle (courant + avance), béquille tenue à `press`
             ang = ang_vu + prm.lead * min(1.0, a * 4)
-            if percu is not None:
+            pl = paume0.get("plat")
+            if plat and pl is None and ang_vu >= prm.plat_ang:
+                pl = paume0["plat"] = dict(t0=t, p=d.site_xpos[R.palm].copy(), ang=ang_vu)
+                res["t_plat"] = round(t, 2)
+            if pl is not None:
+                # main à plat : lâcher (doigts ouverts), recul de 5 cm, poing fermé sur le vantail près du chant
+                tau = t - pl["t0"]
+                R.grip = 0.0 if tau < 0.3 else min(1.0, (tau - 0.3) / 0.5)
+                if percu is not None:
+                    if tau < 0.8:
+                        a_est = pl["ang"]
+                    else:                       # angle vu : paume (en appui) autour de la charnière perçue
+                        _, p0, _ = _plat_percu(percu, prm.plat_dl, prm.plat_dz, 0.0, 0.0)
+                        ch = _charniere_percu(percu)
+                        v, v0 = d.site_xpos[R.palm][:2] - ch[:2], p0[:2] - ch[:2]
+                        a_est = sg * float(np.arctan2(v[1], v[0]) - np.arctan2(v0[1], v0[0]))
+                        a_est = float((a_est + np.pi) % (2 * np.pi) - np.pi)
+                    pt, _, xr = _plat_percu(percu, prm.plat_dl, prm.plat_dz, prm.plat_enf, a_est + prm.plat_lead)
+                else:
+                    pt, xr = _plat_vrai(m, d, porte, prm.plat_dl, prm.plat_dz, prm.plat_enf,
+                                        float(d.qpos[dq_]) + prm.plat_lead, dq_)
+                if tau < 0.8:
+                    s2 = 0.5 - 0.5 * np.cos(np.pi * tau / 0.8)
+                    p_t = pl["p"] * (1 - s2) + (pt - xr * (0.05 + prm.plat_enf)) * s2
+                else:
+                    p_t = pt
+                target = (p_t, paume0.get("Rlast", Rg))
+            elif percu is not None:
                 org, Rh2, _ = _frame_percu(percu, prm.press, ang)
                 target = (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over])), Rh2 @ Rg)
             else:
@@ -276,7 +341,26 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
                 org, Rh2, _ = _handle_frame(m, d, porte, handle_angle=prm.press)
                 p = hinge + Rz @ (org + Rh2 @ (g_local - np.array([0, 0, prm.press_over])) - hinge)
                 target = (p, Rz @ Rh2 @ Rg)
-            if prm.ky > 0.0:
+            if pl is None:
+                paume0["Rlast"] = target[1]
+            if prm.ky > 0.0 and suivi_arc:
+                # le bassin accompagne le vantail : il garde sa pose relative à la porte et tourne avec elle autour
+                # de la charnière (estimée : percu ; sinon corps du vantail), cap compris ; asservissement en vitesse
+                Rp = d.xmat[m.body("pelvis").id].reshape(3, 3)
+                yaw = float(np.arctan2(Rp[1, 0], Rp[0, 0]))
+                ch = _charniere_percu(percu)[:2] if percu is not None else d.xpos[m.body("door_leaf").id][:2].copy()
+                if "b0" not in paume0:
+                    paume0["b0"] = (d.qpos[:2].copy(), yaw)
+                b0, yaw0 = paume0["b0"]
+                ang_b = max(0.0, ang - prm.lead * 0.5)
+                Rz2 = rotz(sg * ang_b)[:2, :2]
+                but = ch + Rz2 @ (b0 - ch)
+                e = Rp[:2, :2].T @ (but - d.qpos[:2])
+                eyaw = float((yaw0 + sg * ang_b - yaw + np.pi) % (2 * np.pi) - np.pi)
+                R.cmd[0] = float(np.clip(prm.vx * 0.3 + prm.ky * e[0], -0.1, 0.3))
+                R.cmd[1] = float(np.clip(prm.ky * e[1], -0.2, 0.2))
+                R.cmd[2] = float(np.clip(prm.ky * eyaw, -0.4, 0.4))
+            elif prm.ky > 0.0:
                 # la béquille part vers les gonds quand la porte s'ouvre : le robot suit par un pas de côté
                 Rp = d.xmat[m.body("pelvis").id].reshape(3, 3)
                 ylat = float(Rp[:2, 1] @ (target[0][:2] - d.qpos[:2]))
@@ -288,7 +372,7 @@ def episode(porte: Porte, prm: Params, video=None, cam_w=640, cam_h=480, fps=25,
             if a > 0.4:
                 R.set_right_arm(R.arm_tgt[7:] * 0.97 + 0.03 * np.array([0.05, -0.15, 0.0, 1.3, 0, 0, 0]))
         if target is not None:
-            q, err = R.ik(m, d, target[0], target[1], w_rot=prm.w_rot)
+            q, err = R.ik(m, d, target[0], target[1], w_rot=0.05 if paume0.get("plat") else prm.w_rot)
             R.set_right_arm(q)
             if name in ("press", "push"):
                 res["ik_err_max"] = max(res["ik_err_max"], err)
