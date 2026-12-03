@@ -257,7 +257,7 @@ def _presentation_dressing(spec, P, W, H):
         lamp.diffuse = [0.50, 0.45, 0.36]
 
 
-def build(seed=0, plan=None, cam_w=CAM_W, cam_h=CAM_H, look="sim", arms_down=None):
+def build(seed=0, plan=None, cam_w=CAM_W, cam_h=CAM_H, look="sim", arms_down=None, extras=None):
     """Batiment + G1 12 ddl + camera tete. plan=None : plan fixe (16 x 12 m) dont la graine fait varier les objets ;
     sinon un Plan (ex. housegen.random_plan). look="presentation" : textures photo CC0 (parquet, carrelage, platre),
     ombres et anticrenelage pour les videos de demo ; le rendu par defaut "sim" (resultats publies) ne change pas.
@@ -380,6 +380,8 @@ def build(seed=0, plan=None, cam_w=CAM_W, cam_h=CAM_H, look="sim", arms_down=Non
         shift[mid] = (x - x0n, y - y0n)
         objects.append(GTObject(name, mid, MODELS.get(mid), np.array([gx, gy]), z, np.array([fx, fy, hi[2] - lo[2]]),
                                 room_of(gx, gy)))
+    if extras is not None:            # ajouts d'une demo (porte articulee, replique...) : extras(spec, objects, cache)
+        extras(spec, objects, cache)
     m = spec.compile()
     return Building(model=m, plan=P, objects=objects)
 

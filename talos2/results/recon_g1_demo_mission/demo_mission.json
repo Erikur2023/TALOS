@@ -1,0 +1,30 @@
+{
+ "commande": "python -m talos2.recon_g1.demo_mission",
+ "chute": false,
+ "alerte": {
+  "t_s": 10.8,
+  "classe": "arme a feu (replique)",
+  "priorite": "P1",
+  "detection": "SIMULEE (verite terrain ; detecteur d'armes en cours d'entrainement)",
+  "piece": "salon",
+  "position_objet": [
+   3.0,
+   2.0
+  ],
+  "position_robot": [
+   2.97,
+   4.22
+  ],
+  "distance_sol_m": 2.22,
+  "yolox_coco_sur_replique": [
+   {
+    "classe": "airplane",
+    "score": 0.7
+   }
+  ]
+ },
+ "porte_ouverture_max_deg": 77.9,
+ "duree_s": 14.84,
+ "replique": "Quaternius, Ultimate Gun Pack (CC0), https://opengameart.org/content/low-poly-guns-pack",
+ "note": "trajet par points de passage fixes ; detection de la replique simulee"
+}
