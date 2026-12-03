@@ -108,10 +108,18 @@ Le règlement impose de créditer tout élément tiers (sinon disqualification).
   `deploy/pre_train/g1/motion.pt`, boucle et gains de `deploy_mujoco.py` + `configs/g1.yaml` (réécrits en classe dans
   `talos2/mujoco_g1/g1_policy.py`). Clonés à part, non redistribués.
 - **MuJoCo** (Google DeepMind, Apache-2.0) : simulation, rendu caméra, rayons LiDAR.
+- **MuJoCo Warp** (`mujoco-warp`, Google DeepMind et NVIDIA, Apache-2.0, https://github.com/google-deepmind/mujoco_warp)
+  et **NVIDIA Warp** (`warp-lang`, Apache-2.0) : simulation de la scène de porte en lot sur GPU pour l'entraînement
+  (`talos2/poignee/gpu`). **PyTorch** (BSD-3) : contrôleur et politiques GR00T exécutés en lot sur GPU.
 - **YOLOX** (Megvii-BaseDetection, Apache-2.0, https://github.com/Megvii-BaseDetection/YOLOX) : poids ONNX officiels
   `yolox_s` / `yolox_m` (release 0.1.1rc0, SHA-256 épinglé dans `recon_g1/fetch.py`) ; pré- et post-traitement réécrits
   d'après `yolox/data/data_augment.py` et `yolox/utils/demo_utils.py`. Poids entraînés sur **COCO 2017** (annotations
   CC BY 4.0).
+- **NVIDIA GR00T-WholeBodyControl** (https://github.com/NVlabs/GR00T-WholeBodyControl ; code Apache-2.0, poids
+  NVIDIA Open Model License) : politiques ONNX « Balance » et « Walk » des jambes et de la taille, configuration
+  `g1_gear_wbc.yaml` (module `talos2/poignee`). Cloné à part dans `$TALOS_EXT`, non redistribué.
+- **unitree_rl_gym, modèle `g1_29dof_with_hand.xml`** (Unitree, BSD-3) : G1 29 ddl avec mains Dex3-1 (module poignée).
+- **mjlab** (BSD-3) : semelles en capsules (7 par pied) reprises pour le contact des pieds (module poignée).
 - **Poly Haven** (https://polyhaven.com), **CC0** : mobilier, objets et textures des scènes ; liste et liens dans
   `assets/recon/CREDITS.md`.
 - ONNX Runtime (MIT), ONNX (Apache-2.0), OpenCV (Apache-2.0), SciPy (BSD-3), NumPy (BSD-3), Matplotlib (PSF),
@@ -140,3 +148,26 @@ sur les cartes LiDAR réelles. Aucun composant tiers supplémentaire n'est néce
 dossier de mission. La carte et les images présentes sont intégrées au HTML ; une image absente
 est signalée. La trajectoire est celle déjà dessinée sur `carte.png` par la mission. Les alertes
 proviennent des événements existants et ne constituent pas une nouvelle détection.
+
+## Module poignée
+
+`talos2/poignee/` contient la scène de porte (`scene.py`), les contrôleurs (`controle.py`,
+`controle_v2.py`), le montage Dex5 (`dex5.py`), les séquences (`sequence.py`), la démo
+fusionnée (`fusion.py`) et le tracé des journaux (`courbes.py`). Depuis `talos2/` :
+
+```bash
+python -m pytest -q tests/test_poignee.py tests/test_dex5.py tests/test_fusion_profondeur.py
+python -m talos2.poignee.courbes
+python -m talos2.poignee.fusion --out results/poignee/fusion
+```
+
+Les fichiers `results/poignee/evaluation_100.json` et `evaluation_100_v2.json` rapportent
+respectivement 95/100 et 94/100 ouvertures sur portes inédites, avec 0 chute dans chaque
+campagne. Ces chiffres préexistants ne sont pas des mesures du montage Dex5.
+Le tracé signale les journaux manquants et ne représente que ceux disponibles.
+
+Hypothèses Dex5 de `dex5.py`, à vérifier sur le robot réel : bride à x=0,041 m dans le
+poignet, même orientation que Dex3, centre sur la face −y de la Dex5 ; couple retenu de
+0,93 N·m pour les doigts 2 à 5 dont le fichier Unitree indique zéro ; 16 degrés actifs
+et 4 distaux supposés couplés à 0,9 fois la phalange médiane ; masses et inerties Unitree
+conservées (main 0,98 kg). L'assemblage G1 + Dex5 est une hypothèse du projet.
