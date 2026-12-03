@@ -1,0 +1,166 @@
+{
+ "base_s": {
+  "graines": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "total": {
+   "objets_poses": 129,
+   "objets_trouves": 109,
+   "faux_positifs": 61,
+   "chutes": 0
+  },
+  "rappel": 0.845,
+  "precision": 0.641,
+  "contacts": 2,
+  "blocages": 2
+ },
+ "eq_s": {
+  "graines": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "total": {
+   "objets_poses": 129,
+   "objets_trouves": 112,
+   "faux_positifs": 61,
+   "chutes": 0
+  },
+  "rappel": 0.868,
+  "precision": 0.647,
+  "contacts": 7,
+  "blocages": 0
+ },
+ "base_m": {
+  "graines": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "total": {
+   "objets_poses": 129,
+   "objets_trouves": 122,
+   "faux_positifs": 63,
+   "chutes": 0
+  },
+  "rappel": 0.946,
+  "precision": 0.659,
+  "contacts": 2,
+  "blocages": 2
+ },
+ "eq_m": {
+  "graines": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "total": {
+   "objets_poses": 129,
+   "objets_trouves": 121,
+   "faux_positifs": 66,
+   "chutes": 0
+  },
+  "rappel": 0.938,
+  "precision": 0.647,
+  "contacts": 7,
+  "blocages": 0
+ },
+ "base_h12": {
+  "graines": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "total": {
+   "objets_poses": 330,
+   "objets_trouves": 301,
+   "faux_positifs": 140,
+   "chutes": 0
+  },
+  "rappel": 0.912,
+  "precision": 0.683,
+  "contacts": 15,
+  "blocages": 1
+ },
+ "eq_h18": {
+  "graines": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17
+  ],
+  "total": {
+   "objets_poses": 494,
+   "objets_trouves": 442,
+   "faux_positifs": 245,
+   "chutes": 0
+  },
+  "rappel": 0.895,
+  "precision": 0.643,
+  "contacts": 13,
+  "blocages": 0
+ },
+ "eq_h12": {
+  "graines": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "total": {
+   "objets_poses": 330,
+   "objets_trouves": 292,
+   "faux_positifs": 153,
+   "chutes": 0
+  },
+  "rappel": 0.885,
+  "precision": 0.656,
+  "contacts": 5,
+  "blocages": 0
+ }
+}
