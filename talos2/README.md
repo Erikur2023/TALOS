@@ -117,3 +117,46 @@ Le règlement impose de créditer tout élément tiers (sinon disqualification).
 - ONNX Runtime (MIT), ONNX (Apache-2.0), OpenCV (Apache-2.0), SciPy (BSD-3), NumPy (BSD-3), Matplotlib (PSF),
   Pillow (HPND), trimesh (MIT), imageio + imageio-ffmpeg (BSD-2 ; binaire FFmpeg LGPL/GPL).
 - **Ultralytics YOLO n'est pas utilisé** (AGPL-3.0).
+
+---
+
+## Équilibre, arrêt stable et manipulation porte 29 ddl (`g1-equilibre`)
+
+Améliorations autonomes vérifiées en physique pure MuJoCo ($g = -9{,}81\text{ m/s}^2$, `xfrc_applied = 0` hors impulsions calibrées, $F_N / (mg) \approx 1{,}00$) :
+
+### 1. Mode « arrêt stable » 12 ddl (`talos2/mujoco_g1/g1_policy.py`)
+
+`G1Walker(stable_stand=True)` (activé par défaut, désactivable via `TALOS_G1_STAND=0`) supprime le piétinement à vide (`1,25 Hz`) lorsque `cmd = [0, 0, 0]` en basculant en rampe lissée (`0,25 s`) vers une posture statique à double appui avec asservissement PI aux chevilles (gravité projetée + gyro `w_filt`) et réflexe immédiat de reprise de marche sur perturbation (`python -m talos2.equilibre.bench --procs 8 --out results/equilibre_bench.json`, 97,8 s) :
+
+| Métrique (12 ddl `motion.pt`) | Référence (`stable_stand=False`) | **Piste 1 (`stable_stand=True`)** |
+|---|---:|---:|
+| Dérive à l'arrêt plat $0^\circ$ ($30\text{ s}, n=5$) | 0,0249 m/s (`1,25 Hz`, 10 % double) | **0,0005 m/s** (`0,00 Hz`, 100 % double, $F_N/mg = 0{,}9998$) |
+| Dérive à l'arrêt pente $3^\circ / 5^\circ / 8^\circ$ ($n=5$) | 0,0607 / 0,1085 / 0,1901 m/s | **0,0012 / 0,0020 / 0,0033 m/s** (`0/5` chute) |
+| Charge rigide `2 kg` aux mains (`arms_down`) plat / $5^\circ$ | 0,0235 / 0,1304 m/s | **0,0006 / 0,0030 m/s** |
+| Arrêt net depuis `0,45 m/s` ($0^\circ$ et descente $-5^\circ$, $n=3$) | $0^\circ$ : `0,193 / 0,208 m` · $-5^\circ$ : `0,468 / 0,734 m` | **$0^\circ$ : `0,171 / 0,176 m` · $-5^\circ$ : `0,245 / 0,259 m`** |
+
+### 2. Non-régression sur 30 missions `recon_g1` (`--no-video`, `G1Walker(stable_stand=True)`)
+
+Résumé enregistré dans [`results/recon_g1_equilibre_check.json`](results/recon_g1_equilibre_check.json) :
+
+| Suite (`recon_g1.mission --no-video`) | Missions | Objets trouvés | Rappel | Précision | Chutes | Blocages |
+|---|---:|---:|---:|---:|---:|---:|
+| Plan fixe YOLOX-S (`seeds 0..5`) | 6 | **112 / 129** (réf. 109) | **86,8 %** | 64,7 % | **0 / 6** | **0 / 6** |
+| Plan fixe YOLOX-M (`seeds 0..5`) | 6 | 121 / 129 (réf. 122) | 93,8 % | 64,7 % | **0 / 6** | **0 / 6** |
+| Maisons aléatoires (`--houses --seeds 0..17`) | 18 | 442 / 494 | 89,5 % | 64,3 % | **0 / 18** | **0 / 18** |
+| **Total** | **30** | **675 / 752** | **89,8 %** | **64,4 %** | **0 / 30** | **0 / 30** |
+
+### 3. Étude G1 29 ddl + mains Dex3-1 et banc porte articulée (`talos2/equilibre/`)
+
+Sur `g1_29dof_with_hand.xml` (44 articulations, semelles capsules $18{,}6 \times 5{,}4\text{ cm}$, doigts Dex3-1 en PD avec `dof_armature=0,001, dof_damping=0,02`), comparaison de trois politiques publiques 29 ddl :
+- **Poussées $45\text{ N}\cdot\text{s}$ (8 directions)** : **0/8 chute** à l'arrêt et en marche pour `unitree_mjlab`, `holo_g1` et `gr00t_wbc` (contre `>50 %` de chutes sur 12 ddl).
+- **Manipulation bimanuelle de porte articulée** (béquille à ressort + pêne mécanique + vantail 5–8 kg, 6 scénarios perturbés `door_x ∈ [0,40..0,44]`, `door_yaw ∈ [-3°..+3°]`) :
+  - `unitree_mjlab` et `holo_g1` (couplées corps entier) : 6/6 chutes dès l'asservissement PD des bras.
+  - **`gr00t_wbc` (découplée)** : **0/6 chute**, **5/6 ouvertures franches de `85,1°` à `90,4°`** (rétractation du pêne `-33,6 .. -40,5 mm`), blocage honnête à `-26,3 mm` / `0,3°` sur le cas raide `k_h=4,0 Nm/rad, 8 kg`.
+
+### Crédits tiers supplémentaires (banc 29 ddl)
+
+Politiques externes chargées localement via `TALOS_EXT` (non redistribuées dans le dépôt) :
+- **`unitree_rl_mjlab`** (Unitree Robotics, Apache-2.0) : politique G1 29 ddl (`velocity/v0/policy.onnx`).
+- **GR00T-WholeBodyControl** (`decoupled_wbc`, NVIDIA, Apache-2.0) : contrôleur découplé `GR00T-WholeBodyControl-Walk.onnx` (15 ddl bas du corps + bras PD).
+- **Holosoma** (Amazon FAR / Stanford, Apache-2.0) : politique locomotion `fastsac_g1_29dof.onnx`.
