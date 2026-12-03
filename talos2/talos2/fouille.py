@@ -53,6 +53,31 @@ def _module_existe(nom):
         return False
 
 
+def _ajouter_reference(grille_path: str, maison: int) -> str:
+    """Ajoute à grille.npz la clé `reference_libre` (sol libre du VRAI plan housegen, rasterisé sur la même grille),
+    lue par recon_g1.pieces pour la seule mesure de couverture du rapport. Jamais utilisée par le robot."""
+    import numpy as np
+    from .recon_g1 import housegen
+    from .recon_g1.building import WALL_T, _wall_segments
+    z = dict(np.load(grille_path, allow_pickle=False))
+    if "reference_libre" in z:
+        return "deja presente"
+    plan = housegen.random_plan(maison)
+    res, org = float(z["resolution"]), np.asarray(z["origine"], float)
+    shape = z["seen"].shape
+    x, y = np.meshgrid(org[0] + (np.arange(shape[0]) + .5) * res, org[1] + (np.arange(shape[1]) + .5) * res,
+                       indexing="ij")
+    libre = (x > 0) & (x < plan.W) & (y > 0) & (y < plan.H)
+    for x0, y0, x1, y1, doors in plan.walls:          # même rastérisation que recon_g1/eval_rooms.py (Yurii)
+        for centre, demi, d in _wall_segments(x0, y0, x1, y1, doors):
+            le_long = (x - centre[0]) * d[0] + (y - centre[1]) * d[1]
+            travers = (x - centre[0]) * -d[1] + (y - centre[1]) * d[0]
+            libre &= ~((abs(le_long) <= demi) & (abs(travers) <= WALL_T / 2))
+    z["reference_libre"] = libre
+    np.savez_compressed(grille_path, **z)
+    return f"ajoutee ({int(libre.sum())} cases libres dans le plan)"
+
+
 def fouiller(maison: int, out: str, tmax: float = 1500.0, detecteur: str = "yolox_s", pose: str = "slam",
              video: bool = True) -> dict:
     out = os.path.abspath(out)
@@ -96,6 +121,10 @@ def fouiller(maison: int, out: str, tmax: float = 1500.0, detecteur: str = "yolo
     elif not _module_existe("talos2.recon_g1.pieces"):
         res["etapes"]["pieces"] = "sautee : module recon_g1.pieces pas encore disponible (Yurii)"
     else:
+        try:
+            res["etapes"]["reference_couverture"] = _ajouter_reference(grille, maison) + " : rapport seulement"
+        except Exception as e:             # la couverture reste « non disponible », le reste continue
+            res["etapes"]["reference_couverture"] = f"echec : {e!r}"
         _log("2/4 pieces")
         code = _python(["-m", "talos2.recon_g1.pieces", seed_dir])
         res["etapes"]["pieces"] = "ok" if code == 0 else f"echec (code {code})"
