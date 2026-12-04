@@ -187,23 +187,31 @@ python -m talos2.poignee.evaluation_crochet --variante physique --graine0 400000
 python -m talos2.poignee.enrouleur_physique --graine 40000019
 ```
 
-Corde élastique (5 kN/m, nylon de ~2 m) et contacts de corde « durs » (30 kN/m) ; demi-tour vers l'abri toujours
-par la gauche, treuil en roue libre pendant le demi-tour (par la droite, la corde passait entre les jambes et
-s'enfonçait jusqu'à 3,8 cm dans la jambe pendant la traction).
-Au départ et pendant l'approche, la corde pend (ressort de rappel 0,5 N, 5 cm de mou) sans s'étaler au sol ;
-une fois le crochet lâché, elle file librement (40 cm de mou) pendant le recul.
-Résultat (`results/poignee/enrouleur_physique/evaluation/evaluation.json`) : crochet posé 14/15, porte
-déverrouillée 7/15, ouverte d'au moins 15° 4/15, 0 chute, crochet ramené au boîtier 14/15, repris en main par
-l'outil 0/15. Enfoncement de la corde dans le robot : 4 mm au plus, sauf pendant la reprise au boîtier (bras contre
-corde, jusqu'à 1,4 cm). La béquille ne s'abaisse jamais plus de 0,1 s sans contact (inertie après le départ du
-crochet). Même commande avec `--variante hanche` (ancien modèle tendon) :
+Séquence : pose du crochet sur la béquille (à 4,5 cm au moins de son bout), demi-tour toujours par la gauche (par la
+droite, la corde passait entre les jambes), marche jusqu'à 0,8 m de la porte, puis le treuil-bloqueur de la cheville
+se ferme et c'est le ROBOT qui tire en marchant, à vitesse réglée sur la tension (visée 80 N), la cheville guidée
+vers la racine de la béquille. Le bloqueur a un amortisseur (ressort 500 N/m, 30 N·s/m, embrayage à 110 N) qui
+lisse les à-coups des pas. Récupération : l'enrouleur du bassin ramène le crochet au boîtier.
+Physique de la corde : liaisons entre segments et brin du treuil rigides (au départ, une raideur « absolue » était
+multipliée par la masse d'un segment de 4 g, et la corde s'étirait comme un élastique : +34 cm de brin et +10 cm
+de liaisons sous 50 N) ; allongement du nylon (5 kN/m) calculé à part. Pieds solides pour la corde (le G1 n'a que
+des sphères sous la semelle : la corde traversait le pied dessiné). Ressorts de rappel de la bobine = forces
+constantes (0,5 N au départ : la corde pend sans s'étaler au sol ; 40 cm de mou après le lâcher, pour le recul).
+Résultat (`results/poignee/enrouleur_physique/evaluation/evaluation.json`) : crochet posé 13/15, porte
+déverrouillée 10/15, ouverte d'au moins 15° 7/15 (médiane 93°), 0 chute, crochet ramené au boîtier 13/15, repris
+en main par l'outil 1/15. Enfoncement de la corde dans le sol, la porte et le robot : 4 mm au plus (son rayon).
+La béquille ne s'abaisse jamais plus de 0,12 s sans contact. Échecs : 2 crochets mal posés, 3 crochets perdus
+pendant le demi-tour (traînés par la corde), 3 crochets qui glissent vers le bout de la béquille quand elle
+s'incline. Même commande avec `--variante hanche` (ancien modèle tendon) :
 `results/poignee/enrouleur/evaluation_hanche/evaluation.json`. La reprise en main reste à revoir : sous le boîtier,
 le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un support qui le présente à l'endroit.
 
-La béquille ne s'abaisse que si la corde tire VERS LE BAS (treuil à la cheville : ~33° sous l'horizontale) :
+La béquille ne s'abaisse que si la corde tire VERS LE BAS (treuil à la cheville) :
 `python -m talos2.poignee.essai_angle_traction` (crochet posé, robot retiré, 60 N, mêmes 15 portes) -> traction
 horizontale : béquille au-delà du seuil de déverrouillage 0/15 (médiane 0°) ; 35° vers le bas : 15/15 (médiane
 44,6°) ; 60° : 15/15 (`results/poignee/enrouleur_physique/angle_traction.json`).
+
+Composants tiers de la détection :
 - **D-FINE** (Peterande, Apache-2.0, https://github.com/Peterande/D-FINE, commit 956d170) : détecteur D-FINE-S affiné
   (`talos2/detection/`), backbone HGNetV2-B0 initialisé avec les poids ImageNet publiés par D-FINE ; aucun poids
   COCO ni Objects365. Code D-FINE cloné à part, non redistribué.
