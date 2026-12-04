@@ -21,6 +21,13 @@ import mujoco
 import numpy as np
 
 from .enrouleur_physique import RobotPhysique as RobotOutil, scene_kw_physique as scene_kw, BRAS_REPOS, SEG, MOU_RECUL
+from .enrouleur_physique import F_TRACTION
+
+V_MARCHE = float(__import__("os").environ.get("ENR_V_MARCHE", 0.25))
+SIGNE_LAT = float(__import__("os").environ.get("ENR_SIGNE_LAT", 1.0))
+V_LAT = float(__import__("os").environ.get("ENR_V_LAT", 0.25))
+F_CIBLE = float(__import__("os").environ.get("ENR_F_CIBLE", 110.0))   # N, tension visée en marchant
+DECALAGE_RACINE = float(__import__("os").environ.get("ENR_DEC", 0.25))   # m, cheville vers la racine de la béquille
 
 import os as _os
 BRAS_PRET = np.array([float(v) for v in _os.environ.get("BRAS_PRET", "0.05,-0.3,0,1.3,0,0,0").split(",")])
@@ -131,6 +138,10 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
     rend = cam = None
     if video is not None:
         rend = mujoco.Renderer(m, cam_h, cam_w)
+        # sol sans reflet : le reflet de la corde « sous » le sol faisait croire qu'elle le traversait
+        mf = m.geom_matid[m.geom("floor").id]
+        if mf >= 0:
+            m.mat_reflectance[mf] = 0.0
         cam = mujoco.MjvCamera()
         cam.lookat[:] = [porte.door_x - 1.0, pt0[1], 0.8]
         cam.distance, cam.azimuth, cam.elevation = 3.6, 25, -22
@@ -315,18 +326,34 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             R.c["height_cmd"] = prm.accroupi
             for _ in range(50):
                 pas("accroupi")
-        # --- traction à distance par l'enrouleur motorisé, pieds plantés, puis récupération du crochet
-        R.enrouleur("traction")
-        ouvert_t = None
-        for _ in range(int(10 / 0.02)):
-            R.cmd[:] = 0
+        # --- traction : le treuil-bloqueur de la cheville bloque la corde et le ROBOT tire en marchant (dos à la
+        # porte, vers l'avant). Avant : le treuil enroulait la corde, robot immobile (la corde bougeait seule).
+        # Plus la corde est tendue, plus il ralentit (il s'arrête à F_TRACTION, où le bloqueur patine)
+        R.enrouleur("bloque")
+        ouvert_t, x0 = None, d.qpos[:2].copy()
+        # guidage latéral : la cheville qui tire reste dans l'axe du crochet, décalée vers la RACINE de la béquille
+        # (sinon la traction en biais fait glisser le crochet vers le bout de la béquille, d'où il tombe)
+        s_tr, cb_ = R.sortie_site["treuil"], m.body("crochet").id
+        y_racine = float(d.xpos[handle_b][1])
+        cote_racine = float(np.sign(y_racine - d.xpos[cb_][1])) or 1.0
+        for _ in range(int(14 / 0.02)):
             f = R.tension_corde(m, d)
             res["tension_max_N"] = max(res["tension_max_N"], f)
             if ouvert_t is None and np.degrees(d.qpos[dq]) > 25.0:
                 ouvert_t = t[0]
             if ouvert_t is not None and t[0] - ouvert_t > 0.6:
                 break
-            pas("traction a distance")
+            yaw = _yaw(d.qpos[3:7])
+            e_cap = (np.pi - yaw + np.pi) % (2 * np.pi) - np.pi
+            v = V_MARCHE * float(np.clip((F_CIBLE - f) / 30.0, 0.0, 1.0))     # s'arrête à la tension visée
+            ey_w = float(d.xpos[cb_][1]) + cote_racine * DECALAGE_RACINE - float(d.site_xpos[s_tr][1])
+            v_lat = float(np.clip(SIGNE_LAT * 1.5 * (np.cos(yaw) * ey_w), -V_LAT, V_LAT))   # y monde -> y robot (cap ~ pi)
+            R.cmd[:] = [v, v_lat, np.clip(1.5 * e_cap, -0.3, 0.3)]
+            pas("traction en marchant")
+        R.cmd[:] = 0
+        res["marche_traction_m"] = round(float(np.linalg.norm(d.qpos[:2] - x0)), 2)
+        for _ in range(25):
+            pas("arret")
         # --- récupération : la gaine s'ouvre, l'enrouleur du bassin ramène le crochet (corde physique) jusqu'à
         # son boîtier ; le bras va chercher le crochet ; le verrou ne se ferme que si le crochet est dans l'outil
         R.ouvrir_renvoi(m, d)

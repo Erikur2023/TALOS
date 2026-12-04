@@ -39,11 +39,21 @@ F_REMBOB, V_REMBOB, F_COINCE, T_COINCE = 25.0, 0.3, 120.0, 3.0
 TOL_PRISE_M, TOL_PRISE_DEG = 0.025, 35.0
 # élasticité de la corde (nylon : quelques % sous 150 N sur ~2 m, soit ~5 kN/m), portée par le brin du treuil ; une
 # corde infiniment raide donnait des à-coups de plusieurs centaines de N qui arrachaient le crochet
-K_CORDE, B_CORDE = 5000.0, 100.0
+K_CORDE = 5000.0
+# contraintes de la corde (liaisons entre segments, brin du treuil) RIGIDES : une raideur « absolue » (solref
+# négatif) est en fait multipliée par la masse effective (4 g par segment) -> la corde s'allongeait comme un
+# élastique (brin +34 cm et liaisons +10 cm sous 50 N). Ici : constante de temps 2 pas de calcul, impédance 0,99+ ;
+# l'allongement réel (nylon, ~5 kN/m) et l'amortisseur du bloqueur sont calculés explicitement par le moteur
+SOLREF_RIGIDE = [0.004, 1.0]
+SOLIMP_RIGIDE = [0.99, 0.9999, 0.001, 0.5, 2.0]
 F_TENDU, V_TENDU = 1.0, 0.5
+# amortisseur du treuil-bloqueur (ressort en série avec la corde) : sans lui, chaque pas de la cheville donnait un
+# à-coup > F_TRACTION, le bloqueur patinait et la corde ressortait (2,5 m de marche, 45 N au plus)
+K_AMORT = float(os.environ.get("ENR_K_AMORT", 500.0))
+B_AMORT = float(os.environ.get("ENR_B_AMORT", 30.0))
 F_LIBRE = 0.5
-MOU_RECUL = 0.40                          # crochet posé : la corde file librement (elle traîne au sol pendant le
-                                          # recul ; tendue entre crochet et cheville, son poids le faisait basculer)               # corde tendue (recul a l'abri) : 1 N, 0,5 m/s
+MOU_RECUL = float(os.environ.get("ENR_MOU_RECUL", 0.40))  # crochet posé : un peu de mou pendant le recul (corde
+                                          # tendue entre crochet et cheville : son poids faisait basculer le crochet)
 MOU_LIBRE = 0.05                          # m de mou en roue libre : la corde pend, elle ne s'étale pas au sol
 # bras droit au repos : l'ancienne pose (0,05 ; -0,15 ; 0 ; 1,3) mettait le poignet DANS le boîtier d'enrouleur et le
 # crochet tenu 4 cm dans la cuisse ; celle-ci laisse >= 5 cm entre bras + crochet et bassin, cuisse, boîtier
@@ -82,6 +92,13 @@ def robot_spec_physique(forme="n"):
     s.body("right_ankle_roll_link").add_geom(name="treuil_bloqueur", type=box, pos=[0.02, -0.055, 0.0],
                                              size=[0.03, 0.018, 0.022], mass=0.15, rgba=noir, contype=4, conaffinity=1)
     s.body("right_ankle_roll_link").add_site(name="sortie_treuil", pos=[0.02, -0.085, 0.0], size=[0.004, 0, 0])
+    # pieds : le G1 n'a pour collision que 7 sphères sous chaque semelle ; le pied dessiné (maillage) ne touchait rien
+    # et la corde le traversait. Boîte englobant le maillage du pied, en contact avec la corde SEULEMENT
+    # (contype 0 / conaffinity 2 : ni sol ni robot, la marche n'est pas modifiée), sans masse.
+    for cote in ("left", "right"):
+        s.body(f"{cote}_ankle_roll_link").add_geom(name=f"{cote}_pied_corde", type=box, pos=[0.038, 0.0, -0.0055],
+                                                   size=[0.104, 0.038, 0.0295], density=0.0, contype=0,
+                                                   conaffinity=2, group=3, rgba=[0, 0, 0, 0])
     # gaine le long de la jambe (dessin : la corde qu'elle contient est dans le stock)
     g = s.add_tendon(name="gaine", width=0.007, rgba=[0.15, 0.15, 0.15, 1])
     for w in ("sortie_treuil", "guide_genou", "sortie_enrouleur"):
@@ -94,23 +111,24 @@ def robot_spec_physique(forme="n"):
         # contype 2 / conaffinity 1 : contacts avec tout le décor et le robot, pas entre segments (calcul)
         b.add_geom(name=f"corde_{i}_g", type=mujoco.mjtGeom.mjGEOM_CAPSULE, fromto=[-SEG / 2, 0, 0, SEG / 2, 0, 0],
                    size=[RAYON, 0, 0], mass=MASSE, rgba=jaune, friction=[0.8, 0.005, 0.0001], condim=3,
-                   contype=2, conaffinity=1, priority=1, solref=[-30000.0, -100.0])
+                   contype=2, conaffinity=1, priority=1, solref=SOLREF_RIGIDE,
+                   solimp=[0.95, 0.99, 0.001, 0.5, 2.0])
         # contact « dur » en absolu (30 kN/m) : avec la raideur par défaut, relative à la masse (4 g par segment),
         # un bras ou une jambe enfonçait la corde de 1 à 2 cm dans le robot
         b.add_site(name=f"corde_{i}_b", pos=[SEG / 2, 0, 0], size=[0.002, 0, 0])
         if i:
             e = _eq(s, mujoco.mjtEq.mjEQ_CONNECT, f"corde_{i - 1}", f"corde_{i}", f"corde_eq_{i}",
                     [SEG / 2, 0, 0, -SEG / 2, 0, 0])
-            e.solref = [-100000.0, -300.0]
+            e.solref, e.solimp = SOLREF_RIGIDE, SOLIMP_RIGIDE
         _eq(s, mujoco.mjtEq.mjEQ_WELD, "pelvis", f"corde_{i}", f"corde_stock_{i}",
             [0, 0, 0] + STOCK_POS + [1, 0, 0, 0, 1.0])
         for k, site in SORTIES.items():
             tt = s.add_tendon(name=f"brin_{k}_{i}", limited=True, range=[0.0, 1000.0], width=RAYON, rgba=jaune,
-                              solref_limit=[-K_CORDE, -B_CORDE])
+                              solref_limit=SOLREF_RIGIDE, solimp_limit=SOLIMP_RIGIDE)
             tt.wrap_site(site)
             tt.wrap_site(f"corde_{i}_b")
     e = _eq(s, mujoco.mjtEq.mjEQ_CONNECT, "crochet", "corde_0", "corde_eq_crochet", oeil + [-SEG / 2, 0, 0])
-    e.solref = [-100000.0, -300.0]
+    e.solref, e.solimp = SOLREF_RIGIDE, SOLIMP_RIGIDE
     s.add_exclude(bodyname1="crochet", bodyname2="corde_0")
     for i in range(1, N):
         s.add_exclude(bodyname1=f"corde_{i - 1}", bodyname2=f"corde_{i}")
@@ -146,6 +164,9 @@ class RobotPhysique(O.RobotOutil):
         self.brin = {k: [m.tendon(f"brin_{k}_{i}").id for i in range(N)] for k in SORTIES}
         self.sortie_site = {k: m.site(v).id for k, v in SORTIES.items()}
         self.t_gaine = m.tendon("gaine").id
+        self.m_ = m
+        self._f_ext, self._f_rappel, self._f_ressort = None, 0.0, 0.0
+        self.mode = "libre"
         self.pel = m.body("pelvis").id
         self.eq_cro = m.equality("corde_eq_crochet").id
         self.arm_q = [m.joint(j).qposadr[0] for j in ARM_J]
@@ -242,12 +263,13 @@ class RobotPhysique(O.RobotOutil):
         for i in range(N):
             self._stocker(m, d, i)
         d.eq_active[self.eq_cro] = 1
-        # au départ : corde de l'œillet (crochet en main) à la sortie du treuil, avec un ventre vers l'extérieur
+        # au départ : le moins de corde possible, de l'œillet (crochet en main) à la sortie du treuil, par l'extérieur
+        # du genou (au plus court sans traverser la jambe)
         a = d.site_xpos[m.site("oeillet").id].copy()
         b = d.site_xpos[self.sortie_site["treuil"]].copy()
         Rp = d.xmat[self.pel].reshape(3, 3)
         ext = -Rp[:, 1]                                        # côté droit du robot
-        mil = (a + b) / 2 + ext * 0.12
+        mil = d.site_xpos[m.site("guide_genou").id] + ext * 0.04
         d.eq_active[self.eq_cro] = 1
         self._placer(m, d, 0, a, a + (mil - a) / np.linalg.norm(mil - a) * SEG)
         self._liberer(m, d, 0)
@@ -262,7 +284,11 @@ class RobotPhysique(O.RobotOutil):
 
     # ------------------------------------------------------------------ interface (comme RobotHanche)
     def enrouleur(self, mode):
+        for k in SORTIES:                                          # ressort de l'amortisseur débrayé
+            for tt in self.brin[k]:
+                self.m_.tendon_stiffness[tt] = self.m_.tendon_damping[tt] = 0.0
         self.mode = mode
+        self._a_bloquer = mode == "bloque"
         if mode == "rembobinage":
             self._coince, self._force, self._ref = 0.0, False, 1e9
 
@@ -272,7 +298,7 @@ class RobotPhysique(O.RobotOutil):
         for i in range(d.nefc):
             if d.efc_type[i] == mujoco.mjtConstraint.mjCNSTR_LIMIT_TENDON and d.efc_id[i] == t:
                 f += abs(d.efc_force[i])
-        return f
+        return f + getattr(self, "_f_ressort", 0.0)
 
     def longueur_dehors(self, m, d):
         return self.k * SEG + float(d.ten_length[self._brin()])
@@ -307,20 +333,34 @@ class RobotPhysique(O.RobotOutil):
         t = self._brin()
         ln, f = float(d.ten_length[t]), self.tension_corde(m, d)
         L = self.L
+        self._f_rappel = self._f_ressort = 0.0
         if self.mode in ("libre", "tendu"):
-            # « libre » : bobine à ressort de rappel léger (0,5 N, comme un mètre ruban) qui garde ~5 cm de mou : la
-            # corde pend, sans s'étaler au sol ; « tendu » : 1 N, n'enroule que le mou réel au-delà de 15 cm.
-            # Dans les deux cas la corde se dévide sans effort (3 cm de marge entre deux mises à jour du moteur)
-            mou_max, f_lim = (self.mou_libre + 0.03, F_LIBRE) if self.mode == "libre" else (0.15, F_TENDU)
+            # bobine à ressort de rappel à force constante (comme un mètre ruban) : « libre » 0,5 N tant qu'il y a plus
+            # de mou_libre de mou (la corde pend sans s'étaler au sol), « tendu » 1 N au-delà de 15 cm. Le ressort est
+            # une FORCE appliquée au bout de la corde (et sa réaction à la sortie) ; la longueur du brin n'est qu'une
+            # butée lâche (8 cm de marge) : la corde, raide, file sans à-coup
+            mou_max, f_res = (self.mou_libre + 0.03, F_LIBRE) if self.mode == "libre" else (0.15, F_TENDU)
             oe_ = d.site_xpos[m.site("oeillet").id]
             ex_ = d.site_xpos[self.sortie_site[self.sortie]]
             mou = self.longueur_dehors(m, d) - np.linalg.norm(oe_ - ex_)
-            if mou > mou_max and f < f_lim:
-                L = max(ln + 0.01, L - V_TENDU * DT) if ln < L - 0.01 else L - V_TENDU * DT
-            else:
-                L = max(L, ln + 0.03)
+            self._f_rappel = f_res if mou > mou_max else 0.0
+            L = ln + 0.08
         elif self.mode == "traction":                # enroule tant que la tension < F (sinon l'embrayage patine)
             L = L - V_TRACTION * DT if f < F_TRACTION else L + 0.004
+        elif self.mode == "bloque":
+            # treuil-bloqueur fermé : la bobine ne tourne plus, c'est le robot qui tire en marchant. La corde passe par
+            # un amortisseur (ressort K_AMORT + amortissement B_AMORT, course limitée) qui lisse les à-coups des pas ;
+            # au-delà de F_TRACTION l'embrayage patine (la corde glisse) : la cheville n'est pas arrachée
+            # (ressort et amortisseur = raideur / amortissement du tendon du brin, calculés à chaque pas de calcul)
+            t_ = self._brin()
+            if self._a_bloquer:
+                self._L0, self._a_bloquer = ln, False
+                m.tendon_stiffness[t_], m.tendon_damping[t_] = K_AMORT, B_AMORT
+            if ln - self._L0 > F_TRACTION / K_AMORT:                  # embrayage : patine
+                self._L0 = ln - F_TRACTION / K_AMORT
+            m.tendon_lengthspring[t_] = [0.0, self._L0]              # ressort actif seulement en extension
+            self._f_ressort = float(K_AMORT * max(ln - self._L0, 0.0))
+            L = self._L0 + F_TRACTION / K_AMORT + 0.03               # butée de fin de course (filet de sécurité)
         elif self.mode == "rembobinage":
             # 25 N ; si rien ne vient pendant T_COINCE (crochet accroché), on force jusqu'à F_COINCE ; si rien ne vient
             # encore, la ligne est libérée (crochet abandonné)
@@ -362,7 +402,7 @@ class RobotPhysique(O.RobotOutil):
             L = float(d.ten_length[self._brin()]) + 0.02
             self._activer_brin(m)
         # dévidage : la corde sort d'un segment (le brin dépasse un segment)
-        elif ln > SEG + 0.04 and L > SEG + 0.04 and self.k < N:       # hystérésis avec l'enroulement
+        elif ln > SEG + 0.04 and L > SEG + 0.04 and self.k < N and self.mode != "bloque":   # hystérésis
             ex = d.site_xpos[self.sortie_site[self.sortie]].copy()
             p0 = d.site_xpos[self.sb[self.k - 1]].copy()
             v = d.qvel[self.jd[self.k - 1]:self.jd[self.k - 1] + 3].copy()
@@ -375,7 +415,7 @@ class RobotPhysique(O.RobotOutil):
             L = float(d.ten_length[self._brin()]) + (L - ln)          # mou ou étirement conservé
             self._activer_brin(m)
         # enroulement : le dernier segment entre dans le stock (le brin est à zéro)
-        elif self.k > 1 and (L < self.L_MIN or (ln < 0.025 and L < ln + 0.005)):
+        elif self.k > 1 and (L < self.L_MIN or (ln < 0.025 and (L < ln + 0.005 or self._f_rappel > 0))):
             self._stocker(m, d, self.k - 1)
             self.k -= 1
             mujoco.mj_kinematics(m, d)
@@ -384,10 +424,34 @@ class RobotPhysique(O.RobotOutil):
             L = float(d.ten_length[self._brin()]) + min(0.001, L - ln)   # étirement de la corde conservé
             self._activer_brin(m)
         self.L = max(self.L_MIN, L)
-        m.tendon_range[self._brin()] = [0.0, self.L]
+        # allongement élastique explicite (ressort en série) : corde nylon, plus l'amortisseur du bloqueur fermé
+        self._f_filtre = 0.7 * getattr(self, "_f_filtre", 0.0) + 0.3 * f
+        m.tendon_range[self._brin()] = [0.0, self.L + self._f_filtre / K_CORDE]
+
+    def _ressort(self, m, d):
+        """Ressort de rappel de la bobine : force au bout de la corde, vers la sortie ; réaction sur le corps porteur."""
+        if self._f_ext is not None:
+            d.qfrc_applied[:] -= self._f_ext
+            self._f_ext = None
+        f_tot = getattr(self, "_f_rappel", 0.0)
+        if self.coupee or f_tot <= 0.0:
+            return
+        site = self.sortie_site[self.sortie]
+        p = d.site_xpos[self.sb[self.k - 1]].copy()
+        u = d.site_xpos[site] - p
+        n = np.linalg.norm(u)
+        if n < 1e-6:
+            return
+        F = f_tot * u / n
+        q = np.zeros(m.nv)
+        mujoco.mj_applyFT(m, d, F, np.zeros(3), p, m.body(f"corde_{self.k - 1}").id, q)
+        mujoco.mj_applyFT(m, d, -F, np.zeros(3), d.site_xpos[site].copy(), m.site_bodyid[site], q)
+        d.qfrc_applied[:] += q
+        self._f_ext = q
 
     def step(self, m, d):
         self._moteur(m, d)
+        self._ressort(m, d)
         super().step(m, d)
 
     # ------------------------------------------------------------------ reprise du crochet par l'outil
@@ -416,7 +480,7 @@ class RobotPhysique(O.RobotOutil):
 
 # réglage de la séquence (comme enrouleur.PRM)
 PRM = dict(gy=0.08394668649280733, stand_x=0.44, stand_y=0.16, pre_h=0.08, v_desc=0.015,
-           dist_traction=1.5098331661278452, course=1.4, seuil=1000.0, v_traction=0.25631975955689884)
+           dist_traction=1.1, course=1.4, seuil=1000.0, v_traction=0.25631975955689884)
 
 
 def main(argv=None):

@@ -4,7 +4,9 @@
 - les boîtiers sont solides pour le bras et le crochet ;
 - le treuil dévide / enroule segment par segment, sans casser la chaîne ;
 - le verrou de l'outil ne se referme PAS sur un crochet qui n'est pas dans l'outil ;
-- la béquille ne bouge pas si rien ne la touche.
+- la béquille ne bouge pas si rien ne la touche ;
+- la corde est raide (elle ne s'étire pas comme un élastique sous 80 N) ;
+- les pieds sont solides pour la corde (le G1 n'a que des sphères sous la semelle).
 """
 import mujoco
 import numpy as np
@@ -108,3 +110,32 @@ def test_bequille_immobile_sans_contact():
         R.step(m, d)
     assert abs(np.degrees(d.qpos[info["handle_q"]])) < 1.0
     assert abs(np.degrees(d.qpos[info["door_q"]])) < 1.0
+
+
+def test_corde_raide_sous_traction():
+    """80 N tirés au milieu de la corde, crochet tenu, bloqueur fermé : la chaîne ne s'ouvre pas (< 3 mm par
+    liaison) et le brin ne s'allonge pas au-delà de sa butée (avant : +34 cm de brin et +10 cm de liaisons à 50 N)."""
+    _, m, _, d, R = _monde()
+    R.enrouleur("bloque")
+    i = R.k // 2
+    b = m.body(f"corde_{i}").id
+    for _ in range(15):
+        R.cmd[:] = 0
+        q = np.zeros(m.nv)
+        mujoco.mj_applyFT(m, d, np.array([0.0, -80.0, 0.0]), np.zeros(3), d.xpos[b].copy(), b, q)
+        d.qfrc_applied[:] = q
+        R.step(m, d)
+    d.qfrc_applied[:] = 0
+    _chaine_continue(m, d, R, tol=0.003)
+    t = R._brin()
+    assert d.ten_length[t] <= m.tendon_range[t, 1] + 0.01
+
+
+def test_pieds_solides_pour_la_corde_seulement():
+    _, m, _, _, R = _monde()
+    sol = m.geom("floor").id
+    for cote in ("left", "right"):
+        g = m.geom(f"{cote}_pied_corde").id
+        assert _collisionnent(m, g, R.geo[0])
+        assert not _collisionnent(m, g, sol)
+        assert m.geom_rgba[g, 3] == 0                      # invisible : le pied dessiné est le maillage du G1
