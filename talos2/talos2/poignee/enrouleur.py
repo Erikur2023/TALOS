@@ -1,4 +1,7 @@
-"""Enrouleur motorisé au pied du G1 pour la traction à distance au crochet (« hook and line » de démineur).
+"""[MODÈLE NON PHYSIQUE, garder pour comparaison : voir enrouleur_physique.py. Ici la corde est un tendon (trait
+droit sans masse ni contact : il traverse la porte, le sol et le robot) et la reprise du crochet est une liaison
+posée dans la pose courante à 8 cm près.]
+Enrouleur motorisé au pied du G1 pour la traction à distance au crochet (« hook and line » de démineur).
 
 Pourquoi : une corde libre traîne au sol (le robot marche dessus en reculant) et pend quand il se déplace. Avec un
 enrouleur motorisé, la corde est TOUJOURS tendue : elle se dévide quand le robot s'éloigne, se ré-enroule quand il
@@ -98,6 +101,11 @@ class RobotEnrouleur(O.RobotOutil):
         super().step(m, d)
 
 
+# réglage utilisé pour la démo et les mesures de l'enrouleur (evaluation_crochet --variante hanche)
+PRM = dict(gy=0.08394668649280733, stand_x=0.44, stand_y=0.16, pre_h=0.08, v_desc=0.015,
+           dist_traction=1.5098331661278452, course=1.4, seuil=1000.0, v_traction=0.25631975955689884)
+
+
 def main(argv=None):
     import importlib
     SE = importlib.import_module(".sequence_" + os.environ.get("ENR_VARIANTE", "hanche"), __package__)
@@ -106,8 +114,7 @@ def main(argv=None):
     ap.add_argument("--out", default=os.path.join("results", "poignee", "enrouleur"))
     ap.add_argument("--no-video", action="store_true")
     a = ap.parse_args(argv)
-    prm = dict(gy=0.08394668649280733, stand_x=0.44, stand_y=0.16, pre_h=0.08, v_desc=0.015,
-               dist_traction=1.5098331661278452, course=1.4, seuil=1000.0, v_traction=0.25631975955689884)
+    prm = dict(PRM)
     p = SE.Porte.tirer_varie(np.random.default_rng(a.graine))
     p.sens, p.cote, p.a_cle, p.closer_k = "tirer", "droite", False, 0.0
     os.makedirs(a.out, exist_ok=True)

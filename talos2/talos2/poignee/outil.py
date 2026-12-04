@@ -96,7 +96,7 @@ def robot_spec(attache="cheville", renvoi=False, forme="n"):
         c.add_site(name="oeillet", pos=[0.022 if forme == "n_avant" else -0.022, 0, -0.04], size=[0.006, 0, 0])
     eq = s.add_equality(name="prise_crochet", type=mujoco.mjtEq.mjEQ_WELD, name1="right_wrist_yaw_link",
                         name2="crochet", objtype=mujoco.mjtObj.mjOBJ_BODY)
-    data = np.zeros(11)
+    data = np.zeros(mujoco.mjNEQDATA)          # 11 (MuJoCo 3) ou 12 (MuJoCo 4) : meme disposition
     data[3:6] = P
     data[6:10] = _quat(R_CROCHET)
     data[10] = 1.0

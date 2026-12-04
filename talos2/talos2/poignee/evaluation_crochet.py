@@ -1,6 +1,10 @@
 """Évaluation de l'ouverture à distance au crochet sur des portes à tirer variées JAMAIS VUES (graines 40 000 000+),
 séquence COMPLÈTE (pose du crochet, lâcher, recul à l'abri, traction).
     python -m talos2.poignee.evaluation_crochet --params results/poignee/reglage_crochet/params_best.json --portes 50
+Enrouleur (boîtier à la hanche + treuil-bloqueur à la cheville, enrouleur.py) :
+    python -m talos2.poignee.evaluation_crochet --variante hanche --graine0 40000010 --portes 15 --sans-ferme-porte
+Enrouleur simulé physiquement (corde en segments avec contacts, enrouleur_physique.py) :
+    python -m talos2.poignee.evaluation_crochet --variante physique --graine0 40000010 --portes 15 --sans-ferme-porte
 Réussite = crochet posé + porte déverrouillée + entrouverte >= 15 deg + pas de chute.
 """
 from __future__ import annotations
@@ -13,14 +17,17 @@ from multiprocessing import Pool
 
 import numpy as np
 
+import importlib
+
 from .scene import Porte
-from .sequence_crochet import ParamsCrochet, episode_crochet
 
 SEED0 = 40_000_000
 
 
 def _job(a):
-    prm, g, sans_fp = a
+    prm, g, sans_fp, variante = a
+    SE = importlib.import_module(".sequence_" + variante, __package__)
+    ParamsCrochet, episode_crochet = SE.ParamsCrochet, SE.episode_crochet
     p = Porte.tirer_varie(np.random.default_rng(g))
     p.sens, p.cote, p.a_cle = "tirer", "droite", False
     if sans_fp:
@@ -39,14 +46,28 @@ def main(argv=None):
     ap.add_argument("--portes", type=int, default=50)
     ap.add_argument("--procs", type=int, default=15)
     ap.add_argument("--out", default=os.path.join("results", "poignee", "evaluation_crochet"))
+    ap.add_argument("--variante", default="crochet", choices=["crochet", "enrouleur", "hanche", "physique"],
+                    help="crochet : corde simple ; enrouleur : enrouleur au pied ; hanche : boitier a la hanche "
+                         "(corde = tendon) ; physique : corde en segments avec contacts, treuil, boitiers solides")
+    ap.add_argument("--graine0", type=int, default=SEED0)
     ap.add_argument("--sans-ferme-porte", action="store_true", help="portes intérieures (closer_k = 0)")
     a = ap.parse_args(argv)
-    prm = json.load(open(a.params, encoding="utf-8"))["params"] if a.params else {}
+    if a.params:
+        prm = json.load(open(a.params, encoding="utf-8"))["params"]
+    elif a.variante == "physique":
+        from .enrouleur_physique import PRM
+        prm = dict(PRM)
+    elif a.variante != "crochet":
+        from .enrouleur import PRM
+        prm = dict(PRM)
+    else:
+        prm = {}
     prm["rapide"] = False
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
     with Pool(a.procs) as pool:
-        rows = pool.map(_job, [(prm, SEED0 + i, a.sans_ferme_porte) for i in range(a.portes)], chunksize=1)
+        rows = pool.map(_job, [(prm, a.graine0 + i, a.sans_ferme_porte, a.variante)
+                                 for i in range(a.portes)], chunksize=1)
     n = len(rows)
     ok_pose = [r for r in rows if r.get("pose_ok")]
     ouv = [r for r in rows if r.get("succes")]
@@ -60,7 +81,13 @@ def main(argv=None):
         porte_mediane_si_reussite_deg=round(float(np.median([r["max_door_deg"] for r in ouv])), 1) if ouv else None,
         distance_robot_porte_mediane_m=round(float(np.median([r["robot_porte_quand_elle_bouge_m"] for r in ouv
                                                               if r.get("robot_porte_quand_elle_bouge_m")])), 2) if ouv else None,
-        echecs={}, params=prm, duree_min=round((time.time() - t0) / 60, 1), par_porte=rows)
+        echecs={}, params=prm, variante=a.variante, graines=[a.graine0, a.graine0 + n - 1],
+        ouvertes_sans_chute=int(sum(bool(r.get("max_door_deg", 0) >= 15.0 and not r.get("fell")) for r in rows)),
+        crochet_a_l_enrouleur=int(sum(bool(r.get("crochet_a_l_enrouleur")) for r in rows)),
+        crochet_en_main=int(sum(bool(r.get("crochet_en_main")) for r in rows)),
+        corde_coupee=int(sum(bool(r.get("corde_coupee")) for r in rows)),
+        bequille_abaissee_sans_contact_s_max=max((r.get("bequille_abaissee_sans_contact_s", 0.0) for r in rows), default=0.0),
+        deverrouillees_n=int(sum(bool(r.get("deverrouille")) for r in rows)), duree_min=round((time.time() - t0) / 60, 1), par_porte=rows)
     for r in rows:
         if not r.get("succes"):
             cause = ("erreur" if r.get("err") else "chute" if r.get("fell") else "crochet non pose" if not r.get("pose_ok")

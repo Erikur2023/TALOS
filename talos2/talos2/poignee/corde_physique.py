@@ -33,7 +33,7 @@ N = int(round(LONGUEUR / SEG))
 def _connect(s, b1, b2, anchor, name):
     eq = s.add_equality(name=name, type=mujoco.mjtEq.mjEQ_CONNECT, name1=b1, name2=b2,
                         objtype=mujoco.mjtObj.mjOBJ_BODY)
-    data = np.zeros(11)
+    data = np.zeros(mujoco.mjNEQDATA)          # 11 (MuJoCo 3) ou 12 (MuJoCo 4)
     data[0:3] = anchor
     eq.data = list(data)
     eq.solref = [-100000.0, -300.0]          # raideur ABSOLUE (N/m) : sinon la corde légère s'étirait comme un élastique

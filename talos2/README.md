@@ -171,6 +171,28 @@ poignet, même orientation que Dex3, centre sur la face −y de la Dex5 ; couple
 0,93 N·m pour les doigts 2 à 5 dont le fichier Unitree indique zéro ; 16 degrés actifs
 et 4 distaux supposés couplés à 0,9 fois la phalange médiane ; masses et inerties Unitree
 conservées (main 0,98 kg). L'assemblage G1 + Dex5 est une hypothèse du projet.
+
+### Crochet et enrouleur simulés physiquement
+
+`talos2/poignee/enrouleur_physique.py` (+ `sequence_physique.py`) remplace le modèle « tendon » de
+`enrouleur.py`, où la corde était un trait droit sans masse qui traversait la porte, le sol et le robot, où le
+crochet était repris par une liaison « aimant » à 8 cm près et où le bras traversait le boîtier. Ici : corde de
+36 segments de 8 cm (50 g/m) avec contacts, treuil à force et vitesse limitées qui dévide ou avale un segment à
+la fois, boîtiers solides, verrou de l'outil qui ne se ferme que si le crochet est à moins de 2,5 cm et 35° de sa
+place. Depuis `talos2/` (MuJoCo 4.1, 15 portes à tirer jamais vues, graines 40000010 à 40000024, sans ferme-porte) :
+
+```bash
+python -m pytest -q tests/test_enrouleur_physique.py
+python -m talos2.poignee.evaluation_crochet --variante physique --graine0 40000010 --portes 15 --sans-ferme-porte
+python -m talos2.poignee.enrouleur_physique --graine 40000019
+```
+
+Résultat (`results/poignee/enrouleur_physique/evaluation/evaluation.json`) : crochet posé 14/15, porte
+déverrouillée 13/15, ouverte d'au moins 15° 8/15, 0 chute, crochet ramené au boîtier 11/15 (3 lignes libérées :
+crochet resté accroché à la poignée), repris en main par l'outil 2/15. La béquille ne s'abaisse jamais plus de
+0,12 s sans contact (inertie après le départ du crochet). Même commande avec `--variante hanche` (ancien modèle
+tendon) : `results/poignee/enrouleur/evaluation_hanche/evaluation.json`. La reprise en main reste le point faible :
+sous le boîtier, le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un logement qui l'oriente.
 - **D-FINE** (Peterande, Apache-2.0, https://github.com/Peterande/D-FINE, commit 956d170) : détecteur D-FINE-S affiné
   (`talos2/detection/`), backbone HGNetV2-B0 initialisé avec les poids ImageNet publiés par D-FINE ; aucun poids
   COCO ni Objects365. Code D-FINE cloné à part, non redistribué.
