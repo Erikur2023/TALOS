@@ -31,7 +31,7 @@ V_LAT = float(__import__("os").environ.get("ENR_V_LAT", 0.25))
 K_CAP = float(__import__("os").environ.get("ENR_K_CAP", 1.5))
 W_CAP = float(__import__("os").environ.get("ENR_W_CAP", 0.3))
 ALIGNER = bool(int(__import__("os").environ.get("ENR_ALIGNER", 0)))
-GY_MARGE = float(__import__("os").environ.get("ENR_GY_MARGE", 0.045))   # m, du point de pose au bout de la béquille
+GY_MARGE = float(__import__("os").environ.get("ENR_GY_MARGE", 0.03))   # m, du point de pose au bout de la béquille
 FACE = int(__import__("os").environ.get("ENR_FACE", 2))   # 1 : tire en reculant face à la porte ; 2 : recule face
 # à la porte jusqu'au point de traction, demi-tour LÀ (corde loin des jambes), puis tire dos à la porte
 F_CIBLE = float(__import__("os").environ.get("ENR_F_CIBLE", 80.0))   # N, tension visée en marchant

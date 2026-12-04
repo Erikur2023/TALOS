@@ -524,7 +524,7 @@ class RobotPhysique(O.RobotOutil):
 
 # réglage de la séquence (comme enrouleur.PRM)
 PRM = dict(gy=0.08394668649280733, stand_x=0.44, stand_y=0.16, pre_h=0.08, v_desc=0.015,
-           dist_traction=0.8, course=1.4, seuil=1000.0, v_traction=0.25631975955689884)
+           dist_traction=0.7, course=1.4, seuil=1000.0, v_traction=0.25631975955689884)
 
 
 class _VideoDouble:
