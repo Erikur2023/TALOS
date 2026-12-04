@@ -37,6 +37,9 @@ F_TRACTION = float(os.environ.get("ENR_F", "150"))
 V_TRACTION = float(os.environ.get("ENR_V", "0.25"))
 F_REMBOB, V_REMBOB, F_COINCE, T_COINCE = 25.0, 0.3, 120.0, 3.0
 TOL_PRISE_M, TOL_PRISE_DEG = 0.025, 35.0
+# élasticité de la corde (nylon : quelques % sous 150 N sur ~2 m, soit ~5 kN/m), portée par le brin du treuil ; une
+# corde infiniment raide donnait des à-coups de plusieurs centaines de N qui arrachaient le crochet
+K_CORDE, B_CORDE = 5000.0, 100.0
 F_TENDU, V_TENDU = 1.0, 0.5               # corde tendue (recul a l'abri) : 1 N, 0,5 m/s
 MOU_LIBRE = 0.40                          # m de mou laisses au sol en roue libre (pose du crochet)
 # bras droit au repos : l'ancienne pose (0,05 ; -0,15 ; 0 ; 1,3) mettait le poignet DANS le boîtier d'enrouleur et le
@@ -88,7 +91,9 @@ def robot_spec_physique(forme="n"):
         # contype 2 / conaffinity 1 : contacts avec tout le décor et le robot, pas entre segments (calcul)
         b.add_geom(name=f"corde_{i}_g", type=mujoco.mjtGeom.mjGEOM_CAPSULE, fromto=[-SEG / 2, 0, 0, SEG / 2, 0, 0],
                    size=[RAYON, 0, 0], mass=MASSE, rgba=jaune, friction=[0.8, 0.005, 0.0001], condim=3,
-                   contype=2, conaffinity=1)
+                   contype=2, conaffinity=1, priority=1, solref=[-30000.0, -100.0])
+        # contact « dur » en absolu (30 kN/m) : avec la raideur par défaut, relative à la masse (4 g par segment),
+        # un bras ou une jambe enfonçait la corde de 1 à 2 cm dans le robot
         b.add_site(name=f"corde_{i}_b", pos=[SEG / 2, 0, 0], size=[0.002, 0, 0])
         if i:
             e = _eq(s, mujoco.mjtEq.mjEQ_CONNECT, f"corde_{i - 1}", f"corde_{i}", f"corde_eq_{i}",
@@ -98,7 +103,7 @@ def robot_spec_physique(forme="n"):
             [0, 0, 0] + STOCK_POS + [1, 0, 0, 0, 1.0])
         for k, site in SORTIES.items():
             tt = s.add_tendon(name=f"brin_{k}_{i}", limited=True, range=[0.0, 1000.0], width=RAYON, rgba=jaune,
-                              solref_limit=[-100000.0, -300.0])   # raideur ABSOLUE (N/m), comme la corde
+                              solref_limit=[-K_CORDE, -B_CORDE])
             tt.wrap_site(site)
             tt.wrap_site(f"corde_{i}_b")
     e = _eq(s, mujoco.mjtEq.mjEQ_CONNECT, "crochet", "corde_0", "corde_eq_crochet", oeil + [-SEG / 2, 0, 0])
@@ -299,13 +304,14 @@ class RobotPhysique(O.RobotOutil):
         L = self.L
         if self.mode == "libre":                     # roue libre : la corde file sans effort, 2 cm de mou
             L = ln + 0.02
-        elif self.mode == "tendu":                   # corde juste tendue : enroule le mou sous F_TENDU, dévide au-delà
-            if ln < L - 0.01:
-                L = max(ln + 0.002, L - V_TENDU * DT)
-            elif f < F_TENDU:
-                L -= V_TENDU * DT
+        elif self.mode == "tendu":                   # corde juste tendue : n'enroule que le mou réel, dévide sans effort
+            oe_ = d.site_xpos[m.site("oeillet").id]
+            ex_ = d.site_xpos[self.sortie_site[self.sortie]]
+            mou = self.longueur_dehors(m, d) - np.linalg.norm(oe_ - ex_)
+            if mou > 0.15 and f < F_TENDU:
+                L = max(ln + 0.01, L - V_TENDU * DT) if ln < L - 0.01 else L - V_TENDU * DT
             else:
-                L += 0.01
+                L = max(L, ln + 0.03)                # 3 cm de marge : le pied s'éloigne entre deux mises à jour
         elif self.mode == "traction":                # enroule tant que la tension < F (sinon l'embrayage patine)
             L = L - V_TRACTION * DT if f < F_TRACTION else L + 0.004
         elif self.mode == "rembobinage":
@@ -359,8 +365,7 @@ class RobotPhysique(O.RobotOutil):
             mujoco.mj_kinematics(m, d)
             mujoco.mj_comPos(m, d)
             mujoco.mj_tendon(m, d)
-            mou = max(0.0, L - ln)
-            L = float(d.ten_length[self._brin()]) + mou
+            L = float(d.ten_length[self._brin()]) + (L - ln)          # mou ou étirement conservé
             self._activer_brin(m)
         # enroulement : le dernier segment entre dans le stock (le brin est à zéro)
         elif self.k > 1 and (L < self.L_MIN or (ln < 0.025 and L < ln + 0.005 and self.mode != "libre")):
@@ -369,7 +374,7 @@ class RobotPhysique(O.RobotOutil):
             mujoco.mj_kinematics(m, d)
             mujoco.mj_comPos(m, d)
             mujoco.mj_tendon(m, d)
-            L = float(d.ten_length[self._brin()]) + 0.001
+            L = float(d.ten_length[self._brin()]) + min(0.001, L - ln)   # étirement de la corde conservé
             self._activer_brin(m)
         self.L = max(self.L_MIN, L)
         m.tendon_range[self._brin()] = [0.0, self.L]

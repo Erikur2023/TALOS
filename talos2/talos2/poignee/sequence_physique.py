@@ -262,15 +262,28 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         but = np.array([porte.door_x - prm.dist_traction, pt0[1] - 0.12]) if abri is None else np.asarray(abri, float)
         if prm.rapide:
             but = d.qpos[:2].copy()
+        demi_tour_fait = bool(prm.rapide)
+        R.enrouleur("libre")       # roue libre pendant le demi-tour : en « tendu », le treuil reprenait le mou pendant
+                                   # que le robot tournait sur place et la corde, trop courte, arrachait le crochet
         for _ in range(int(25 / 0.02)):
             x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), _yaw(d.qpos[3:7])
             dxy = but - [x, y]
             dist = float(np.hypot(*dxy))
             cap = np.pi                                   # dos à la porte
             e_cap = (cap - yaw + np.pi) % (2 * np.pi) - np.pi
-            if abs(e_cap) > 0.3:
+            e_gauche = (cap - yaw) % (2 * np.pi)          # reste à tourner par la gauche
+            if not demi_tour_fait and 0.3 < e_gauche < 2 * np.pi - 0.3:
+                # demi-tour TOUJOURS par la gauche : la cheville droite (sortie de la corde) passe côté porte. Par la
+                # droite (le sens le plus court selon le bruit du cap), la corde passait entre les jambes et
+                # s'enfonçait jusqu'à 3,8 cm dans la jambe pendant la traction (12 demi-tours sur 14)
+                R.cmd[:] = [0.0, 0.0, np.clip(1.5 * e_gauche, 0.15, 0.6)]
+            elif abs(e_cap) > 0.3:
+                demi_tour_fait = True
+                R.enrouleur("tendu")
                 R.cmd[:] = [0.0, 0.0, np.clip(1.5 * e_cap, -0.6, 0.6)]
             elif dist > 0.08:
+                demi_tour_fait = True
+                R.enrouleur("tendu")
                 ex, ey = np.cos(yaw) * dxy[0] + np.sin(yaw) * dxy[1], -np.sin(yaw) * dxy[0] + np.cos(yaw) * dxy[1]
                 R.cmd[:] = [np.clip(1.0 * ex, -0.3, 0.35), np.clip(1.0 * ey, -0.15, 0.15), np.clip(1.5 * e_cap, -0.4, 0.4)]
             else:

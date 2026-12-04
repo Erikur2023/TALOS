@@ -187,12 +187,16 @@ python -m talos2.poignee.evaluation_crochet --variante physique --graine0 400000
 python -m talos2.poignee.enrouleur_physique --graine 40000019
 ```
 
+Corde élastique (5 kN/m, nylon de ~2 m) et contacts de corde « durs » (30 kN/m) ; demi-tour vers l'abri toujours
+par la gauche, treuil en roue libre pendant le demi-tour (par la droite, la corde passait entre les jambes et
+s'enfonçait jusqu'à 3,8 cm dans la jambe pendant la traction).
 Résultat (`results/poignee/enrouleur_physique/evaluation/evaluation.json`) : crochet posé 14/15, porte
-déverrouillée 13/15, ouverte d'au moins 15° 8/15, 0 chute, crochet ramené au boîtier 11/15 (3 lignes libérées :
-crochet resté accroché à la poignée), repris en main par l'outil 2/15. La béquille ne s'abaisse jamais plus de
-0,12 s sans contact (inertie après le départ du crochet). Même commande avec `--variante hanche` (ancien modèle
-tendon) : `results/poignee/enrouleur/evaluation_hanche/evaluation.json`. La reprise en main reste le point faible :
-sous le boîtier, le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un logement qui l'oriente.
+déverrouillée 7/15, ouverte d'au moins 15° 5/15, 0 chute, crochet ramené au boîtier 14/15, repris en main par
+l'outil 0/15. Enfoncement de la corde dans le robot : 4 mm au plus, sauf pendant la reprise au boîtier (bras contre
+corde, jusqu'à 1,4 cm). La béquille ne s'abaisse jamais plus de 0,1 s sans contact (inertie après le départ du
+crochet). Même commande avec `--variante hanche` (ancien modèle tendon) :
+`results/poignee/enrouleur/evaluation_hanche/evaluation.json`. La reprise en main reste à revoir : sous le boîtier,
+le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un support qui le présente à l'endroit.
 - **D-FINE** (Peterande, Apache-2.0, https://github.com/Peterande/D-FINE, commit 956d170) : détecteur D-FINE-S affiné
   (`talos2/detection/`), backbone HGNetV2-B0 initialisé avec les poids ImageNet publiés par D-FINE ; aucun poids
   COCO ni Objects365. Code D-FINE cloné à part, non redistribué.

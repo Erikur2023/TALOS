@@ -5,13 +5,13 @@
  "crochet_sur_bequille": true,
  "f_pose_max_N": 2.0,
  "bequille_pendant_pose_deg": 0.1,
- "max_handle_deg": 29.9,
+ "max_handle_deg": 52.5,
  "max_door_deg": 100.7,
  "deverrouille": true,
- "tension_max_N": 66.3,
- "robot_porte_quand_elle_bouge_m": 1.43,
+ "tension_max_N": 59.9,
+ "robot_porte_quand_elle_bouge_m": 1.44,
  "phase_fin": "termine",
- "t": 41.3,
+ "t": 38.1,
  "ik_err_approche": 0.002,
  "contact_a_dz_cm": -0.8,
  "crochet_a_l_enrouleur": true,
@@ -19,17 +19,13 @@
  "journal_enrouleur": [
   [
    "gaine ouverte",
-   8
-  ],
-  [
-   "crochet accroche : force",
-   0.2
+   11
   ]
  ],
- "crochet_en_main": true,
- "ecart_prise_cm": 1.5,
- "ecart_prise_deg": 16.6,
- "crochet_a_l_outil": true,
- "crochet_recupere": true,
+ "crochet_en_main": false,
+ "ecart_prise_cm": 36.5,
+ "ecart_prise_deg": 164.3,
+ "crochet_a_l_outil": false,
+ "crochet_recupere": false,
  "succes": true
 }
