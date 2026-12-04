@@ -9,7 +9,7 @@ tirée à la ceinture (~0,8 m), un G1 debout de 35 kg basculerait vers 40 N.
 
 Modes du moteur (pas de commande 20 ms) :
 - « libre » (pose du crochet) : roue libre, 5 cm de mou, aucune force sur le crochet ;
-- « tendu » : tension de maintien ~1 N, dévidage jusqu'à 1 m/s, ré-enroulement du mou jusqu'à 1 m/s ;
+- « tendu » : corde juste tendue : dévide sans résistance quand le pied s'éloigne, reprend aussitôt le mou ;
 - « traction » : enroule à 0,25 m/s tant que la tension < 150 N (au-delà, l'embrayage patine) ; robot pieds plantés ;
 - « rembobinage » : enroule à 0,4 m/s sous 25 N pour ramener le crochet ; si la tension dépasse 120 N pendant 2 s
   (crochet coincé), la ligne est libérée (coupée) et le crochet abandonné.
@@ -78,11 +78,8 @@ class RobotEnrouleur(O.RobotOutil):
         L = self.L
         if self.mode == "libre":                         # roue libre pendant la pose : un peu de mou, aucune force
             L = ln + 0.05
-        elif self.mode == "tendu":
-            if f > F_TENDU:
-                L += V_DEVIDE * DT * min(1.0, (f - F_TENDU) / 20.0 + 0.2)
-            elif ln < L - 0.003:
-                L = max(ln + 0.002, L - V_MOU * DT)
+        elif self.mode == "tendu":                       # corde juste tendue : 3 cm de marge (entre deux mises à jour
+            L = ln + 0.03                                 # du moteur, 20 ms, le pied peut s'éloigner de plusieurs cm)
         elif self.mode == "traction":
             L = L - V_TRACTION * DT if f < F_TRACTION else L + 0.002
         elif self.mode == "rembobinage":
@@ -129,7 +126,7 @@ if __name__ == "__main__":
 
 # ---------------------------------------------------------------------------------------------------------------
 # Variante « hanche » : enrouleur de STOCKAGE sur la hanche droite (là où se trouve l'outil, bras au repos) et
-# TREUIL-BLOQUEUR motorisé à la cheville gauche : pendant le recul et la traction, la corde est pincée à la cheville,
+# TREUIL-BLOQUEUR motorisé à la cheville droite : pendant le recul et la traction, la corde est pincée à la cheville,
 # qui fait seule le travail (force au ras du sol). Essai écarté : simple anneau de renvoi à la cheville et traction
 # par l'enrouleur de la hanche -> le brin cheville-hanche soulève le pied (9 chutes sur 15).
 # Récupération : le bloqueur s'ouvre, la corde va directement du crochet à l'enrouleur de la hanche, qui ramène le
@@ -140,16 +137,24 @@ ARM_J = ["right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoul
 
 
 def robot_spec_hanche(forme="n"):
-    import mujoco
+    """Corde entièrement du côté DROIT (main, enrouleur), à l'extérieur de la jambe : guides à la cheville et au genou
+    droits ; au retour, guide à l'arrière de la hanche pour contourner le bassin (la corde ne traverse pas le robot)."""
     s = O.robot_spec("cheville", False, forme)
-    t = s.tendon("corde")                                       # brin crochet -> cheville : physique de la traction
-    t.rgba = [0, 0, 0, 0]                                       # (dessiné par « corde_renvoi », qui inclut ce brin)
+    t = s.tendon("corde")                                       # corde d'origine (cheville gauche) : inutilisée
+    t.range, t.rgba = [0.0, 1000.0], [0, 0, 0, 0]
     s.body("pelvis").add_site(name="enrouleur", pos=[0.25, -0.2, -0.1], size=[0.012, 0, 0], rgba=[0.2, 0.2, 0.2, 1])
+    s.body("pelvis").add_site(name="guide_hanche", pos=[-0.10, -0.20, -0.18], size=[0.008, 0, 0], rgba=[0.2, 0.2, 0.2, 1])
+    s.body("right_ankle_roll_link").add_site(name="bloqueur", pos=[0.0, -0.06, 0.0], size=[0.015, 0, 0],
+                                             rgba=[0.2, 0.2, 0.2, 1])
+    s.body("right_knee_link").add_site(name="guide_genou", pos=[0.0, -0.07, 0.0], size=[0.008, 0, 0],
+                                       rgba=[0.2, 0.2, 0.2, 1])
     jaune = [0.85, 0.6, 0.1, 1]
-    for nom, sites, rgba in (("corde_renvoi", ("oeillet", "attache_corde", "enrouleur"), jaune),
-                             ("corde_directe", ("oeillet", "enrouleur"), [0, 0, 0, 0])):
+    for nom, sites, rgba in (("corde_trac", ("oeillet", "bloqueur"), [0, 0, 0, 0]),          # physique de la traction
+                             ("corde_renvoi", ("oeillet", "bloqueur", "guide_genou", "enrouleur"), jaune),  # dessin
+                             ("corde_directe", ("oeillet", "guide_hanche", "enrouleur"), [0, 0, 0, 0]),     # retour
+                             ("corde_finale", ("oeillet", "enrouleur"), [0, 0, 0, 0])):         # derniers cm
         tt = s.add_tendon(name=nom, limited=True, range=[0.0, 30.0], width=0.003, rgba=rgba,
-                          solref_limit=[0.015, 1.0])           # corde_renvoi : dessin seulement (jamais en butée)
+                          solref_limit=[0.015, 1.0])
         for w in sites:
             tt.wrap_site(w)
     return s
@@ -165,7 +170,10 @@ class RobotHanche(RobotEnrouleur):
     def __init__(self, m):
         super().__init__(m)
         self.t_renvoi, self.t_direct = m.tendon("corde_renvoi").id, m.tendon("corde_directe").id
-        self.tc = self.corde                              # traction : treuil-bloqueur à la cheville (crochet -> cheville)
+        self.t_trac = m.tendon("corde_trac").id
+        self.t_final = m.tendon("corde_finale").id
+        self.s_guide = m.site("guide_hanche").id
+        self.tc = self.t_trac                             # traction : treuil-bloqueur à la cheville (crochet -> cheville)
         self.s_enr = m.site("enrouleur").id
         self.arm_q = [m.joint(j).qposadr[0] for j in ARM_J]
 
@@ -180,8 +188,8 @@ class RobotHanche(RobotEnrouleur):
         pb = m.body("pelvis").id
         Rp = d2.xmat[pb].reshape(3, 3)
         m.site_pos[self.s_enr] = Rp.T @ (d2.site_xpos[self.palm] - d2.xpos[pb])
-        self.tc = self.corde
-        for t, a in ((self.t_renvoi, 1.0), (self.t_direct, 0.0)):
+        self.tc = self.t_trac
+        for t, a in ((self.t_renvoi, 1.0), (self.t_direct, 0.0), (self.t_final, 0.0)):
             m.tendon_rgba[t, 3] = a
             m.tendon_range[t] = [0.0, 30.0]
         mujoco.mj_forward(m, d)
@@ -191,11 +199,21 @@ class RobotHanche(RobotEnrouleur):
 
     def ouvrir_renvoi(self, m, d):
         """L'anneau de renvoi s'ouvre : la corde va directement du crochet à l'enrouleur."""
-        m.tendon_range[self.corde] = [0.0, 30.0]
+        m.tendon_range[self.t_trac] = [0.0, 30.0]
         m.tendon_rgba[self.t_renvoi, 3] = 0.0
         m.tendon_rgba[self.t_direct, 3] = 1.0
         self.tc = self.t_direct
         self.L = float(d.ten_length[self.t_direct]) + 0.002
+
+    def step(self, m, d):
+        # retour : arrivé au guide de la hanche, le crochet quitte le guide et monte droit jusqu'à l'outil
+        if self.tc == self.t_direct and np.linalg.norm(d.site_xpos[m.site("oeillet").id] - d.site_xpos[self.s_guide]) < 0.12:
+            m.tendon_range[self.t_direct] = [0.0, 30.0]
+            m.tendon_rgba[self.t_direct, 3] = 0.0
+            m.tendon_rgba[self.t_final, 3] = 1.0
+            self.tc = self.t_final
+            self.L = float(d.ten_length[self.t_final]) + 0.002
+        super().step(m, d)
 
     def reprendre_crochet(self, m, d):
         """Verrou de l'outil refermé sur le crochet arrivé à l'enrouleur (pose relative actuelle conservée)."""

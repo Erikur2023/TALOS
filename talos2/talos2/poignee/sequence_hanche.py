@@ -231,7 +231,9 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
     try:
         # --- recul à l'abri (bobine libre) : demi-tour puis marche jusqu'au point de traction
         R.enrouleur("tendu")
-        but = np.array([porte.door_x - prm.dist_traction, pt0[1]]) if abri is None else np.asarray(abri, float)
+        # abri décalé pour que la cheville DROITE (treuil-bloqueur, dos à la porte) soit dans l'axe du crochet :
+        # une traction en biais fait glisser le crochet de côté sur la béquille
+        but = np.array([porte.door_x - prm.dist_traction, pt0[1] - 0.12]) if abri is None else np.asarray(abri, float)
         if prm.rapide:
             but = d.qpos[:2].copy()
         for _ in range(int(25 / 0.02)):
