@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import dataclasses
+
 import mujoco
 import numpy as np
 
@@ -26,7 +28,12 @@ from .enrouleur_physique import F_TRACTION
 V_MARCHE = float(__import__("os").environ.get("ENR_V_MARCHE", 0.25))
 SIGNE_LAT = float(__import__("os").environ.get("ENR_SIGNE_LAT", 1.0))
 V_LAT = float(__import__("os").environ.get("ENR_V_LAT", 0.25))
-F_CIBLE = float(__import__("os").environ.get("ENR_F_CIBLE", 110.0))   # N, tension visée en marchant
+K_CAP = float(__import__("os").environ.get("ENR_K_CAP", 1.5))
+W_CAP = float(__import__("os").environ.get("ENR_W_CAP", 0.3))
+ALIGNER = bool(int(__import__("os").environ.get("ENR_ALIGNER", 0)))
+GY_MARGE = float(__import__("os").environ.get("ENR_GY_MARGE", 0.045))   # m, du point de pose au bout de la béquille
+FACE = bool(int(__import__("os").environ.get("ENR_FACE", 0)))   # 1 : recule face à la porte (pas de demi-tour)
+F_CIBLE = float(__import__("os").environ.get("ENR_F_CIBLE", 80.0))   # N, tension visée en marchant
 DECALAGE_RACINE = float(__import__("os").environ.get("ENR_DEC", 0.25))   # m, cheville vers la racine de la béquille
 
 import os as _os
@@ -107,6 +114,10 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             org, Rh, _ = _handle_frame(m, d, porte, handle_angle=angle)
         return org, Rh
 
+    # point de pose : au moins GY_MARGE du bout de la béquille (longueur mesurée comme le reste de sa géométrie) ;
+    # à 8,4 cm fixes, le crochet était posé presque au bout des béquilles courtes (9-10 cm) et en glissait
+    if GY_MARGE > 0:
+        prm = dataclasses.replace(prm, gy=float(np.clip(porte.lever_len - GY_MARGE, 0.04, prm.gy)))
     # placement initial devant la porte (fin de la navigation) + bruit 2 cm
     mujoco.mj_forward(m, d)
     org0, Rh0 = repere()
@@ -271,17 +282,17 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         R.enrouleur("tendu")
         # abri décalé pour que la cheville DROITE (treuil-bloqueur, dos à la porte) soit dans l'axe du crochet :
         # une traction en biais fait glisser le crochet de côté sur la béquille
-        but = np.array([porte.door_x - prm.dist_traction, pt0[1] - 0.12]) if abri is None else np.asarray(abri, float)
+        but = np.array([porte.door_x - prm.dist_traction, pt0[1] + (0.12 if FACE else -0.12)]) if abri is None else np.asarray(abri, float)
         if prm.rapide:
             but = d.qpos[:2].copy()
-        demi_tour_fait = bool(prm.rapide)
+        demi_tour_fait = bool(prm.rapide) or FACE     # FACE : recule face à la porte, sans demi-tour
         R.enrouleur("libre")       # roue libre pendant le demi-tour : en « tendu », le treuil reprenait le mou pendant
                                    # que le robot tournait sur place et la corde, trop courte, arrachait le crochet
         for _ in range(int(25 / 0.02)):
             x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), _yaw(d.qpos[3:7])
             dxy = but - [x, y]
             dist = float(np.hypot(*dxy))
-            cap = np.pi                                   # dos à la porte
+            cap = 0.0 if FACE else np.pi                  # face à la porte (FACE) ou dos à la porte
             e_cap = (cap - yaw + np.pi) % (2 * np.pi) - np.pi
             e_gauche = (cap - yaw) % (2 * np.pi)          # reste à tourner par la gauche
             if not demi_tour_fait and 0.3 < e_gauche < 2 * np.pi - 0.3:
@@ -344,11 +355,13 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             if ouvert_t is not None and t[0] - ouvert_t > 0.6:
                 break
             yaw = _yaw(d.qpos[3:7])
-            e_cap = (np.pi - yaw + np.pi) % (2 * np.pi) - np.pi
+            e_cap = ((0.0 if FACE else np.pi) - yaw + np.pi) % (2 * np.pi) - np.pi
             v = V_MARCHE * float(np.clip((F_CIBLE - f) / 30.0, 0.0, 1.0))     # s'arrête à la tension visée
             ey_w = float(d.xpos[cb_][1]) + cote_racine * DECALAGE_RACINE - float(d.site_xpos[s_tr][1])
             v_lat = float(np.clip(SIGNE_LAT * 1.5 * (np.cos(yaw) * ey_w), -V_LAT, V_LAT))   # y monde -> y robot (cap ~ pi)
-            R.cmd[:] = [v, v_lat, np.clip(1.5 * e_cap, -0.3, 0.3)]
+            if ALIGNER:          # on n'avance que bien aligné (cap et cheville dans l'axe voulu)
+                v *= float(np.clip(1.0 - abs(ey_w) / 0.20, 0.0, 1.0) * np.clip(1.0 - abs(e_cap) / 0.5, 0.0, 1.0))
+            R.cmd[:] = [-v if FACE else v, v_lat, np.clip(K_CAP * e_cap, -W_CAP, W_CAP)]
             pas("traction en marchant")
         R.cmd[:] = 0
         res["marche_traction_m"] = round(float(np.linalg.norm(d.qpos[:2] - x0)), 2)
