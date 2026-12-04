@@ -291,19 +291,35 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         R.ouvrir_renvoi(m, d)
         R.enrouleur("rembobinage")
         cb = m.body("crochet").id
+        s_enr = m.site("enrouleur").id
         for _ in range(int(20 / 0.02)):
             R.cmd[:] = 0
             pas("recuperation du crochet")
-            if np.linalg.norm(d.xpos[cb] - d.site_xpos[R.palm]) < 0.10 or R.coupee:
+            if np.linalg.norm(d.site_xpos[m.site("oeillet").id] - d.site_xpos[s_enr]) < 0.06 or R.coupee:
                 break
-        res["crochet_a_l_outil"] = bool(np.linalg.norm(d.xpos[cb] - d.site_xpos[R.palm]) < 0.10 and not R.coupee)
+        res["crochet_a_l_enrouleur"] = bool(not R.coupee and
+                                            np.linalg.norm(d.site_xpos[m.site("oeillet").id] - d.site_xpos[s_enr]) < 0.06)
         res["corde_coupee"] = bool(R.coupee)
-        if res["crochet_a_l_outil"]:
-            R.reprendre_crochet(m, d)
-            for _ in range(50):
+        if res["crochet_a_l_enrouleur"]:
+            # le bras va chercher le crochet au boîtier (outil au contact), puis le verrou se referme dessus
+            Rcur = d.site_xmat[R.palm].reshape(3, 3).copy()
+            for k in range(int(2.0 / 0.02)):
                 R.cmd[:] = 0
+                q, _ = R.ik(m, d, d.xpos[cb].copy(), Rcur, w_rot=0.0)
+                R.set_right_arm(q)
+                pas("reprise du crochet au boitier")
+                if np.linalg.norm(d.xpos[cb] - d.site_xpos[R.palm]) < 0.05:
+                    break
+            if np.linalg.norm(d.xpos[cb] - d.site_xpos[R.palm]) < 0.08:
+                R.reprendre_crochet(m, d)
+            q0 = R.arm_tgt[7:].copy()
+            bas = np.array([0.05, -0.15, 0.0, 1.3, 0.0, 0.0, 0.0])
+            for k in range(50):
+                R.cmd[:] = 0
+                R.set_right_arm(q0 + (bas - q0) * (k + 1) / 50)
                 pas("crochet repris en main")
         res["crochet_en_main"] = bool(d.eq_active[R.eq_prise] and np.linalg.norm(d.xpos[cb] - d.site_xpos[R.palm]) < 0.15)
+        res["crochet_a_l_outil"] = res["crochet_en_main"]
         res["crochet_recupere"] = res["crochet_en_main"]
         R.enrouleur("tendu")
         for _ in range(50):

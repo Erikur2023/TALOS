@@ -137,17 +137,33 @@ ARM_J = ["right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoul
 
 
 def robot_spec_hanche(forme="n"):
-    """Corde entièrement du côté DROIT (main, enrouleur), à l'extérieur de la jambe : guides à la cheville et au genou
-    droits ; au retour, guide à l'arrière de la hanche pour contourner le bassin (la corde ne traverse pas le robot)."""
+    """Matériel réel, fixé au robot, côté DROIT (main, enrouleur) : boîtier d'enrouleur sur une patte vissée au flanc du
+    bassin, au-dessus de la cuisse ; passe-corde à l'extérieur du tibia ; treuil-bloqueur sur la cheville ; passe-corde
+    arrière du bassin pour le retour. Les points de passage de la corde sont SUR ces pièces (rien dans le vide) et
+    hors du volume de la jambe (la cuisse droite est centrée à ~12 cm du bassin, sa face externe à ~18 cm)."""
+    import mujoco
     s = O.robot_spec("cheville", False, forme)
     t = s.tendon("corde")                                       # corde d'origine (cheville gauche) : inutilisée
     t.range, t.rgba = [0.0, 1000.0], [0, 0, 0, 0]
-    s.body("pelvis").add_site(name="enrouleur", pos=[0.25, -0.2, -0.1], size=[0.012, 0, 0], rgba=[0.2, 0.2, 0.2, 1])
-    s.body("pelvis").add_site(name="guide_hanche", pos=[-0.10, -0.20, -0.18], size=[0.008, 0, 0], rgba=[0.2, 0.2, 0.2, 1])
-    s.body("right_ankle_roll_link").add_site(name="bloqueur", pos=[0.0, -0.06, 0.0], size=[0.015, 0, 0],
-                                             rgba=[0.2, 0.2, 0.2, 1])
-    s.body("right_knee_link").add_site(name="guide_genou", pos=[0.0, -0.07, 0.0], size=[0.008, 0, 0],
-                                       rgba=[0.2, 0.2, 0.2, 1])
+    noir, gris = [0.12, 0.12, 0.13, 1], [0.30, 0.31, 0.33, 1]
+    box, sph = mujoco.mjtGeom.mjGEOM_BOX, mujoco.mjtGeom.mjGEOM_SPHERE
+    cyl = mujoco.mjtGeom.mjGEOM_CYLINDER
+    kw = dict(contype=0, conaffinity=0, group=1)
+    pel = s.body("pelvis")
+    pel.add_geom(name="enrouleur_patte", type=box, pos=[0.0, -0.13, -0.02], size=[0.02, 0.06, 0.012], mass=0.08,
+                 rgba=gris, **kw)
+    pel.add_geom(name="enrouleur_boitier", type=cyl, pos=[0.0, -0.215, -0.02], size=[0.05, 0.025, 0],
+                 euler=[1.5708, 0, 0], mass=0.40, rgba=noir, **kw)
+    pel.add_site(name="enrouleur", pos=[0.0, -0.215, -0.075], size=[0.006, 0, 0], rgba=[0.9, 0.6, 0.1, 1])
+    pel.add_geom(name="passe_corde_arriere", type=sph, pos=[-0.07, -0.215, -0.06], size=[0.012, 0, 0], mass=0.01,
+                 rgba=gris, **kw)
+    pel.add_site(name="guide_hanche", pos=[-0.07, -0.215, -0.06], size=[0.004, 0, 0])
+    s.body("right_knee_link").add_geom(name="passe_corde_tibia", type=box, pos=[0.012, -0.075, -0.12],
+                                       size=[0.015, 0.018, 0.012], mass=0.01, rgba=gris, **kw)
+    s.body("right_knee_link").add_site(name="guide_genou", pos=[0.012, -0.093, -0.12], size=[0.004, 0, 0])
+    s.body("right_ankle_roll_link").add_geom(name="treuil_bloqueur", type=box, pos=[0.02, -0.055, 0.0],
+                                             size=[0.03, 0.018, 0.022], mass=0.15, rgba=noir, **kw)
+    s.body("right_ankle_roll_link").add_site(name="bloqueur", pos=[0.02, -0.073, 0.0], size=[0.004, 0, 0])
     jaune = [0.85, 0.6, 0.1, 1]
     for nom, sites, rgba in (("corde_trac", ("oeillet", "bloqueur"), [0, 0, 0, 0]),          # physique de la traction
                              ("corde_renvoi", ("oeillet", "bloqueur", "guide_genou", "enrouleur"), jaune),  # dessin
@@ -179,15 +195,7 @@ class RobotHanche(RobotEnrouleur):
 
     def reset(self, m, d, xy=(0.0, 0.0), yaw=0.0):
         import mujoco
-        # enrouleur placé là où se trouve l'outil quand le bras est au repos (cinématique sur une copie)
         O.RobotOutil.reset(self, m, d, xy, yaw)
-        d2 = mujoco.MjData(m)
-        d2.qpos[:] = d.qpos
-        d2.qpos[self.arm_q] = BRAS_REPOS
-        mujoco.mj_kinematics(m, d2)
-        pb = m.body("pelvis").id
-        Rp = d2.xmat[pb].reshape(3, 3)
-        m.site_pos[self.s_enr] = Rp.T @ (d2.site_xpos[self.palm] - d2.xpos[pb])
         self.tc = self.t_trac
         for t, a in ((self.t_renvoi, 1.0), (self.t_direct, 0.0), (self.t_final, 0.0)):
             m.tendon_rgba[t, 3] = a
