@@ -1,0 +1,382 @@
+{
+ "force_N": 60.0,
+ "resume": {
+  "0_deg": {
+   "bequille_max_mediane_deg": 0.0,
+   "au_dela_du_seuil": 0,
+   "portes": 15
+  },
+  "35_deg": {
+   "bequille_max_mediane_deg": 44.6,
+   "au_dela_du_seuil": 15,
+   "portes": 15
+  },
+  "60_deg": {
+   "bequille_max_mediane_deg": 45.4,
+   "au_dela_du_seuil": 15,
+   "portes": 15
+  }
+ },
+ "par_essai": [
+  {
+   "graine": 40000010,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 19.3,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000010,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 48.4,
+   "seuil_deverrouillage_deg": 19.3,
+   "porte_max_deg": 1.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000010,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 43.6,
+   "seuil_deverrouillage_deg": 19.3,
+   "porte_max_deg": 0.6,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000011,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.7,
+   "seuil_deverrouillage_deg": 14.7,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000011,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 42.5,
+   "seuil_deverrouillage_deg": 14.7,
+   "porte_max_deg": 1.9,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000011,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 37.1,
+   "seuil_deverrouillage_deg": 14.7,
+   "porte_max_deg": 0.7,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000012,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 13.5,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000012,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 52.3,
+   "seuil_deverrouillage_deg": 13.5,
+   "porte_max_deg": 6.7,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000012,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 45.4,
+   "seuil_deverrouillage_deg": 13.5,
+   "porte_max_deg": 7.7,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000013,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 2.3,
+   "seuil_deverrouillage_deg": 23.0,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000013,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 49.4,
+   "seuil_deverrouillage_deg": 23.0,
+   "porte_max_deg": 6.1,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000013,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 50.5,
+   "seuil_deverrouillage_deg": 23.0,
+   "porte_max_deg": 7.4,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000014,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 2.3,
+   "seuil_deverrouillage_deg": 17.1,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000014,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 36.5,
+   "seuil_deverrouillage_deg": 17.1,
+   "porte_max_deg": 11.0,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000014,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 42.2,
+   "seuil_deverrouillage_deg": 17.1,
+   "porte_max_deg": 8.6,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000015,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 16.0,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000015,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 17.6,
+   "seuil_deverrouillage_deg": 16.0,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000015,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 35.5,
+   "seuil_deverrouillage_deg": 16.0,
+   "porte_max_deg": 1.0,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000016,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 12.8,
+   "porte_max_deg": 0.6,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000016,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 52.1,
+   "seuil_deverrouillage_deg": 12.8,
+   "porte_max_deg": 4.7,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000016,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 51.5,
+   "seuil_deverrouillage_deg": 12.8,
+   "porte_max_deg": 1.2,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000017,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 17.6,
+   "porte_max_deg": 0.6,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000017,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 45.1,
+   "seuil_deverrouillage_deg": 17.6,
+   "porte_max_deg": 11.4,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000017,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 38.2,
+   "seuil_deverrouillage_deg": 17.6,
+   "porte_max_deg": 0.7,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000018,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 22.0,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000018,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 39.0,
+   "seuil_deverrouillage_deg": 22.0,
+   "porte_max_deg": 0.6,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000018,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 49.9,
+   "seuil_deverrouillage_deg": 22.0,
+   "porte_max_deg": 3.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000019,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 15.0,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000019,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 42.7,
+   "seuil_deverrouillage_deg": 15.0,
+   "porte_max_deg": 9.3,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000019,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 51.7,
+   "seuil_deverrouillage_deg": 15.0,
+   "porte_max_deg": 2.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000020,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.8,
+   "seuil_deverrouillage_deg": 23.2,
+   "porte_max_deg": 0.6,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000020,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 52.3,
+   "seuil_deverrouillage_deg": 23.2,
+   "porte_max_deg": 8.6,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000020,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 51.2,
+   "seuil_deverrouillage_deg": 23.2,
+   "porte_max_deg": 0.8,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000021,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 16.9,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000021,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 44.6,
+   "seuil_deverrouillage_deg": 16.9,
+   "porte_max_deg": 8.6,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000021,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 47.5,
+   "seuil_deverrouillage_deg": 16.9,
+   "porte_max_deg": 5.1,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000022,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 13.7,
+   "porte_max_deg": 0.6,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000022,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 25.3,
+   "seuil_deverrouillage_deg": 13.7,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000022,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 23.1,
+   "seuil_deverrouillage_deg": 13.7,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000023,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 17.8,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000023,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 26.8,
+   "seuil_deverrouillage_deg": 17.8,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000023,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 27.1,
+   "seuil_deverrouillage_deg": 17.8,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000024,
+   "angle_sous_horizontale_deg": 0,
+   "bequille_max_deg": 0.0,
+   "seuil_deverrouillage_deg": 23.8,
+   "porte_max_deg": 0.5,
+   "crochet_tombe": false
+  },
+  {
+   "graine": 40000024,
+   "angle_sous_horizontale_deg": 35,
+   "bequille_max_deg": 52.8,
+   "seuil_deverrouillage_deg": 23.8,
+   "porte_max_deg": 6.8,
+   "crochet_tombe": true
+  },
+  {
+   "graine": 40000024,
+   "angle_sous_horizontale_deg": 60,
+   "bequille_max_deg": 52.6,
+   "seuil_deverrouillage_deg": 23.8,
+   "porte_max_deg": 1.2,
+   "crochet_tombe": true
+  }
+ ]
+}

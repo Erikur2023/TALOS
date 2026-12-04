@@ -190,13 +190,20 @@ python -m talos2.poignee.enrouleur_physique --graine 40000019
 Corde élastique (5 kN/m, nylon de ~2 m) et contacts de corde « durs » (30 kN/m) ; demi-tour vers l'abri toujours
 par la gauche, treuil en roue libre pendant le demi-tour (par la droite, la corde passait entre les jambes et
 s'enfonçait jusqu'à 3,8 cm dans la jambe pendant la traction).
+Au départ et pendant l'approche, la corde pend (ressort de rappel 0,5 N, 5 cm de mou) sans s'étaler au sol ;
+une fois le crochet lâché, elle file librement (40 cm de mou) pendant le recul.
 Résultat (`results/poignee/enrouleur_physique/evaluation/evaluation.json`) : crochet posé 14/15, porte
-déverrouillée 7/15, ouverte d'au moins 15° 5/15, 0 chute, crochet ramené au boîtier 14/15, repris en main par
+déverrouillée 7/15, ouverte d'au moins 15° 4/15, 0 chute, crochet ramené au boîtier 14/15, repris en main par
 l'outil 0/15. Enfoncement de la corde dans le robot : 4 mm au plus, sauf pendant la reprise au boîtier (bras contre
 corde, jusqu'à 1,4 cm). La béquille ne s'abaisse jamais plus de 0,1 s sans contact (inertie après le départ du
 crochet). Même commande avec `--variante hanche` (ancien modèle tendon) :
 `results/poignee/enrouleur/evaluation_hanche/evaluation.json`. La reprise en main reste à revoir : sous le boîtier,
 le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un support qui le présente à l'endroit.
+
+La béquille ne s'abaisse que si la corde tire VERS LE BAS (treuil à la cheville : ~33° sous l'horizontale) :
+`python -m talos2.poignee.essai_angle_traction` (crochet posé, robot retiré, 60 N, mêmes 15 portes) -> traction
+horizontale : béquille au-delà du seuil de déverrouillage 0/15 (médiane 0°) ; 35° vers le bas : 15/15 (médiane
+44,6°) ; 60° : 15/15 (`results/poignee/enrouleur_physique/angle_traction.json`).
 - **D-FINE** (Peterande, Apache-2.0, https://github.com/Peterande/D-FINE, commit 956d170) : détecteur D-FINE-S affiné
   (`talos2/detection/`), backbone HGNetV2-B0 initialisé avec les poids ImageNet publiés par D-FINE ; aucun poids
   COCO ni Objects365. Code D-FINE cloné à part, non redistribué.

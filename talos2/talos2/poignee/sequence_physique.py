@@ -20,7 +20,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
-from .enrouleur_physique import RobotPhysique as RobotOutil, scene_kw_physique as scene_kw, BRAS_REPOS, SEG
+from .enrouleur_physique import RobotPhysique as RobotOutil, scene_kw_physique as scene_kw, BRAS_REPOS, SEG, MOU_RECUL
 
 import os as _os
 BRAS_PRET = np.array([float(v) for v in _os.environ.get("BRAS_PRET", "0.05,-0.3,0,1.3,0,0,0").split(",")])
@@ -226,6 +226,7 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
                 break
         res["contact_a_dz_cm"] = round(100 * z, 1)
         R.grip = 0.0                                      # verrou ouvert : crochet lâché
+        R.mou_libre = MOU_RECUL                           # la corde file librement une fois le crochet posé
         for _ in range(25):
             pas("lacher")
             f, _ = _contact_crochet_bequille(m, d, crochet_b, handle_b)

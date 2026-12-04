@@ -40,8 +40,11 @@ TOL_PRISE_M, TOL_PRISE_DEG = 0.025, 35.0
 # élasticité de la corde (nylon : quelques % sous 150 N sur ~2 m, soit ~5 kN/m), portée par le brin du treuil ; une
 # corde infiniment raide donnait des à-coups de plusieurs centaines de N qui arrachaient le crochet
 K_CORDE, B_CORDE = 5000.0, 100.0
-F_TENDU, V_TENDU = 1.0, 0.5               # corde tendue (recul a l'abri) : 1 N, 0,5 m/s
-MOU_LIBRE = 0.40                          # m de mou laisses au sol en roue libre (pose du crochet)
+F_TENDU, V_TENDU = 1.0, 0.5
+F_LIBRE = 0.5
+MOU_RECUL = 0.40                          # crochet posé : la corde file librement (elle traîne au sol pendant le
+                                          # recul ; tendue entre crochet et cheville, son poids le faisait basculer)               # corde tendue (recul a l'abri) : 1 N, 0,5 m/s
+MOU_LIBRE = 0.05                          # m de mou en roue libre : la corde pend, elle ne s'étale pas au sol
 # bras droit au repos : l'ancienne pose (0,05 ; -0,15 ; 0 ; 1,3) mettait le poignet DANS le boîtier d'enrouleur et le
 # crochet tenu 4 cm dans la cuisse ; celle-ci laisse >= 5 cm entre bras + crochet et bassin, cuisse, boîtier
 BRAS_REPOS = np.array([-0.2, -0.3, 0.0, 0.9, 0.0, 0.0, 0.0])
@@ -160,6 +163,7 @@ class RobotPhysique(O.RobotOutil):
         self.sortie, self.k, self.L = "treuil", 1, 0.05
         self.journal = []
         self._force, self._ref = False, 1e9
+        self.mou_libre = MOU_LIBRE
 
     # ------------------------------------------------------------------ état de la corde
     def _pose_stock(self, m, d, i):
@@ -232,6 +236,7 @@ class RobotPhysique(O.RobotOutil):
         d.qpos[self.arm_q] = BRAS_REPOS
         self.placer_crochet_en_main(m, d)
         self.mode, self.coupee, self._coince, self.journal = "libre", False, 0.0, []
+        self.mou_libre = MOU_LIBRE
         self.sortie = "treuil"
         m.tendon_rgba[self.t_gaine, 3] = 1.0
         for i in range(N):
@@ -302,16 +307,18 @@ class RobotPhysique(O.RobotOutil):
         t = self._brin()
         ln, f = float(d.ten_length[t]), self.tension_corde(m, d)
         L = self.L
-        if self.mode == "libre":                     # roue libre : la corde file sans effort, 2 cm de mou
-            L = ln + 0.02
-        elif self.mode == "tendu":                   # corde juste tendue : n'enroule que le mou réel, dévide sans effort
+        if self.mode in ("libre", "tendu"):
+            # « libre » : bobine à ressort de rappel léger (0,5 N, comme un mètre ruban) qui garde ~5 cm de mou : la
+            # corde pend, sans s'étaler au sol ; « tendu » : 1 N, n'enroule que le mou réel au-delà de 15 cm.
+            # Dans les deux cas la corde se dévide sans effort (3 cm de marge entre deux mises à jour du moteur)
+            mou_max, f_lim = (self.mou_libre + 0.03, F_LIBRE) if self.mode == "libre" else (0.15, F_TENDU)
             oe_ = d.site_xpos[m.site("oeillet").id]
             ex_ = d.site_xpos[self.sortie_site[self.sortie]]
             mou = self.longueur_dehors(m, d) - np.linalg.norm(oe_ - ex_)
-            if mou > 0.15 and f < F_TENDU:
+            if mou > mou_max and f < f_lim:
                 L = max(ln + 0.01, L - V_TENDU * DT) if ln < L - 0.01 else L - V_TENDU * DT
             else:
-                L = max(L, ln + 0.03)                # 3 cm de marge : le pied s'éloigne entre deux mises à jour
+                L = max(L, ln + 0.03)
         elif self.mode == "traction":                # enroule tant que la tension < F (sinon l'embrayage patine)
             L = L - V_TRACTION * DT if f < F_TRACTION else L + 0.004
         elif self.mode == "rembobinage":
@@ -342,7 +349,7 @@ class RobotPhysique(O.RobotOutil):
         oe = d.site_xpos[m.site("oeillet").id]
         ex = d.site_xpos[self.sortie_site[self.sortie]]
         if (self.mode == "libre" and self.k < N and ln > 0.02
-                and self.longueur_dehors(m, d) < np.linalg.norm(oe - ex) + MOU_LIBRE):
+                and self.longueur_dehors(m, d) < np.linalg.norm(oe - ex) + self.mou_libre):
             p0 = d.site_xpos[self.sb[self.k - 1]].copy()
             u = p0 - ex
             u[2] = min(u[2], 0.0) - 0.5 * np.linalg.norm(u)          # vers le bas : la corde tombe de la bobine
@@ -368,7 +375,7 @@ class RobotPhysique(O.RobotOutil):
             L = float(d.ten_length[self._brin()]) + (L - ln)          # mou ou étirement conservé
             self._activer_brin(m)
         # enroulement : le dernier segment entre dans le stock (le brin est à zéro)
-        elif self.k > 1 and (L < self.L_MIN or (ln < 0.025 and L < ln + 0.005 and self.mode != "libre")):
+        elif self.k > 1 and (L < self.L_MIN or (ln < 0.025 and L < ln + 0.005)):
             self._stocker(m, d, self.k - 1)
             self.k -= 1
             mujoco.mj_kinematics(m, d)
