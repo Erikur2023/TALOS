@@ -209,7 +209,9 @@ Résultat sur les 15 portes de réglage (`results/poignee/enrouleur_physique/eva
 posé 15/15, porte déverrouillée (pêne rentré, mesuré) 13/15, ouverte d'au moins 15° 12/15 (médiane 80°), 0 chute. Sur 15 portes jamais
 utilisées pour le réglage (graines 40000025 à 40000039, `--graine0 40000025 --out
 results/poignee/enrouleur_physique/evaluation_test`) : posé 15/15, déverrouillée 10/15, ouverte 9/15, 0 chute (version
-précédente : 7/15 et 6/15). Les béquilles courtes (9-12 cm) à forte précharge échouaient : le couple (force × bras de
+précédente : 7/15 et 6/15). Troisième lot, 15 portes nouvelles regardées une seule fois, après tous les réglages
+(`--graine0 40000040 --out results/poignee/enrouleur_physique/evaluation_test2`) : posé 14/15, déverrouillée 13/15,
+ouverte 11/15, 0 chute. Total : 32 portes ouvertes sur 45, aucune chute. Les béquilles courtes (9-12 cm) à forte précharge échouaient : le couple (force × bras de
 levier) n'atteignait pas le seuil avant que le crochet glisse ; crochet posé plus près du bout (3 cm au lieu de
 4,5) et traction plus près de la porte (0,7 m au lieu de 0,8, corde plus inclinée vers le bas) : 21/30 au lieu de 17
 (voisins : 2 cm/0,7 m 20/30, 3 cm/0,65 m 20/30 et 1 chute). Les portes ouvertes le restent (crochet laissé sur la béquille, corde en roue libre).
