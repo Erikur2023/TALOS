@@ -11,10 +11,11 @@
  "tension_max_N": 57.5,
  "robot_porte_quand_elle_bouge_m": 1.5,
  "phase_fin": "termine",
- "t": 40.3,
+ "t": 37.9,
  "ik_err_approche": 0.002,
  "contact_a_dz_cm": 2.7,
  "marche_traction_m": 0.91,
+ "decroche": true,
  "crochet_a_l_enrouleur": true,
  "corde_coupee": false,
  "journal_enrouleur": [
@@ -23,10 +24,11 @@
    8
   ]
  ],
- "crochet_en_main": false,
- "ecart_prise_cm": 34.1,
- "ecart_prise_deg": 65.2,
- "crochet_a_l_outil": false,
- "crochet_recupere": false,
+ "crochet_en_main": true,
+ "ecart_prise_cm": 2.3,
+ "ecart_prise_deg": 22.8,
+ "crochet_a_l_outil": true,
+ "crochet_recupere": true,
+ "porte_finale_deg": 69.4,
  "succes": true
 }

@@ -216,7 +216,8 @@ Même commande avec `--variante hanche` (ancien modèle tendon) :
 le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un support qui le présente à l'endroit.
 
 Vidéo de présentation (vue d'ensemble + gros plan sur la béquille, phase, tension de la corde, angles mesurés) :
-`python -m talos2.poignee.enrouleur_physique --graine 40000021` (`--simple` : vue d'ensemble seule).
+`python -m talos2.poignee.enrouleur_physique --graine 40000019` (`--simple` : vue d'ensemble seule) : porte ouverte
+à 100° au plus, décrochée, 69° à la fin ; avec 40000021 la porte s'ouvre à 94° puis se referme (4° à la fin).
 
 La béquille ne s'abaisse que si la corde tire VERS LE BAS (treuil à la cheville) :
 `python -m talos2.poignee.essai_angle_traction` (crochet posé, robot retiré, 60 N, mêmes 15 portes) -> traction
