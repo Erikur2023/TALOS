@@ -40,6 +40,10 @@ TOL_PRISE_M, TOL_PRISE_DEG = 0.025, 35.0
 # élasticité de la corde (nylon : quelques % sous 150 N sur ~2 m, soit ~5 kN/m), portée par le brin du treuil ; une
 # corde infiniment raide donnait des à-coups de plusieurs centaines de N qui arrachaient le crochet
 MU_CROCHET = float(os.environ.get("ENR_MU_CROCHET", 0.6))
+DECOR_DUR = int(os.environ.get("ENR_DECOR_DUR", 1))      # rigides : 1 crochet-décor fixe, 2 crochet-béquille (essai : 4/15 portes au lieu de 6)
+DECOR_TC = float(os.environ.get("ENR_DECOR_TC", 0.004))  # s, constante de temps du contact crochet-décor
+ROULIS_DEPART_G = float(os.environ.get("ENR_ROULIS_DEPART_G", 0.30))   # rad, épaule gauche au départ seulement
+DECOR_FIXE = ("floor", "jamb_hinge", "jamb_strike", "keeper", "door_stop", "wall_l", "wall_r")
 K_CORDE = 5000.0
 # contraintes de la corde (liaisons entre segments, brin du treuil) RIGIDES : une raideur « absolue » (solref
 # négatif) est en fait multipliée par la masse effective (4 g par segment) -> la corde s'allongeait comme un
@@ -47,12 +51,12 @@ K_CORDE = 5000.0
 # l'allongement réel (nylon, ~5 kN/m) et l'amortisseur du bloqueur sont calculés explicitement par le moteur
 SOLREF_RIGIDE = [0.004, 1.0]
 SOLIMP_RIGIDE = [0.99, 0.9999, 0.001, 0.5, 2.0]
-F_TENDU, V_TENDU = 1.0, 0.5
+F_TENDU, V_TENDU = float(os.environ.get("ENR_F_TENDU", 1.0)), 0.5
 # amortisseur du treuil-bloqueur (ressort en série avec la corde) : sans lui, chaque pas de la cheville donnait un
 # à-coup > F_TRACTION, le bloqueur patinait et la corde ressortait (2,5 m de marche, 45 N au plus)
 K_AMORT = float(os.environ.get("ENR_K_AMORT", 500.0))
 B_AMORT = float(os.environ.get("ENR_B_AMORT", 30.0))
-F_LIBRE = 0.5
+F_LIBRE = float(os.environ.get("ENR_F_LIBRE", 0.5))
 MOU_RECUL = float(os.environ.get("ENR_MOU_RECUL", 0.40))  # crochet posé : un peu de mou pendant le recul (corde
                                           # tendue entre crochet et cheville : son poids faisait basculer le crochet)
 MOU_LIBRE = 0.05                          # m de mou en roue libre : la corde pend, elle ne s'étale pas au sol
@@ -144,6 +148,15 @@ def robot_spec_physique(forme="n"):
     s.add_exclude(bodyname1="crochet", bodyname2="corde_0")
     for i in range(1, N):
         s.add_exclude(bodyname1=f"corde_{i - 1}", bodyname2=f"corde_{i}")
+    if DECOR_DUR & 1:
+        # crochet contre le DÉCOR fixe (sol, montants, murs) : contacts rigides par paires explicites ; souples, le
+        # crochet traîné par la corde s'enfonçait de 2,2 cm dans le sol. Les contacts crochet-pied restent souples
+        # (rigides, le robot marchait sur le crochet et tombait)
+        s.add_exclude(bodyname1="world", bodyname2="crochet")
+        for g in s.body("crochet").geoms:
+            for w in DECOR_FIXE:
+                s.add_pair(geomname1=g.name, geomname2=w, condim=3, friction=[0.8, 0.8, 0.005, 0.0001, 0.0001],
+                           solref=[DECOR_TC, 1.0], solimp=SOLIMP_RIGIDE)
     return s
 
 
@@ -173,6 +186,12 @@ class RobotPhysique(O.RobotOutil):
         self.geo = [m.geom(f"corde_{i}_g").id for i in range(N)]
         self.sb = [m.site(f"corde_{i}_b").id for i in range(N)]
         self.eq_ch = [None] + [m.equality(f"corde_eq_{i}").id for i in range(1, N)]
+        # cou de la béquille rigide (au décrochage, le crochet glissait vers la racine et s'y enfonçait de 1,3 cm) ;
+        # béquille elle-même rigide seulement avec le bit 2 (essai : 4/15 portes ouvertes au lieu de 6)
+        for nom in (("handle_neck",) if DECOR_DUR & 1 else ()) + (("handle_lever",) if DECOR_DUR & 2 else ()):
+            g = m.geom(nom).id
+            m.geom_priority[g] = 3
+            m.geom_solref[g], m.geom_solimp[g] = SOLREF_RIGIDE, SOLIMP_RIGIDE
         self.eq_st = [m.equality(f"corde_stock_{i}").id for i in range(N)]
         self.brin = {k: [m.tendon(f"brin_{k}_{i}").id for i in range(N)] for k in SORTIES}
         self.sortie_site = {k: m.site(v).id for k, v in SORTIES.items()}
@@ -275,6 +294,11 @@ class RobotPhysique(O.RobotOutil):
         if int(os.environ.get("ENR_BRAS_G", 0)):
             self.arm_tgt[1] = 0.30
             d.qpos[self.qadr[16]] = 0.30
+        else:
+            # pose de DÉPART du bras gauche un peu écartée (consigne inchangée, 0,15 rad) : à 0,15 rad, le pouce gauche
+            # commençait 4,7 cm DANS la hanche (repoussé par le contact en 0,1 s). Replier le pouce pour tout
+            # l'épisode changeait la marche (3 portes de test sur 15 au lieu de 6)
+            d.qpos[self.qadr[16]] = ROULIS_DEPART_G
         self.placer_crochet_en_main(m, d)
         self.mode, self.coupee, self._coince, self.journal = "libre", False, 0.0, []
         self.mou_libre = MOU_LIBRE

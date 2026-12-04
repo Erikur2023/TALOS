@@ -32,9 +32,8 @@ K_CAP = float(__import__("os").environ.get("ENR_K_CAP", 1.5))
 W_CAP = float(__import__("os").environ.get("ENR_W_CAP", 0.3))
 ALIGNER = bool(int(__import__("os").environ.get("ENR_ALIGNER", 0)))
 GY_MARGE = float(__import__("os").environ.get("ENR_GY_MARGE", 0.045))   # m, du point de pose au bout de la béquille
-FACE = int(__import__("os").environ.get("ENR_FACE", 0))   # 1 : tire en reculant face à la porte ; 2 : recule face
+FACE = int(__import__("os").environ.get("ENR_FACE", 2))   # 1 : tire en reculant face à la porte ; 2 : recule face
 # à la porte jusqu'au point de traction, demi-tour LÀ (corde loin des jambes), puis tire dos à la porte
-DECROCHER = bool(int(__import__("os").environ.get("ENR_DECROCHER", 1)))
 F_CIBLE = float(__import__("os").environ.get("ENR_F_CIBLE", 80.0))   # N, tension visée en marchant
 DECALAGE_RACINE = float(__import__("os").environ.get("ENR_DEC", 0.25))   # m, cheville vers la racine de la béquille
 
@@ -326,6 +325,10 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
                 break
             pas("recul a l'abri")
         R.cmd[:] = 0
+        if R.mode != "tendu":      # recul face à la porte : la bobine reprend le mou avant que le bloqueur se ferme
+            R.enrouleur("tendu")   # (sinon le bloqueur se fermait sur 40 cm de mou et la traction partait d'un à-coup)
+            for _ in range(int(3.0 / 0.02)):
+                pas("reprise du mou")
         for _ in range(25):
             pas("a l'abri")
         if prm.bras_tendu:            # face à la porte, bras tendu vers le point d'où vient la corde
@@ -383,17 +386,19 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         # --- récupération : la gaine s'ouvre, l'enrouleur du bassin ramène le crochet (corde physique) jusqu'à
         # son boîtier ; le bras va chercher le crochet ; le verrou ne se ferme que si le crochet est dans l'outil
         cb = m.body("crochet").id
-        # décrochage : porte ouverte, le treuil de la CHEVILLE donne un coup vers le bas ; la béquille s'incline et le
-        # crochet glisse par son bout. Sans cela, l'enrouleur du bassin ramenait le crochet encore accroché et
-        # refermait la porte (100 -> 55 deg)
-        if DECROCHER and ouvert_t is not None:
-            R.enrouleur("traction")
-            for _ in range(int(3.0 / 0.02)):
+        # porte ouverte : le treuil passe en roue libre et le crochet RESTE sur la béquille. Le « décrochage » par un
+        # coup du treuil (version précédente) ne marchait qu'en traversant le cou de la béquille (1,3 cm) : une fois
+        # la porte ouverte, la corde tire le crochet vers la racine, jamais vers le bout ; cou rigide -> crochet
+        # toujours accroché, et le rembobinage tirait le robot (chute) ou refermait la porte
+        res["crochet_laisse_sur_porte"] = ouvert_t is not None
+        if ouvert_t is not None:
+            R.enrouleur("libre")
+            for _ in range(int(4.0 / 0.02)):
                 R.cmd[:] = 0
-                pas("decrochage")
-                if np.linalg.norm(d.xpos[cb] - d.xpos[handle_b]) > 0.25:
-                    break
-            res["decroche"] = bool(np.linalg.norm(d.xpos[cb] - d.xpos[handle_b]) > 0.25)
+                pas("porte ouverte, corde en roue libre")
+            res["porte_finale_deg"] = round(float(np.degrees(d.qpos[dq])), 1)
+            res["phase_fin"] = "termine"
+            raise StopIteration("porte ouverte")
         R.ouvrir_renvoi(m, d)
         R.enrouleur("rembobinage")
         oe, s_enr = m.site("oeillet").id, R.sortie_site["enrouleur"]

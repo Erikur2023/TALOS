@@ -187,37 +187,46 @@ python -m talos2.poignee.evaluation_crochet --variante physique --graine0 400000
 python -m talos2.poignee.enrouleur_physique --graine 40000019
 ```
 
-Séquence : pose du crochet sur la béquille (à 4,5 cm au moins de son bout), demi-tour toujours par la gauche (par la
-droite, la corde passait entre les jambes), marche jusqu'à 0,8 m de la porte, puis le treuil-bloqueur de la cheville
-se ferme et c'est le ROBOT qui tire en marchant, à vitesse réglée sur la tension (visée 80 N), la cheville guidée
+Séquence : pose du crochet sur la béquille (à 4,5 cm au moins de son bout), recul FACE à la porte jusqu'à 0,8 m
+(demi-tour sur place près de la porte : la corde traînée faisait glisser le crochet jusqu'au bout de la béquille,
+8 crochets perdus sur 30 ; il ne résiste qu'à ~0,9 N de côté), reprise du mou par la bobine, demi-tour toujours par
+la gauche (par la droite, la corde passait entre les jambes), puis le treuil-bloqueur de la cheville se ferme et c'est le ROBOT qui tire en marchant, à vitesse réglée sur la tension (visée 80 N), la cheville guidée
 vers la racine de la béquille. Le bloqueur a un amortisseur (ressort 500 N/m, 30 N·s/m, embrayage à 110 N) qui
-lisse les à-coups des pas. Récupération : l'enrouleur du bassin ramène le crochet au boîtier.
+lisse les à-coups des pas. Porte ouverte (25° + 0,6 s) : le treuil passe en roue libre et le crochet RESTE sur la
+béquille (la porte reste ouverte). Si le crochet est tombé avant, l'enrouleur du bassin le ramène au boîtier.
+Le « décrochage » de la version précédente (coup du treuil de la cheville) ne marchait qu'en faisant passer le
+crochet à travers le cou de la béquille (1,3 cm) : une fois la porte ouverte, la corde tire le crochet vers la
+racine, jamais vers le bout. Cou rigide : crochet toujours accroché, et le rembobinage tirait le robot (chute) ou
+refermait la porte. Contacts du crochet avec le décor fixe (sol, montants, murs) et le cou de la béquille rigides
+(traîné par la corde, il s'enfonçait de 2,2 cm dans le sol) ; avec la béquille elle-même, contact d'origine (rigide
+aussi : 4/15 portes ouvertes au lieu de 6, enfoncement mesuré 2 à 5 mm pendant la traction).
 Physique de la corde : liaisons entre segments et brin du treuil rigides (au départ, une raideur « absolue » était
 multipliée par la masse d'un segment de 4 g, et la corde s'étirait comme un élastique : +34 cm de brin et +10 cm
 de liaisons sous 50 N) ; allongement du nylon (5 kN/m) calculé à part. Pieds solides pour la corde (le G1 n'a que
 des sphères sous la semelle : la corde traversait le pied dessiné). Ressorts de rappel de la bobine = forces
 constantes (0,5 N au départ : la corde pend sans s'étaler au sol ; 40 cm de mou après le lâcher, pour le recul).
 Résultat sur les 15 portes de réglage (`results/poignee/enrouleur_physique/evaluation/evaluation.json`) : crochet
-posé 13/15, porte déverrouillée 10/15, ouverte d'au moins 15° 7/15 (médiane 93°), 0 chute, crochet ramené au
-boîtier 13/15, repris en main par l'outil 2/15. Sur 15 portes jamais utilisées pour le réglage (graines 40000025 à
-40000039, `--graine0 40000025 --out results/poignee/enrouleur_physique/evaluation_test`) : posé 15/15, déverrouillée
-13/15, ouverte 6/15, 0 chute. Une fois la porte ouverte, le treuil de la cheville donne un coup vers le bas qui
-décroche le crochet (sinon l'enrouleur le ramenait encore accroché et refermait la porte).
-Traversées mesurées (contacts enfoncés de plus de 5 mm, épisodes complets 40000019 et 40000021) : corde 4 mm au
-plus (son rayon) ; crochet traîné au sol 2,2 cm et contre la béquille au décrochage 1,4 cm (contacts durs essayés :
-le robot marche sur le crochet et tombe) ; pouce gauche dans la hanche 3,6 cm pendant 0,2 s au départ (pose
-d'origine) ; poignet contre le bassin jusqu'à 1,5 cm pendant la reprise au boîtier ; porte contre le bras en fin
-d'ouverture 1 cm (la porte pousse le bras). La béquille ne s'abaisse jamais plus de 0,12 s sans contact.
-Échecs restants : le crochet glisse vers le bout de la béquille quand elle s'incline au-delà de ~30° avant que la
-porte bouge (béquilles raides, 3,3-4,9 N·m/rad, ou courtes, 9-12 cm) ; crochet traîné par la corde pendant le
-demi-tour (reculer face à la porte l'évite, `ENR_FACE=2`, mais 5/15 ouvertes) ; 2 poses ratées (béquilles plates).
+posé 15/15, porte déverrouillée 13/15, ouverte d'au moins 15° 10/15 (médiane 87°), 0 chute. Sur 15 portes jamais
+utilisées pour le réglage (graines 40000025 à 40000039, `--graine0 40000025 --out
+results/poignee/enrouleur_physique/evaluation_test`) : posé 15/15, déverrouillée 13/15, ouverte 7/15, 0 chute (version
+précédente : 7/15 et 6/15). Les portes ouvertes le restent (crochet laissé sur la béquille, corde en roue libre).
+Essais écartés (30 portes, même commande) : bobine plus douce (0,2 / 0,5 N) 12/30 ; tirer en reculant face à la porte
+(`ENR_FACE=1`) 13/30 mais 17 chutes ; ancien demi-tour près de la porte (`ENR_FACE=0`) 13/30 ; frottement du crochet
+1,0 ou cheville plus décalée vers la racine : pas de gain.
+Traversées mesurées (contacts enfoncés de plus de 5 mm, épisodes complets 40000013, 40000019, 40000025, 40000036) :
+crochet dans le sol 0 (2,2 cm avant) ; crochet sur la béquille 6 mm au plus pendant 0,1 s (1 cm à l'impact du
+lâcher sur 40000036) ; corde contre la cheville et le genou droits jusqu'à 1,7 cm pendant 0,24 s du recul (40000019) ;
+pouce gauche contre la hanche 5 mm pendant 0,1 s au départ (4,7 cm avant : le bras gauche part un peu écarté) ; pieds
+dans le sol 7 mm au plus (sphères de semelle d'origine du G1). La béquille ne s'abaisse jamais sans contact.
+Échecs restants : le crochet glisse le long de la béquille sous traction (55-60 N) avant que la porte bouge
+(béquilles raides ou courtes, pêne pressé contre la gâche) ; 4 portes non déverrouillées sur 30.
 Même commande avec `--variante hanche` (ancien modèle tendon) :
 `results/poignee/enrouleur/evaluation_hanche/evaluation.json`. La reprise en main reste à revoir : sous le boîtier,
 le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un support qui le présente à l'endroit.
 
 Vidéo de présentation (vue d'ensemble + gros plan sur la béquille, phase, tension de la corde, angles mesurés) :
 `python -m talos2.poignee.enrouleur_physique --graine 40000019` (`--simple` : vue d'ensemble seule) : porte ouverte
-à 100° au plus, décrochée, 69° à la fin ; avec 40000021 la porte s'ouvre à 94° puis se referme (4° à la fin).
+à 87°, qui le reste, crochet sur la béquille.
 
 La béquille ne s'abaisse que si la corde tire VERS LE BAS (treuil à la cheville) :
 `python -m talos2.poignee.essai_angle_traction` (crochet posé, robot retiré, 60 N, mêmes 15 portes) -> traction

@@ -139,3 +139,30 @@ def test_pieds_solides_pour_la_corde_seulement():
         assert _collisionnent(m, g, R.geo[0])
         assert not _collisionnent(m, g, sol)
         assert m.geom_rgba[g, 3] == 0                      # invisible : le pied dessiné est le maillage du G1
+
+
+def test_crochet_ne_traverse_ni_sol_ni_cou_de_bequille():
+    """Crochet appuyé à 110 N (force maxi du treuil) sur le sol : enfoncement < 3 mm (garde-fou ; en épisode, traîné
+    par la corde avec le contact souple d'origine, il s'enfonçait de 2,2 cm). Le cou de la béquille est rigide : le
+    « décrochage » de la version précédente passait au travers (1,3 cm)."""
+    _, m, _, d, R = _monde()
+    R.grip = 0.0
+    d.eq_active[R.eq_prise] = 0
+    d.eq_active[m.equality("corde_eq_crochet").id] = 0             # crochet seul (corde détachée pour l'essai)
+    cq, cd, cb = R.crochet_q, R.crochet_d, m.body("crochet").id
+    d.qpos[cq:cq + 3] = [d.qpos[0] - 0.6, d.qpos[1], 0.05]        # loin du robot et de la porte
+    d.qvel[cd:cd + 6] = 0
+    sol = m.geom("floor").id
+    pire = 0.0
+    for k in range(300):
+        d.xfrc_applied[cb, :3] = [0.0, 0.0, -110.0]
+        mujoco.mj_step(m, d)
+        if k < 100:                                                # posé, puis appuyé (régime établi)
+            continue
+        for c in d.contact[:d.ncon]:
+            if sol in (c.geom1, c.geom2) and cb in (m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]):
+                pire = min(pire, c.dist)
+    d.xfrc_applied[cb] = 0
+    assert pire > -0.003, f"crochet {100 * pire:.1f} cm dans le sol"
+    cou = m.geom("handle_neck").id
+    assert m.geom_solref[cou, 0] <= 0.005 and m.geom_priority[cou] > 0
