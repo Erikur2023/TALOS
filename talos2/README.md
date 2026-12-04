@@ -232,6 +232,9 @@ le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un supp
 Vidéo de présentation (vue d'ensemble + gros plan sur la béquille, phase, tension de la corde, angles mesurés) :
 `python -m talos2.poignee.enrouleur_physique --graine 40000019` (`--simple` : vue d'ensemble seule) : porte ouverte
 à 77°, qui le reste, crochet sur la béquille.
+Quatre portes de TEST (jamais vues au réglage, béquilles ronde, ronde, plate, carrée), toutes ouvertes à 100° :
+`for g in 40000025 40000030 40000034 40000037; do python -m talos2.poignee.enrouleur_physique --graine $g; done`,
+puis mosaïque 2×2 des quatre vidéos avec `ffmpeg ... -filter_complex xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0`.
 
 La béquille ne s'abaisse que si la corde tire VERS LE BAS (treuil à la cheville) :
 `python -m talos2.poignee.essai_angle_traction` (crochet posé, robot retiré, 60 N, mêmes 15 portes) -> traction
