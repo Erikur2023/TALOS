@@ -32,7 +32,9 @@ K_CAP = float(__import__("os").environ.get("ENR_K_CAP", 1.5))
 W_CAP = float(__import__("os").environ.get("ENR_W_CAP", 0.3))
 ALIGNER = bool(int(__import__("os").environ.get("ENR_ALIGNER", 0)))
 GY_MARGE = float(__import__("os").environ.get("ENR_GY_MARGE", 0.045))   # m, du point de pose au bout de la béquille
-FACE = bool(int(__import__("os").environ.get("ENR_FACE", 0)))   # 1 : recule face à la porte (pas de demi-tour)
+FACE = int(__import__("os").environ.get("ENR_FACE", 0))   # 1 : tire en reculant face à la porte ; 2 : recule face
+# à la porte jusqu'au point de traction, demi-tour LÀ (corde loin des jambes), puis tire dos à la porte
+DECROCHER = bool(int(__import__("os").environ.get("ENR_DECROCHER", 1)))
 F_CIBLE = float(__import__("os").environ.get("ENR_F_CIBLE", 80.0))   # N, tension visée en marchant
 DECALAGE_RACINE = float(__import__("os").environ.get("ENR_DEC", 0.25))   # m, cheville vers la racine de la béquille
 
@@ -282,17 +284,28 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         R.enrouleur("tendu")
         # abri décalé pour que la cheville DROITE (treuil-bloqueur, dos à la porte) soit dans l'axe du crochet :
         # une traction en biais fait glisser le crochet de côté sur la béquille
-        but = np.array([porte.door_x - prm.dist_traction, pt0[1] + (0.12 if FACE else -0.12)]) if abri is None else np.asarray(abri, float)
+        but = np.array([porte.door_x - prm.dist_traction, pt0[1] + (0.12 if FACE == 1 else -0.12)]) if abri is None else np.asarray(abri, float)
         if prm.rapide:
             but = d.qpos[:2].copy()
-        demi_tour_fait = bool(prm.rapide) or FACE     # FACE : recule face à la porte, sans demi-tour
+        demi_tour_fait = bool(prm.rapide) or FACE == 1     # FACE : recule face à la porte, sans demi-tour
         R.enrouleur("libre")       # roue libre pendant le demi-tour : en « tendu », le treuil reprenait le mou pendant
                                    # que le robot tournait sur place et la corde, trop courte, arrachait le crochet
+        if FACE == 2 and not prm.rapide:                  # recul face à la porte jusqu'au point de traction
+            for _ in range(int(15 / 0.02)):
+                x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), _yaw(d.qpos[3:7])
+                dxy = but - [x, y]
+                if float(np.hypot(*dxy)) < 0.08:
+                    break
+                e0 = (0.0 - yaw + np.pi) % (2 * np.pi) - np.pi
+                ex, ey = np.cos(yaw) * dxy[0] + np.sin(yaw) * dxy[1], -np.sin(yaw) * dxy[0] + np.cos(yaw) * dxy[1]
+                R.cmd[:] = [np.clip(1.0 * ex, -0.3, 0.3), np.clip(1.0 * ey, -0.15, 0.15), np.clip(1.5 * e0, -0.4, 0.4)]
+                pas("recul face a la porte")
+            R.cmd[:] = 0
         for _ in range(int(25 / 0.02)):
             x, y, yaw = float(d.qpos[0]), float(d.qpos[1]), _yaw(d.qpos[3:7])
             dxy = but - [x, y]
             dist = float(np.hypot(*dxy))
-            cap = 0.0 if FACE else np.pi                  # face à la porte (FACE) ou dos à la porte
+            cap = 0.0 if FACE == 1 else np.pi                  # face à la porte (FACE) ou dos à la porte
             e_cap = (cap - yaw + np.pi) % (2 * np.pi) - np.pi
             e_gauche = (cap - yaw) % (2 * np.pi)          # reste à tourner par la gauche
             if not demi_tour_fait and 0.3 < e_gauche < 2 * np.pi - 0.3:
@@ -355,13 +368,13 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             if ouvert_t is not None and t[0] - ouvert_t > 0.6:
                 break
             yaw = _yaw(d.qpos[3:7])
-            e_cap = ((0.0 if FACE else np.pi) - yaw + np.pi) % (2 * np.pi) - np.pi
+            e_cap = ((0.0 if FACE == 1 else np.pi) - yaw + np.pi) % (2 * np.pi) - np.pi
             v = V_MARCHE * float(np.clip((F_CIBLE - f) / 30.0, 0.0, 1.0))     # s'arrête à la tension visée
             ey_w = float(d.xpos[cb_][1]) + cote_racine * DECALAGE_RACINE - float(d.site_xpos[s_tr][1])
             v_lat = float(np.clip(SIGNE_LAT * 1.5 * (np.cos(yaw) * ey_w), -V_LAT, V_LAT))   # y monde -> y robot (cap ~ pi)
             if ALIGNER:          # on n'avance que bien aligné (cap et cheville dans l'axe voulu)
                 v *= float(np.clip(1.0 - abs(ey_w) / 0.20, 0.0, 1.0) * np.clip(1.0 - abs(e_cap) / 0.5, 0.0, 1.0))
-            R.cmd[:] = [-v if FACE else v, v_lat, np.clip(K_CAP * e_cap, -W_CAP, W_CAP)]
+            R.cmd[:] = [-v if FACE == 1 else v, v_lat, np.clip(K_CAP * e_cap, -W_CAP, W_CAP)]
             pas("traction en marchant")
         R.cmd[:] = 0
         res["marche_traction_m"] = round(float(np.linalg.norm(d.qpos[:2] - x0)), 2)
@@ -369,9 +382,20 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
             pas("arret")
         # --- récupération : la gaine s'ouvre, l'enrouleur du bassin ramène le crochet (corde physique) jusqu'à
         # son boîtier ; le bras va chercher le crochet ; le verrou ne se ferme que si le crochet est dans l'outil
+        cb = m.body("crochet").id
+        # décrochage : porte ouverte, le treuil de la CHEVILLE donne un coup vers le bas ; la béquille s'incline et le
+        # crochet glisse par son bout. Sans cela, l'enrouleur du bassin ramenait le crochet encore accroché et
+        # refermait la porte (100 -> 55 deg)
+        if DECROCHER and ouvert_t is not None:
+            R.enrouleur("traction")
+            for _ in range(int(3.0 / 0.02)):
+                R.cmd[:] = 0
+                pas("decrochage")
+                if np.linalg.norm(d.xpos[cb] - d.xpos[handle_b]) > 0.25:
+                    break
+            res["decroche"] = bool(np.linalg.norm(d.xpos[cb] - d.xpos[handle_b]) > 0.25)
         R.ouvrir_renvoi(m, d)
         R.enrouleur("rembobinage")
-        cb = m.body("crochet").id
         oe, s_enr = m.site("oeillet").id, R.sortie_site["enrouleur"]
         for _ in range(int(30 / 0.02)):
             R.cmd[:] = 0
@@ -409,6 +433,7 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         for _ in range(50):
             R.cmd[:] = 0
             pas("crochet range")
+        res["porte_finale_deg"] = round(float(np.degrees(d.qpos[dq])), 1)
         res["phase_fin"] = "termine"
     except StopIteration as e:
         if res["phase_fin"] is None:

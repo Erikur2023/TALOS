@@ -39,6 +39,7 @@ F_REMBOB, V_REMBOB, F_COINCE, T_COINCE = 25.0, 0.3, 120.0, 3.0
 TOL_PRISE_M, TOL_PRISE_DEG = 0.025, 35.0
 # élasticité de la corde (nylon : quelques % sous 150 N sur ~2 m, soit ~5 kN/m), portée par le brin du treuil ; une
 # corde infiniment raide donnait des à-coups de plusieurs centaines de N qui arrachaient le crochet
+MU_CROCHET = float(os.environ.get("ENR_MU_CROCHET", 0.6))
 K_CORDE = 5000.0
 # contraintes de la corde (liaisons entre segments, brin du treuil) RIGIDES : une raideur « absolue » (solref
 # négatif) est en fait multipliée par la masse effective (4 g par segment) -> la corde s'allongeait comme un
@@ -99,6 +100,12 @@ def robot_spec_physique(forme="n"):
         s.body(f"{cote}_ankle_roll_link").add_geom(name=f"{cote}_pied_corde", type=box, pos=[0.038, 0.0, -0.0055],
                                                    size=[0.104, 0.038, 0.0295], density=0.0, contype=0,
                                                    conaffinity=2, group=3, rgba=[0, 0, 0, 0])
+    # crochet gainé de caoutchouc (silicone sur métal : frottement ~1) ; nu (0,6), il glissait le long de la béquille
+    # inclinée vers son bout dès ~55 N de traction
+    for g in s.body("crochet").geoms:
+        g.friction = [MU_CROCHET, 0.005, 0.0001]
+        if MU_CROCHET > 0.7:
+            g.rgba = [0.12, 0.12, 0.12, 1]
     # gaine le long de la jambe (dessin : la corde qu'elle contient est dans le stock)
     g = s.add_tendon(name="gaine", width=0.007, rgba=[0.15, 0.15, 0.15, 1])
     for w in ("sortie_treuil", "guide_genou", "sortie_enrouleur"):
@@ -152,6 +159,7 @@ def _quat_x_vers(u):
 
 class RobotPhysique(O.RobotOutil):
     L_MIN = 0.012
+    dernier = None                     # dernière instance (pour la vidéo de présentation)
 
     def __init__(self, m):
         super().__init__(m)
@@ -165,6 +173,7 @@ class RobotPhysique(O.RobotOutil):
         self.sortie_site = {k: m.site(v).id for k, v in SORTIES.items()}
         self.t_gaine = m.tendon("gaine").id
         self.m_ = m
+        RobotPhysique.dernier = self
         self._f_ext, self._f_rappel, self._f_ressort = None, 0.0, 0.0
         self.mode = "libre"
         self.pel = m.body("pelvis").id
@@ -483,19 +492,70 @@ PRM = dict(gy=0.08394668649280733, stand_x=0.44, stand_y=0.16, pre_h=0.08, v_des
            dist_traction=0.8, course=1.4, seuil=1000.0, v_traction=0.25631975955689884)
 
 
+class _VideoDouble:
+    """Vidéo de présentation : vue d'ensemble + gros plan sur la béquille, côte à côte, avec la phase, la tension de
+    la corde et les angles de la béquille et de la porte (mesurés dans la simulation, rien n'est ajouté)."""
+
+    def __init__(self, porte, w=960, h=540, wg=540):
+        self.porte, self.w, self.h, self.wg = porte, w, h, wg
+        self.frames, self.n = [], 0
+
+    def __call__(self, t, label, m, d):
+        import cv2
+        if self.n == 0:
+            self.r1, self.r2 = mujoco.Renderer(m, self.h, self.w), mujoco.Renderer(m, self.h, self.wg)
+            mf = m.geom_matid[m.geom("floor").id]
+            if mf >= 0:
+                m.mat_reflectance[mf] = 0.0
+            y0 = float(d.xpos[m.body("handle").id][1])
+            self.c1 = mujoco.MjvCamera()
+            self.c1.lookat[:] = [self.porte.door_x - 1.0, y0, 0.8]
+            self.c1.distance, self.c1.azimuth, self.c1.elevation = 3.6, 25, -22
+            self.c2 = mujoco.MjvCamera()
+            self.c2.distance, self.c2.azimuth, self.c2.elevation = 0.5, -35, -20
+            self.hq = m.joint("handle_hinge").qposadr[0]
+            self.dq = m.body("door_leaf").jntadr[0]
+            self.dq = m.jnt_qposadr[self.dq]
+        self.n += 1
+        if self.n % 2:
+            return
+        self.c2.lookat[:] = d.xpos[m.body("handle").id]
+        self.r1.update_scene(d, self.c1)
+        self.r2.update_scene(d, self.c2)
+        img = np.concatenate([self.r1.render(), self.r2.render()], axis=1).copy()
+        from . import enrouleur_physique as _ep     # (lancé par -m, ce module est __main__ : la séquence
+        R = _ep.RobotPhysique.dernier                # utilise la classe du module importé)
+        f = R.tension_corde(m, d) if R is not None and not R.coupee else 0.0
+        lignes = [label, f"corde : {f:5.0f} N   ({R.mode if R is not None else ''})",
+                  f"bequille : {np.degrees(d.qpos[self.hq]):5.1f} deg   porte : {np.degrees(d.qpos[self.dq]):5.1f} deg",
+                  f"t = {t:5.1f} s"]
+        for i, s in enumerate(lignes):
+            cv2.putText(img, s, (14, 34 + 30 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 5, cv2.LINE_AA)
+            cv2.putText(img, s, (14, 34 + 30 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
+        cv2.putText(img, "gros plan bequille", (self.w + 14, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2,
+                    cv2.LINE_AA)
+        self.frames.append(img)
+
+
 def main(argv=None):
     from . import sequence_physique as SE
     ap = argparse.ArgumentParser()
     ap.add_argument("--graine", type=int, default=40_000_017)
     ap.add_argument("--out", default=os.path.join("results", "poignee", "enrouleur_physique"))
     ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--simple", action="store_true", help="vidéo vue d'ensemble seule (sans gros plan ni texte)")
     a = ap.parse_args(argv)
     p = SE.Porte.tirer_varie(np.random.default_rng(a.graine))
     p.sens, p.cote, p.a_cle, p.closer_k = "tirer", "droite", False, 0.0
     os.makedirs(a.out, exist_ok=True)
+    chemin = os.path.join(a.out, f"enrouleur_physique_{a.graine}.mp4")
+    double = None if (a.no_video or a.simple) else _VideoDouble(p)
     r = SE.episode_crochet(p, SE.ParamsCrochet(**PRM), seed=a.graine,
-                           video=None if a.no_video else os.path.join(a.out, f"enrouleur_physique_{a.graine}.mp4"),
-                           cam_w=960, cam_h=540)
+                           video=chemin if (a.simple and not a.no_video) else None, cam_w=960, cam_h=540,
+                           hook=double)
+    if double is not None and double.frames:
+        import imageio
+        imageio.mimwrite(chemin, double.frames, fps=25, quality=8, macro_block_size=1)
     r = {k: (float(v) if isinstance(v, (np.floating, np.integer)) else v) for k, v in r.items()}
     json.dump(r, open(os.path.join(a.out, f"enrouleur_physique_{a.graine}.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1, default=str)
