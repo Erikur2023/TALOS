@@ -206,9 +206,9 @@ de liaisons sous 50 N) ; allongement du nylon (5 kN/m) calculé à part. Pieds s
 des sphères sous la semelle : la corde traversait le pied dessiné). Ressorts de rappel de la bobine = forces
 constantes (0,5 N au départ : la corde pend sans s'étaler au sol ; 40 cm de mou après le lâcher, pour le recul).
 Résultat sur les 15 portes de réglage (`results/poignee/enrouleur_physique/evaluation/evaluation.json`) : crochet
-posé 15/15, porte déverrouillée 13/15, ouverte d'au moins 15° 12/15 (médiane 80°), 0 chute. Sur 15 portes jamais
+posé 15/15, porte déverrouillée (pêne rentré, mesuré) 13/15, ouverte d'au moins 15° 12/15 (médiane 80°), 0 chute. Sur 15 portes jamais
 utilisées pour le réglage (graines 40000025 à 40000039, `--graine0 40000025 --out
-results/poignee/enrouleur_physique/evaluation_test`) : posé 15/15, déverrouillée 15/15, ouverte 9/15, 0 chute (version
+results/poignee/enrouleur_physique/evaluation_test`) : posé 15/15, déverrouillée 10/15, ouverte 9/15, 0 chute (version
 précédente : 7/15 et 6/15). Les béquilles courtes (9-12 cm) à forte précharge échouaient : le couple (force × bras de
 levier) n'atteignait pas le seuil avant que le crochet glisse ; crochet posé plus près du bout (3 cm au lieu de
 4,5) et traction plus près de la porte (0,7 m au lieu de 0,8, corde plus inclinée vers le bas) : 21/30 au lieu de 17
@@ -224,7 +224,10 @@ ratée, crochet rembobiné) ;
 pouce gauche contre la hanche 5 mm pendant 0,1 s au départ (4,7 cm avant : le bras gauche part un peu écarté) ; pieds
 dans le sol 7 mm au plus (sphères de semelle d'origine du G1). La béquille ne s'abaisse jamais sans contact.
 Échecs restants : le crochet glisse le long de la béquille sous traction (55-60 N) avant que la porte bouge
-(béquilles raides ou courtes, pêne pressé contre la gâche) ; 2 portes non déverrouillées sur 30.
+(béquilles raides ou courtes) ; pêne pressé contre la gâche par la traction : il reste coincé alors que la béquille
+dépasse son seuil (40000031 : béquille 23° pour un seuil de 14,6°, pêne rentré de 8 mm au lieu de 11,8 ; la liaison
+béquille-pêne de la scène est souple). « Déverrouillée » est donc mesuré sur la position du PÊNE (ou porte qui
+bouge), plus sur l'angle de la béquille (`bequille_au_dela_du_seuil` : 28/30, pêne rentré : 23/30).
 Même commande avec `--variante hanche` (ancien modèle tendon) :
 `results/poignee/enrouleur/evaluation_hanche/evaluation.json`. La reprise en main reste à revoir : sous le boîtier,
 le crochet pend tête en bas et tourne au bout de sa corde ; il faudrait un support qui le présente à l'endroit.

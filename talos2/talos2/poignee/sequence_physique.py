@@ -105,7 +105,7 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
     else:
         m, info, d, R = etat
     sg = 1.0 if porte.cote == "droite" else -1.0
-    hq, dq = info["handle_q"], info["door_q"]
+    hq, dq, lq = info["handle_q"], info["door_q"], info["latch_q"]
     crochet_b, handle_b = m.body("crochet").id, m.body("handle").id
 
     def repere(angle=0.0):
@@ -144,7 +144,7 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         mujoco.mj_forward(m, d)
 
     res = dict(bequille_abaissee_sans_contact_s=0.0, fell=False, pose_ok=False, crochet_sur_bequille=False, f_pose_max_N=0.0, bequille_pendant_pose_deg=0.0,
-               max_handle_deg=0.0, max_door_deg=0.0, deverrouille=False, tension_max_N=0.0,
+               max_handle_deg=0.0, max_door_deg=0.0, deverrouille=False, bequille_au_dela_du_seuil=False, tension_max_N=0.0,
                robot_porte_quand_elle_bouge_m=None, phase_fin=None, t=0.0)
     frames = []
     rend = cam = None
@@ -169,6 +169,12 @@ def episode_crochet(porte: Porte, prm: ParamsCrochet = ParamsCrochet(), seed=0, 
         if da > 2.0 and res["robot_porte_quand_elle_bouge_m"] is None:
             res["robot_porte_quand_elle_bouge_m"] = round(float(np.hypot(d.qpos[0] - porte.door_x, d.qpos[1] - pt0[1])), 2)
         if res["max_handle_deg"] >= np.degrees(porte.angle_deverrouillage):
+            res["bequille_au_dela_du_seuil"] = True
+        # déverrouillée = PÊNE rentré (position mesurée), ou porte qui bouge. L'angle de la béquille ne suffit pas :
+        # pêne pressé contre la gâche par la traction, la liaison béquille-pêne (souple) laisse la béquille dépasser
+        # le seuil alors que le pêne reste coincé (40000031 : béquille 23° pour un seuil de 14,6°, pêne 8 mm au lieu
+        # de 11,8)
+        if -d.qpos[lq] >= porte.latch_prot - 0.003 or da > 2.0:
             res["deverrouille"] = True
         # contrôle anti-triche : la béquille ne doit s'abaisser que si quelque chose la touche (crochet ou corde)
         if d.qpos[hq] > np.radians(2.0) and d.qvel[m.joint("handle_hinge").dofadr[0]] > 0.05:   # elle s'abaisse
