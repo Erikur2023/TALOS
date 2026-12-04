@@ -39,15 +39,26 @@ def scene_kw_enrouleur(attache="cheville", renvoi=False, forme="n"):
 
 
 class RobotEnrouleur(O.RobotOutil):
+    L_MIN = 0.30
+
+    def tension_corde(self, m, d):
+        import mujoco
+        f = 0.0
+        for i in range(d.nefc):
+            if d.efc_type[i] == mujoco.mjtConstraint.mjCNSTR_LIMIT_TENDON and d.efc_id[i] == self.tc:
+                f += abs(d.efc_force[i])
+        return f
+
     def __init__(self, m):
         super().__init__(m)
         self.mode, self.L, self.coupee, self._coince = "libre", 1.0, False, 0.0
+        self.tc = self.corde                              # tendon piloté par le moteur
 
     def reset(self, m, d, xy=(0.0, 0.0), yaw=0.0):
         super().reset(m, d, xy, yaw)
         self.mode, self.coupee, self._coince = "libre", False, 0.0
-        self.L = float(d.ten_length[self.corde]) + 0.002
-        m.tendon_range[self.corde] = [0.0, self.L]
+        self.L = float(d.ten_length[self.tc]) + 0.002
+        m.tendon_range[self.tc] = [0.0, self.L]
 
     def enrouleur(self, mode):
         self.mode = mode
@@ -61,9 +72,9 @@ class RobotEnrouleur(O.RobotOutil):
 
     def _moteur(self, m, d):
         if self.coupee:
-            m.tendon_range[self.corde] = [0.0, 30.0]
+            m.tendon_range[self.tc] = [0.0, 30.0]
             return
-        ln, f = float(d.ten_length[self.corde]), self.tension_corde(m, d)
+        ln, f = float(d.ten_length[self.tc]), self.tension_corde(m, d)
         L = self.L
         if self.mode == "libre":                         # roue libre pendant la pose : un peu de mou, aucune force
             L = ln + 0.05
@@ -82,8 +93,8 @@ class RobotEnrouleur(O.RobotOutil):
             self._coince = self._coince + DT if f > F_COINCE else 0.0
             if self._coince > T_COINCE:                     # crochet coincé : ligne libérée, crochet abandonné
                 self.coupee = True
-        self.L = max(0.30, L)
-        m.tendon_range[self.corde] = [0.0, self.L]
+        self.L = max(self.L_MIN, L)
+        m.tendon_range[self.tc] = [0.0, self.L]
 
     def step(self, m, d):
         self._moteur(m, d)
@@ -91,7 +102,8 @@ class RobotEnrouleur(O.RobotOutil):
 
 
 def main(argv=None):
-    from . import sequence_enrouleur as SE
+    import importlib
+    SE = importlib.import_module(".sequence_" + os.environ.get("ENR_VARIANTE", "hanche"), __package__)
     ap = argparse.ArgumentParser()
     ap.add_argument("--graine", type=int, default=40_000_006)
     ap.add_argument("--out", default=os.path.join("results", "poignee", "enrouleur"))
@@ -113,3 +125,88 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Variante « hanche » : enrouleur de STOCKAGE sur la hanche droite (là où se trouve l'outil, bras au repos) et
+# TREUIL-BLOQUEUR motorisé à la cheville gauche : pendant le recul et la traction, la corde est pincée à la cheville,
+# qui fait seule le travail (force au ras du sol). Essai écarté : simple anneau de renvoi à la cheville et traction
+# par l'enrouleur de la hanche -> le brin cheville-hanche soulève le pied (9 chutes sur 15).
+# Récupération : le bloqueur s'ouvre, la corde va directement du crochet à l'enrouleur de la hanche, qui ramène le
+# crochet jusqu'à l'outil ; le verrou de l'outil se referme dessus : crochet de nouveau en main.
+BRAS_REPOS = np.array([0.05, -0.15, 0.0, 1.3, 0.0, 0.0, 0.0])
+ARM_J = ["right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint",
+         "right_wrist_roll_joint", "right_wrist_pitch_joint", "right_wrist_yaw_joint"]
+
+
+def robot_spec_hanche(forme="n"):
+    import mujoco
+    s = O.robot_spec("cheville", False, forme)
+    t = s.tendon("corde")                                       # brin crochet -> cheville : physique de la traction
+    t.rgba = [0, 0, 0, 0]                                       # (dessiné par « corde_renvoi », qui inclut ce brin)
+    s.body("pelvis").add_site(name="enrouleur", pos=[0.25, -0.2, -0.1], size=[0.012, 0, 0], rgba=[0.2, 0.2, 0.2, 1])
+    jaune = [0.85, 0.6, 0.1, 1]
+    for nom, sites, rgba in (("corde_renvoi", ("oeillet", "attache_corde", "enrouleur"), jaune),
+                             ("corde_directe", ("oeillet", "enrouleur"), [0, 0, 0, 0])):
+        tt = s.add_tendon(name=nom, limited=True, range=[0.0, 30.0], width=0.003, rgba=rgba,
+                          solref_limit=[0.015, 1.0])           # corde_renvoi : dessin seulement (jamais en butée)
+        for w in sites:
+            tt.wrap_site(w)
+    return s
+
+
+def scene_kw_hanche(attache="cheville", renvoi=False, forme="n"):
+    return dict(robot_spec=lambda: robot_spec_hanche(forme), palm_pos=O.PALM_POS)
+
+
+class RobotHanche(RobotEnrouleur):
+    L_MIN = 0.02
+
+    def __init__(self, m):
+        super().__init__(m)
+        self.t_renvoi, self.t_direct = m.tendon("corde_renvoi").id, m.tendon("corde_directe").id
+        self.tc = self.corde                              # traction : treuil-bloqueur à la cheville (crochet -> cheville)
+        self.s_enr = m.site("enrouleur").id
+        self.arm_q = [m.joint(j).qposadr[0] for j in ARM_J]
+
+    def reset(self, m, d, xy=(0.0, 0.0), yaw=0.0):
+        import mujoco
+        # enrouleur placé là où se trouve l'outil quand le bras est au repos (cinématique sur une copie)
+        O.RobotOutil.reset(self, m, d, xy, yaw)
+        d2 = mujoco.MjData(m)
+        d2.qpos[:] = d.qpos
+        d2.qpos[self.arm_q] = BRAS_REPOS
+        mujoco.mj_kinematics(m, d2)
+        pb = m.body("pelvis").id
+        Rp = d2.xmat[pb].reshape(3, 3)
+        m.site_pos[self.s_enr] = Rp.T @ (d2.site_xpos[self.palm] - d2.xpos[pb])
+        self.tc = self.corde
+        for t, a in ((self.t_renvoi, 1.0), (self.t_direct, 0.0)):
+            m.tendon_rgba[t, 3] = a
+            m.tendon_range[t] = [0.0, 30.0]
+        mujoco.mj_forward(m, d)
+        self.mode, self.coupee, self._coince = "libre", False, 0.0
+        self.L = float(d.ten_length[self.tc]) + 0.002
+        m.tendon_range[self.tc] = [0.0, self.L]
+
+    def ouvrir_renvoi(self, m, d):
+        """L'anneau de renvoi s'ouvre : la corde va directement du crochet à l'enrouleur."""
+        m.tendon_range[self.corde] = [0.0, 30.0]
+        m.tendon_rgba[self.t_renvoi, 3] = 0.0
+        m.tendon_rgba[self.t_direct, 3] = 1.0
+        self.tc = self.t_direct
+        self.L = float(d.ten_length[self.t_direct]) + 0.002
+
+    def reprendre_crochet(self, m, d):
+        """Verrou de l'outil refermé sur le crochet arrivé à l'enrouleur (pose relative actuelle conservée)."""
+        import mujoco
+        wb, cb = m.body("right_wrist_yaw_link").id, m.body("crochet").id
+        Rw = d.xmat[wb].reshape(3, 3)
+        e = self.eq_prise
+        m.eq_data[e, 3:6] = Rw.T @ (d.xpos[cb] - d.xpos[wb])
+        qw_inv, q = np.zeros(4), np.zeros(4)
+        mujoco.mju_negQuat(qw_inv, d.xquat[wb])
+        mujoco.mju_mulQuat(q, qw_inv, d.xquat[cb])
+        m.eq_data[e, 6:10] = q
+        self.grip = 1.0
+        self.mode = "libre"
