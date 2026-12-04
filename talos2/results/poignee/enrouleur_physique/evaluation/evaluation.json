@@ -37,7 +37,7 @@
  "corde_coupee": 0,
  "bequille_abaissee_sans_contact_s_max": 0.12,
  "deverrouillees_n": 10,
- "duree_min": 0.5,
+ "duree_min": 0.9,
  "par_porte": [
   {
    "bequille_abaissee_sans_contact_s": 0.0,

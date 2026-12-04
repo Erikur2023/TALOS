@@ -104,6 +104,11 @@ def robot_spec_physique(forme="n"):
     # inclinée vers son bout dès ~55 N de traction
     for g in s.body("crochet").geoms:
         g.friction = [MU_CROCHET, 0.005, 0.0001]
+        # contacts durs (essai, désactivé) : ils suppriment l'enfoncement du crochet (2,2 cm dans le sol quand il est
+        # traîné, 1,4 cm dans la béquille au décrochage) mais le robot marche dessus et tombe (5 chutes sur 15) ;
+        # à 0,01 s : 4 portes ouvertes au lieu de 7
+        if int(os.environ.get("ENR_CROCHET_DUR", 0)):
+            g.priority, g.solref = 1, [float(os.environ.get("ENR_CROCHET_TC", 0.01)), 1.0]
         if MU_CROCHET > 0.7:
             g.rgba = [0.12, 0.12, 0.12, 1]
     # gaine le long de la jambe (dessin : la corde qu'elle contient est dans le stock)
@@ -264,6 +269,12 @@ class RobotPhysique(O.RobotOutil):
         super().reset(m, d, xy, yaw)
         self.arm_tgt[7:] = BRAS_REPOS
         d.qpos[self.arm_q] = BRAS_REPOS
+        # essai, désactivé : bras gauche plus écarté (0,30 rad au lieu de 0,15) ; au départ, le pouce de la main
+        # gauche entre de 3,6 cm dans la hanche pendant 0,2 s (pose d'origine du contrôleur). Écarté : plus de
+        # contact, mais 3/15 portes ouvertes au lieu de 6/15 sur les portes de test
+        if int(os.environ.get("ENR_BRAS_G", 0)):
+            self.arm_tgt[1] = 0.30
+            d.qpos[self.qadr[16]] = 0.30
         self.placer_crochet_en_main(m, d)
         self.mode, self.coupee, self._coince, self.journal = "libre", False, 0.0, []
         self.mou_libre = MOU_LIBRE
